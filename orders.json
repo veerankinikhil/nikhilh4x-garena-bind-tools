@@ -1,1 +1,23 @@
-[]
+[
+  {
+    "id": "NKH-313541",
+    "service_id": "recovery",
+    "service_name": "Account Unsubscribe Recovery",
+    "credits": 49,
+    "account_uid": "7361531517",
+    "details": {
+      "prime_level": "7",
+      "unsubscribe_date": "2026-11-19",
+      "email": "hhsff@gmai.com",
+      "phone": "7631631317",
+      "created_device": "red magic",
+      "created_year": "2018",
+      "game": "Free Fire MAX",
+      "platform_before_unsubscribe": "Google"
+    },
+    "status": "Pending",
+    "admin_notes": "Order placed successfully. In queue for automated and manual verification.",
+    "created_at": "2026-11-27 15:14:25 UTC",
+    "updated_at": "2026-11-27 15:14:25 UTC"
+  }
+]

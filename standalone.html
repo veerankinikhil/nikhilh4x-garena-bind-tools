@@ -3,52 +3,62 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NIKHILH4X — Ultimate Free Fire Service Hub & Security Command Center</title>
+  <title>NIKHILH4X — Elite Free Fire Cyber Defense & Security Command Center</title>
   
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
   
   <!-- Three.js CDN -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 
   <style>
+    /* ==========================================================================
+       AAA CYBERSECURITY & TACTICAL DEFENSE DESIGN SYSTEM
+       High-tech HUD, cyber grid telemetry, hexagonal matrices, laser optics
+       ========================================================================== */
     :root {
-      --bg-void: #02040a;
-      --bg-surface: #070b16;
-      --bg-card: rgba(10, 16, 32, 0.75);
-      --bg-card-hover: rgba(18, 27, 52, 0.85);
-      --bg-glass: rgba(13, 20, 38, 0.65);
-      --bg-input: #040814;
+      /* Deep Tactical Void Surfaces */
+      --bg-void: #010307;
+      --bg-carbon: #050913;
+      --bg-surface: #070e1c;
+      --bg-surface-elevated: #0b1528;
+      --bg-card: rgba(8, 15, 30, 0.82);
+      --bg-card-hover: rgba(12, 23, 46, 0.92);
+      --bg-input: #03060f;
 
-      /* Accents */
-      --royal-purple: #7928ca;
-      --neon-violet: #b5179e;
-      --glow-purple: #a855f7;
+      /* Tactical Optics */
       --cyber-cyan: #00f2fe;
-      --cyber-gold: #f59e0b;
+      --cyber-neon: #00ffcc;
       --cyber-green: #00ff66;
-      --cyber-red: #ff0055;
+      --cyber-purple: #9d4edd;
+      --cyber-violet: #7928ca;
+      --cyber-crimson: #ff0055;
+      --cyber-amber: #f59e0b;
 
-      /* Text */
+      /* Text Hierarchy */
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
-      --text-dim: #64748b;
+      --text-dim: #475569;
 
-      /* Borders & Shadows */
-      --border-violet: rgba(181, 23, 158, 0.3);
-      --border-cyan: rgba(0, 242, 254, 0.3);
-      --border-card: rgba(255, 255, 255, 0.08);
-      
-      --shadow-violet-glow: 0 0 35px rgba(181, 23, 158, 0.35);
-      --shadow-cyan-glow: 0 0 30px rgba(0, 242, 254, 0.3);
-      --shadow-gold-glow: 0 0 25px rgba(245, 158, 11, 0.35);
+      /* Glow & Lasers */
+      --border-cyan: rgba(0, 242, 254, 0.35);
+      --border-purple: rgba(157, 78, 221, 0.35);
+      --border-card: rgba(0, 242, 254, 0.12);
 
-      --radius-sm: 8px;
-      --radius-md: 14px;
-      --radius-lg: 20px;
-      --radius-xl: 28px;
+      --laser-cyan-glow: 0 0 30px rgba(0, 242, 254, 0.4);
+      --laser-purple-glow: 0 0 30px rgba(157, 78, 221, 0.35);
+      --laser-crimson-glow: 0 0 30px rgba(255, 0, 85, 0.4);
+
+      /* Tactical Corners */
+      --radius-sm: 4px;
+      --radius-md: 8px;
+      --radius-lg: 14px;
+      --radius-full: 9999px;
+
+      /* Deceleration Motion */
+      --ease-tactical: cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     * {
@@ -67,47 +77,45 @@
       position: relative;
     }
 
-    /* Ambient Lighting Background */
+    /* Tactical Scanlines & Cyber Matrix Overlay */
     body::before {
       content: '';
       position: fixed;
-      top: -20%;
-      left: 10%;
-      width: 60vw;
-      height: 60vw;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(121, 40, 202, 0.15) 0%, rgba(181, 23, 158, 0.08) 40%, transparent 70%);
+      inset: 0;
+      background-size: 50px 50px;
+      background-image: 
+        linear-gradient(to right, rgba(0, 242, 254, 0.035) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 242, 254, 0.035) 1px, transparent 1px);
       pointer-events: none;
       z-index: 0;
-      filter: blur(80px);
     }
 
     body::after {
       content: '';
       position: fixed;
-      bottom: -15%;
-      right: 5%;
-      width: 50vw;
-      height: 50vw;
+      top: -20%;
+      right: -10%;
+      width: 70vw;
+      height: 70vw;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(0, 242, 254, 0.1) 0%, rgba(121, 40, 202, 0.05) 50%, transparent 70%);
+      background: radial-gradient(circle, rgba(0, 242, 254, 0.08) 0%, rgba(121, 40, 202, 0.05) 50%, transparent 75%);
       pointer-events: none;
       z-index: 0;
-      filter: blur(90px);
+      filter: blur(100px);
     }
 
-    /* --- 1. PRELOADER SCREEN --- */
+    /* --- 1. TACTICAL PRELOADER --- */
     #preloader {
       position: fixed;
       inset: 0;
-      background: #02040a;
+      background: #010307;
       z-index: 9999;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 1.5rem;
-      transition: opacity 0.6s ease, visibility 0.6s ease;
+      gap: 1.25rem;
+      transition: opacity 0.5s var(--ease-tactical), visibility 0.5s var(--ease-tactical);
     }
 
     #preloader.fade-out {
@@ -115,130 +123,162 @@
       visibility: hidden;
     }
 
-    .preloader-diamond {
-      width: 64px;
-      height: 64px;
+    .preloader-radar {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      border: 2px solid rgba(0, 242, 254, 0.35);
       position: relative;
-      transform-style: preserve-3d;
-      animation: rotateDiamond 3s infinite linear;
+      box-shadow: 0 0 35px rgba(0, 242, 254, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    .preloader-diamond div {
+    .preloader-radar::before {
+      content: '';
       position: absolute;
-      width: 100%;
-      height: 100%;
-      border: 2px solid var(--neon-violet);
-      box-shadow: var(--shadow-violet-glow);
-      clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
-      background: linear-gradient(135deg, rgba(181, 23, 158, 0.2), rgba(0, 242, 254, 0.2));
+      inset: 12px;
+      border-radius: 50%;
+      border: 1px dashed rgba(157, 78, 221, 0.6);
+      animation: spinReverse 4s linear infinite;
     }
 
-    @keyframes rotateDiamond {
-      0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
-      100% { transform: rotateX(360deg) rotateY(360deg) rotateZ(360deg); }
+    .preloader-radar::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 50%;
+      height: 50%;
+      background: linear-gradient(135deg, rgba(0, 242, 254, 0.6), transparent 70%);
+      transform-origin: 0% 100%;
+      animation: radarSweep 1.8s linear infinite;
+      border-radius: 100% 0 0 0;
+    }
+
+    @keyframes radarSweep {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes spinReverse {
+      0% { transform: rotate(360deg); }
+      100% { transform: rotate(0deg); }
     }
 
     .preloader-title {
-      font-family: 'Cinzel', serif;
-      font-size: 1.8rem;
-      font-weight: 900;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1.75rem;
+      font-weight: 800;
       letter-spacing: 4px;
-      background: linear-gradient(135deg, #fff, var(--cyber-cyan), var(--neon-violet));
+      background: linear-gradient(90deg, #fff, var(--cyber-cyan), #a855f7);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       text-transform: uppercase;
     }
 
-    .preloader-bar-bg {
-      width: 220px;
-      height: 4px;
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 4px;
-      overflow: hidden;
-      position: relative;
+    .preloader-status {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--cyber-cyan);
+      letter-spacing: 2px;
     }
 
-    .preloader-bar-fill {
-      width: 0%;
-      height: 100%;
-      background: linear-gradient(90deg, var(--neon-violet), var(--cyber-cyan));
-      box-shadow: 0 0 10px var(--cyber-cyan);
-      animation: loadBar 1.2s ease-in-out forwards;
-    }
-
-    @keyframes loadBar {
-      0% { width: 0%; }
-      50% { width: 75%; }
-      100% { width: 100%; }
-    }
-
-    /* --- 2. HEADER & NAVIGATION --- */
+    /* --- 2. TACTICAL HUD NAVIGATION BAR --- */
     header {
       position: sticky;
-      top: 0;
+      top: 14px;
       z-index: 100;
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      background: rgba(4, 7, 18, 0.82);
-      border-bottom: 1px solid var(--border-card);
-      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7);
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
     }
 
     .header-inner {
-      max-width: 1400px;
-      margin: 0 auto;
-      padding: 0.9rem 1.75rem;
+      background: rgba(5, 10, 22, 0.88);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(0, 242, 254, 0.28);
+      border-radius: var(--radius-md);
+      padding: 0.65rem 1.4rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1.5rem;
+      gap: 1.25rem;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(0, 242, 254, 0.2);
+      position: relative;
+    }
+
+    /* Cyber Corner Notches */
+    .header-inner::before {
+      content: '';
+      position: absolute;
+      top: -1px;
+      left: 10px;
+      width: 20px;
+      height: 2px;
+      background: var(--cyber-cyan);
+      box-shadow: 0 0 10px var(--cyber-cyan);
+    }
+
+    .header-inner::after {
+      content: '';
+      position: absolute;
+      bottom: -1px;
+      right: 10px;
+      width: 20px;
+      height: 2px;
+      background: var(--cyber-purple);
+      box-shadow: 0 0 10px var(--cyber-purple);
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 0.9rem;
+      gap: 0.85rem;
       text-decoration: none;
       cursor: pointer;
     }
 
-    .brand-gem {
+    .brand-shield {
       width: 42px;
       height: 42px;
-      background: linear-gradient(135deg, var(--royal-purple), var(--neon-violet));
-      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: linear-gradient(135deg, rgba(0, 242, 254, 0.2), rgba(121, 40, 202, 0.3));
+      border: 1px solid var(--cyber-cyan);
       border-radius: var(--radius-sm);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.4rem;
-      box-shadow: 0 0 20px rgba(181, 23, 158, 0.5);
+      font-size: 1.35rem;
+      box-shadow: var(--laser-cyan-glow);
       position: relative;
     }
 
-    .brand-gem::after {
-      content: '';
-      position: absolute;
-      inset: -2px;
-      border-radius: calc(var(--radius-sm) + 2px);
-      background: linear-gradient(135deg, var(--cyber-cyan), transparent, var(--neon-violet));
-      z-index: -1;
-      opacity: 0.7;
-    }
-
     .brand-text h1 {
-      font-family: 'Cinzel', serif;
-      font-size: 1.35rem;
-      font-weight: 900;
-      letter-spacing: 2.5px;
-      background: linear-gradient(135deg, #ffffff, #c084fc, var(--cyber-cyan));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #fff;
       line-height: 1.1;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
     }
 
-    .brand-text span {
-      font-size: 0.68rem;
+    .brand-text h1 span.tag {
+      font-size: 0.65rem;
+      padding: 0.15rem 0.45rem;
+      background: rgba(0, 255, 102, 0.12);
+      border: 1px solid rgba(0, 255, 102, 0.4);
+      color: var(--cyber-green);
+      border-radius: 2px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .brand-text span.sub {
+      font-size: 0.7rem;
       font-weight: 700;
       color: var(--cyber-cyan);
       letter-spacing: 1.5px;
@@ -256,30 +296,32 @@
       background: transparent;
       border: 1px solid transparent;
       color: var(--text-muted);
-      padding: 0.6rem 1.05rem;
-      border-radius: var(--radius-md);
-      font-size: 0.9rem;
-      font-weight: 600;
+      padding: 0.55rem 1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.5px;
       cursor: pointer;
       display: flex;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.45rem;
       text-decoration: none;
-      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: all 0.2s var(--ease-tactical);
     }
 
     .nav-link:hover {
-      color: #fff;
-      background: rgba(181, 23, 158, 0.12);
-      border-color: rgba(181, 23, 158, 0.3);
-      transform: translateY(-1px);
+      color: var(--cyber-cyan);
+      background: rgba(0, 242, 254, 0.08);
+      border-color: rgba(0, 242, 254, 0.35);
+      box-shadow: 0 0 15px rgba(0, 242, 254, 0.2);
     }
 
     .nav-link.active {
       color: #fff;
-      background: linear-gradient(135deg, rgba(121, 40, 202, 0.3), rgba(181, 23, 158, 0.25));
-      border-color: var(--neon-violet);
-      box-shadow: 0 0 15px rgba(181, 23, 158, 0.3);
+      background: linear-gradient(135deg, rgba(0, 242, 254, 0.2), rgba(121, 40, 202, 0.2));
+      border-color: var(--cyber-cyan);
+      box-shadow: var(--laser-cyan-glow);
     }
 
     .nav-actions {
@@ -289,72 +331,72 @@
     }
 
     .wallet-chip {
-      background: linear-gradient(135deg, rgba(121, 40, 202, 0.25), rgba(181, 23, 158, 0.15));
-      border: 1px solid rgba(181, 23, 158, 0.4);
-      padding: 0.5rem 1rem;
-      border-radius: 40px;
+      background: rgba(8, 16, 34, 0.9);
+      border: 1px solid rgba(0, 242, 254, 0.4);
+      padding: 0.45rem 1.1rem;
+      border-radius: var(--radius-sm);
       display: flex;
       align-items: center;
-      gap: 0.55rem;
+      gap: 0.65rem;
       cursor: pointer;
-      box-shadow: 0 0 15px rgba(181, 23, 158, 0.25);
-      transition: all 0.25s ease;
+      box-shadow: 0 0 15px rgba(0, 242, 254, 0.15);
+      transition: all 0.25s var(--ease-tactical);
     }
 
     .wallet-chip:hover {
-      background: linear-gradient(135deg, rgba(121, 40, 202, 0.4), rgba(181, 23, 158, 0.35));
       border-color: var(--cyber-cyan);
-      box-shadow: var(--shadow-cyan-glow);
-      transform: translateY(-1px);
+      box-shadow: var(--laser-cyan-glow);
+      background: rgba(0, 242, 254, 0.12);
     }
 
     .wallet-chip-icon {
       font-size: 1.1rem;
-      filter: drop-shadow(0 0 5px var(--cyber-cyan));
+      filter: drop-shadow(0 0 8px var(--cyber-cyan));
     }
 
     .wallet-chip-balance {
       font-family: 'JetBrains Mono', monospace;
-      font-weight: 700;
+      font-weight: 800;
       font-size: 0.95rem;
       color: #fff;
       letter-spacing: 0.5px;
     }
 
     .wallet-chip-label {
-      font-size: 0.72rem;
+      font-size: 0.68rem;
       color: var(--cyber-cyan);
-      font-weight: 700;
+      font-weight: 800;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
+      font-family: 'JetBrains Mono', monospace;
     }
 
     .admin-btn {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(15, 23, 42, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       color: var(--text-muted);
       padding: 0.55rem 0.95rem;
-      border-radius: var(--radius-md);
+      border-radius: var(--radius-sm);
       font-size: 0.85rem;
-      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
       cursor: pointer;
       display: flex;
       align-items: center;
       gap: 0.4rem;
-      transition: all 0.25s ease;
+      transition: all 0.2s var(--ease-tactical);
     }
 
     .admin-btn:hover {
-      color: #fff;
-      border-color: var(--cyber-gold);
+      color: var(--cyber-amber);
+      border-color: var(--cyber-amber);
       background: rgba(245, 158, 11, 0.1);
-      box-shadow: var(--shadow-gold-glow);
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.3);
     }
 
-    /* --- 3. HERO SECTION (THREE.JS 3D) --- */
+    /* --- 3. HERO SECTION (3D CYBER SECURITY MATRIX) --- */
     .hero-container {
       position: relative;
-      min-height: 85vh;
+      min-height: 90vh;
       display: flex;
       align-items: center;
       overflow: hidden;
@@ -369,7 +411,12 @@
       width: 100%;
       height: 100%;
       z-index: 1;
-      pointer-events: none;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #threejs-canvas:active {
+      cursor: grabbing;
     }
 
     .hero-content {
@@ -377,206 +424,245 @@
       z-index: 2;
       max-width: 1400px;
       margin: 0 auto;
-      padding: 4rem 2rem;
+      padding: 3.5rem 2rem;
       display: grid;
       grid-template-columns: 1.15fr 0.85fr;
       align-items: center;
-      gap: 3rem;
+      gap: 2.5rem;
       width: 100%;
+      pointer-events: none;
     }
 
-    .hero-badge {
+    .hero-left {
+      pointer-events: auto;
+      max-width: 680px;
+    }
+
+    .hero-3d-hint {
+      pointer-events: auto;
+      position: absolute;
+      bottom: 2rem;
+      right: 3rem;
+      background: rgba(5, 10, 22, 0.85);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--cyber-cyan);
+      padding: 0.45rem 1.1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--cyber-cyan);
       display: inline-flex;
       align-items: center;
       gap: 0.65rem;
-      padding: 0.45rem 1.1rem;
-      border-radius: 40px;
-      background: rgba(181, 23, 158, 0.15);
-      border: 1px solid rgba(181, 23, 158, 0.45);
-      color: #e879f9;
-      font-size: 0.82rem;
-      font-weight: 700;
-      font-family: 'JetBrains Mono', monospace;
-      letter-spacing: 1px;
-      text-transform: uppercase;
-      box-shadow: 0 0 20px rgba(181, 23, 158, 0.2);
-      margin-bottom: 1.5rem;
+      box-shadow: var(--laser-cyan-glow);
+      animation: pulseLaser 2s infinite ease-in-out;
     }
 
-    .hero-badge-dot {
-      width: 8px;
-      height: 8px;
+    @keyframes pulseLaser {
+      0%, 100% { opacity: 0.85; }
+      50% { opacity: 1; transform: translateY(-2px); }
+    }
+
+    .telemetry-row {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--cyber-cyan);
+      margin-bottom: 1.25rem;
+      letter-spacing: 1px;
+    }
+
+    .telemetry-tag {
+      background: rgba(0, 242, 254, 0.12);
+      border: 1px solid rgba(0, 242, 254, 0.4);
+      padding: 0.25rem 0.65rem;
+      border-radius: var(--radius-sm);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .live-dot {
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       background: var(--cyber-green);
       box-shadow: 0 0 10px var(--cyber-green);
-      animation: pulseGreen 1.5s infinite;
+      animation: blink 1.2s infinite;
     }
 
-    @keyframes pulseGreen {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.3); opacity: 0.6; }
+    @keyframes blink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
     }
 
     .hero-heading {
-      font-family: 'Cinzel', serif;
-      font-size: 4.2rem;
-      font-weight: 900;
-      letter-spacing: 3px;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 4.4rem;
+      font-weight: 800;
+      letter-spacing: 2px;
       line-height: 1.05;
-      margin-bottom: 0.75rem;
-      background: linear-gradient(135deg, #ffffff 20%, #e9d5ff 50%, var(--cyber-cyan) 85%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      text-shadow: 0 0 40px rgba(181, 23, 158, 0.4);
+      margin-bottom: 0.6rem;
+      color: #fff;
+      text-shadow: 0 0 35px rgba(0, 242, 254, 0.5);
+      text-transform: uppercase;
     }
 
     .hero-subtitle {
-      font-family: 'Outfit', sans-serif;
-      font-size: 1.4rem;
-      font-weight: 800;
-      letter-spacing: 3px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 2px;
       text-transform: uppercase;
-      color: var(--cyber-gold);
+      color: var(--cyber-cyan);
       margin-bottom: 1.25rem;
-      text-shadow: 0 0 15px rgba(245, 158, 11, 0.3);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
     }
 
     .hero-desc {
-      font-size: 1.15rem;
+      font-size: 1.05rem;
       color: var(--text-muted);
       line-height: 1.65;
-      max-width: 580px;
       margin-bottom: 2.25rem;
+      font-family: 'Outfit', sans-serif;
     }
 
     .hero-buttons {
       display: flex;
       align-items: center;
-      gap: 1.1rem;
+      gap: 1rem;
       flex-wrap: wrap;
     }
 
-    .btn-hero-primary {
-      background: linear-gradient(135deg, var(--royal-purple), var(--neon-violet));
-      color: #fff;
-      font-size: 1rem;
+    .btn-cyber-primary {
+      background: linear-gradient(135deg, rgba(0, 242, 254, 0.9), rgba(121, 40, 202, 0.9));
+      color: #010307;
+      font-size: 0.95rem;
+      font-family: 'Chakra Petch', sans-serif;
       font-weight: 800;
-      padding: 1rem 2.2rem;
-      border-radius: var(--radius-md);
-      border: 1px solid rgba(255, 255, 255, 0.2);
+      letter-spacing: 1px;
+      padding: 0.95rem 2.2rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid #00f2fe;
       cursor: pointer;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
-      gap: 0.75rem;
-      box-shadow: var(--shadow-violet-glow);
-      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+      gap: 0.65rem;
+      box-shadow: var(--laser-cyan-glow);
+      transition: all 0.25s var(--ease-tactical);
+      text-transform: uppercase;
     }
 
-    .btn-hero-primary:hover {
-      transform: translateY(-3px) scale(1.02);
-      box-shadow: 0 0 45px rgba(181, 23, 158, 0.6);
-      background: linear-gradient(135deg, #9333ea, #d946ef);
+    .btn-cyber-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 45px rgba(0, 242, 254, 0.7);
+      background: linear-gradient(135deg, #00ffcc, #00f2fe);
     }
 
-    .btn-hero-secondary {
-      background: rgba(13, 20, 38, 0.8);
+    .btn-cyber-secondary {
+      background: rgba(8, 16, 32, 0.85);
       color: #fff;
-      font-size: 1rem;
+      font-size: 0.95rem;
+      font-family: 'Chakra Petch', sans-serif;
       font-weight: 700;
-      padding: 1rem 2rem;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-cyan);
+      letter-spacing: 0.5px;
+      padding: 0.95rem 1.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(0, 242, 254, 0.4);
       cursor: pointer;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
-      gap: 0.75rem;
-      transition: all 0.3s ease;
+      gap: 0.65rem;
+      transition: all 0.25s var(--ease-tactical);
     }
 
-    .btn-hero-secondary:hover {
+    .btn-cyber-secondary:hover {
       background: rgba(0, 242, 254, 0.15);
       border-color: var(--cyber-cyan);
-      box-shadow: var(--shadow-cyan-glow);
+      box-shadow: var(--laser-cyan-glow);
       transform: translateY(-2px);
     }
 
-    /* Live Stats Banner */
-    .hero-stats-banner {
+    /* Live Telemetry Banner */
+    .hero-telemetry-banner {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
-      gap: 1.5rem;
-      margin-top: 3.5rem;
-      background: rgba(10, 16, 32, 0.7);
-      backdrop-filter: blur(16px);
-      border: 1px solid var(--border-card);
-      border-radius: var(--radius-lg);
-      padding: 1.4rem 1.8rem;
+      gap: 1.25rem;
+      margin-top: 3.25rem;
+      background: rgba(5, 10, 22, 0.85);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(0, 242, 254, 0.2);
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1.5rem;
     }
 
-    .stat-item {
+    .telemetry-item {
       display: flex;
       flex-direction: column;
-      gap: 0.25rem;
+      gap: 0.2rem;
     }
 
-    .stat-num {
+    .telemetry-val {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 1.6rem;
+      font-size: 1.45rem;
       font-weight: 800;
-      background: linear-gradient(135deg, #fff, var(--cyber-cyan));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      color: #fff;
+      text-shadow: 0 0 15px rgba(0, 242, 254, 0.4);
     }
 
-    .stat-label {
-      font-size: 0.78rem;
-      color: var(--text-muted);
+    .telemetry-lbl {
+      font-size: 0.72rem;
+      color: var(--cyber-cyan);
+      font-family: 'JetBrains Mono', monospace;
       text-transform: uppercase;
-      letter-spacing: 0.5px;
-      font-weight: 600;
+      letter-spacing: 1px;
     }
 
-    /* --- 4. MAIN CONTAINER & SECTION TABS --- */
+    /* --- 4. TACTICAL CYBERSECURITY MODULES (SERVICES) --- */
     main {
       max-width: 1400px;
       margin: 0 auto;
-      padding: 3rem 1.75rem;
+      padding: 4.5rem 1.75rem;
       position: relative;
       z-index: 2;
     }
 
     .section-header {
       text-align: center;
-      max-width: 750px;
-      margin: 0 auto 3rem auto;
+      max-width: 780px;
+      margin: 0 auto 3.5rem auto;
     }
 
-    .section-pill {
+    .section-telemetry-pill {
       display: inline-flex;
       align-items: center;
       gap: 0.5rem;
       padding: 0.35rem 1rem;
-      border-radius: 30px;
-      background: rgba(121, 40, 202, 0.15);
-      border: 1px solid rgba(121, 40, 202, 0.4);
-      color: #c084fc;
-      font-size: 0.78rem;
-      font-weight: 700;
+      border-radius: var(--radius-sm);
+      background: rgba(0, 242, 254, 0.08);
+      border: 1px solid rgba(0, 242, 254, 0.35);
+      color: var(--cyber-cyan);
+      font-size: 0.75rem;
+      font-family: 'JetBrains Mono', monospace;
       text-transform: uppercase;
       letter-spacing: 1px;
       margin-bottom: 0.8rem;
     }
 
     .section-title {
-      font-family: 'Cinzel', serif;
-      font-size: 2.5rem;
-      font-weight: 900;
-      letter-spacing: 1.5px;
-      background: linear-gradient(135deg, #fff, #ddd6fe, var(--cyber-cyan));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 2.6rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #fff;
+      text-shadow: 0 0 25px rgba(0, 242, 254, 0.35);
+      text-transform: uppercase;
       margin-bottom: 0.6rem;
     }
 
@@ -586,20 +672,19 @@
       line-height: 1.6;
     }
 
-    /* --- 5. 3D SERVICE CARDS GRID --- */
     .services-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
-      gap: 2rem;
+      gap: 2.25rem;
       margin-bottom: 4rem;
     }
 
-    .service-card-3d {
+    .cyber-card-3d {
       background: var(--bg-card);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
       border: 1px solid var(--border-card);
-      border-radius: var(--radius-xl);
+      border-radius: var(--radius-md);
       padding: 2.25rem 2rem;
       position: relative;
       display: flex;
@@ -607,24 +692,37 @@
       justify-content: space-between;
       overflow: hidden;
       transform-style: preserve-3d;
-      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+      transition: transform 0.3s var(--ease-tactical), border-color 0.3s ease, box-shadow 0.3s ease;
       cursor: pointer;
     }
 
-    .service-card-3d::before {
+    /* Laser Corner Accents */
+    .cyber-card-3d::before {
       content: '';
       position: absolute;
-      inset: 0;
-      border-radius: var(--radius-xl);
-      background: radial-gradient(800px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(181, 23, 158, 0.15), transparent 40%);
-      pointer-events: none;
-      z-index: 1;
+      top: 0;
+      left: 0;
+      width: 14px;
+      height: 14px;
+      border-top: 2px solid var(--cyber-cyan);
+      border-left: 2px solid var(--cyber-cyan);
     }
 
-    .service-card-3d:hover {
-      transform: translateY(-8px) scale(1.015);
-      border-color: rgba(181, 23, 158, 0.6);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(181, 23, 158, 0.3);
+    .cyber-card-3d::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      width: 14px;
+      height: 14px;
+      border-bottom: 2px solid var(--cyber-cyan);
+      border-right: 2px solid var(--cyber-cyan);
+    }
+
+    .cyber-card-3d:hover {
+      transform: translateY(-8px) scale(1.02);
+      border-color: var(--cyber-cyan);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9), var(--laser-cyan-glow);
     }
 
     .card-top {
@@ -632,187 +730,153 @@
       z-index: 2;
     }
 
-    .card-badge-row {
+    .card-telemetry-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--cyber-cyan);
+      margin-bottom: 1.25rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 1.5rem;
     }
 
     .card-badge {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 800;
-      padding: 0.35rem 0.85rem;
-      border-radius: 30px;
+      padding: 0.25rem 0.65rem;
+      border-radius: 2px;
+      font-family: 'JetBrains Mono', monospace;
       text-transform: uppercase;
       letter-spacing: 0.5px;
-      font-family: 'JetBrains Mono', monospace;
-    }
-
-    .badge-purple {
-      background: rgba(181, 23, 158, 0.2);
-      border: 1px solid rgba(181, 23, 158, 0.5);
-      color: #e879f9;
-    }
-
-    .badge-gold {
-      background: rgba(245, 158, 11, 0.2);
-      border: 1px solid rgba(245, 158, 11, 0.5);
-      color: #fcd34d;
     }
 
     .badge-cyan {
       background: rgba(0, 242, 254, 0.15);
-      border: 1px solid rgba(0, 242, 254, 0.4);
+      border: 1px solid rgba(0, 242, 254, 0.5);
       color: var(--cyber-cyan);
     }
 
-    .price-tag {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 1.15rem;
-      font-weight: 800;
-      color: #fff;
-      display: flex;
-      align-items: center;
-      gap: 0.35rem;
-      background: rgba(0, 0, 0, 0.4);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      padding: 0.35rem 0.85rem;
-      border-radius: var(--radius-sm);
+    .badge-amber {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: var(--cyber-amber);
     }
 
-    .price-tag span.gem {
-      filter: drop-shadow(0 0 5px var(--cyber-cyan));
+    .badge-purple {
+      background: rgba(157, 78, 221, 0.15);
+      border: 1px solid rgba(157, 78, 221, 0.5);
+      color: #d8b4fe;
     }
 
-    .card-icon-box {
+    .card-icon-hex {
       width: 58px;
       height: 58px;
-      border-radius: var(--radius-md);
+      background: rgba(0, 242, 254, 0.08);
+      border: 1px solid rgba(0, 242, 254, 0.35);
+      border-radius: var(--radius-sm);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 1.8rem;
-      margin-bottom: 1.35rem;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-    }
-
-    .icon-box-recovery {
-      background: linear-gradient(135deg, rgba(121, 40, 202, 0.3), rgba(181, 23, 158, 0.2));
-      box-shadow: 0 0 25px rgba(181, 23, 158, 0.25);
-    }
-
-    .icon-box-unban {
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(220, 38, 38, 0.25));
-      box-shadow: 0 0 25px rgba(245, 158, 11, 0.25);
-    }
-
-    .icon-box-tools {
-      background: linear-gradient(135deg, rgba(0, 242, 254, 0.2), rgba(121, 40, 202, 0.2));
-      box-shadow: 0 0 25px rgba(0, 242, 254, 0.25);
+      margin-bottom: 1.25rem;
+      box-shadow: 0 0 20px rgba(0, 242, 254, 0.2);
     }
 
     .card-title {
+      font-family: 'Chakra Petch', sans-serif;
       font-size: 1.45rem;
       font-weight: 800;
       color: #fff;
       margin-bottom: 0.65rem;
       line-height: 1.3;
+      letter-spacing: 0.5px;
     }
 
     .card-desc {
       font-size: 0.95rem;
       color: var(--text-muted);
       line-height: 1.6;
-      margin-bottom: 1.75rem;
+      margin-bottom: 1.5rem;
     }
 
-    .card-features-list {
+    .card-specs-list {
       list-style: none;
       display: flex;
       flex-direction: column;
       gap: 0.55rem;
       margin-bottom: 2rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
     }
 
-    .card-features-list li {
-      font-size: 0.88rem;
+    .card-specs-list li {
       color: #cbd5e1;
       display: flex;
       align-items: center;
       gap: 0.55rem;
     }
 
-    .card-features-list li::before {
-      content: '✓';
+    .card-specs-list li::before {
+      content: '▶';
       color: var(--cyber-cyan);
-      font-weight: 800;
-    }
-
-    .card-bottom {
-      position: relative;
-      z-index: 2;
+      font-size: 0.65rem;
     }
 
     .btn-card-action {
       width: 100%;
       padding: 0.95rem;
-      border-radius: var(--radius-md);
+      border-radius: var(--radius-sm);
       font-size: 0.95rem;
       font-weight: 800;
-      font-family: 'Outfit', sans-serif;
+      font-family: 'Chakra Petch', sans-serif;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 0.65rem;
-      transition: all 0.25s ease;
+      transition: all 0.25s var(--ease-tactical);
       border: none;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
     }
 
-    .btn-card-recovery {
-      background: linear-gradient(135deg, var(--royal-purple), var(--neon-violet));
-      color: #fff;
-      box-shadow: var(--shadow-violet-glow);
-    }
-
-    .btn-card-recovery:hover {
-      background: linear-gradient(135deg, #9333ea, #d946ef);
+    .btn-card-action:hover {
       transform: translateY(-2px);
-      box-shadow: 0 0 35px rgba(181, 23, 158, 0.6);
     }
 
-    .btn-card-unban {
-      background: linear-gradient(135deg, #d97706, #ef4444);
+    .btn-card-cyan {
+      background: linear-gradient(135deg, var(--cyber-cyan), var(--cyber-purple));
+      color: #010307;
+      box-shadow: var(--laser-cyan-glow);
+    }
+
+    .btn-card-amber {
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
       color: #fff;
-      box-shadow: 0 0 25px rgba(239, 68, 68, 0.35);
-    }
-
-    .btn-card-unban:hover {
-      background: linear-gradient(135deg, #f59e0b, #dc2626);
-      transform: translateY(-2px);
-      box-shadow: 0 0 35px rgba(239, 68, 68, 0.5);
+      box-shadow: 0 0 25px rgba(245, 158, 11, 0.4);
     }
 
     .btn-card-tools {
-      background: linear-gradient(135deg, #0284c7, var(--royal-purple));
-      color: #fff;
-      box-shadow: var(--shadow-cyan-glow);
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--cyber-cyan);
+      color: var(--cyber-cyan);
+      box-shadow: 0 0 20px rgba(0, 242, 254, 0.2);
     }
 
     .btn-card-tools:hover {
-      background: linear-gradient(135deg, var(--cyber-cyan), #9333ea);
-      transform: translateY(-2px);
-      box-shadow: 0 0 35px rgba(0, 242, 254, 0.5);
+      background: var(--cyber-cyan);
+      color: #010307;
+      box-shadow: var(--laser-cyan-glow);
     }
 
-    /* --- 6. MODALS (FORMS, WALLET, ORDERS, ADMIN) --- */
+    /* --- 5. TACTICAL MODALS --- */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(2, 4, 10, 0.85);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      background: rgba(1, 3, 7, 0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       z-index: 1000;
       display: none;
       align-items: center;
@@ -827,29 +891,23 @@
 
     .modal-container {
       background: var(--bg-surface);
-      border: 1px solid var(--border-violet);
-      border-radius: var(--radius-xl);
-      box-shadow: 0 25px 80px rgba(0, 0, 0, 0.9), 0 0 40px rgba(181, 23, 158, 0.2);
+      border: 1px solid var(--cyber-cyan);
+      border-radius: var(--radius-md);
+      box-shadow: 0 25px 80px rgba(0, 0, 0, 0.95), var(--laser-cyan-glow);
       max-width: 680px;
       width: 100%;
       max-height: 90vh;
       overflow-y: auto;
       position: relative;
-      animation: modalEntrance 0.3s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     .modal-container.large {
-      max-width: 950px;
-    }
-
-    @keyframes modalEntrance {
-      0% { opacity: 0; transform: scale(0.95) translateY(20px); }
-      100% { opacity: 1; transform: scale(1) translateY(0); }
+      max-width: 960px;
     }
 
     .modal-header {
       padding: 1.5rem 2rem;
-      border-bottom: 1px solid var(--border-card);
+      border-bottom: 1px solid rgba(0, 242, 254, 0.2);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -859,28 +917,24 @@
       z-index: 10;
     }
 
-    .modal-header-left {
-      display: flex;
-      flex-direction: column;
-      gap: 0.2rem;
-    }
-
     .modal-title {
+      font-family: 'Chakra Petch', sans-serif;
       font-size: 1.35rem;
       font-weight: 800;
       color: #fff;
+      letter-spacing: 1px;
     }
 
     .modal-subtitle {
-      font-size: 0.82rem;
-      color: var(--text-muted);
+      font-size: 0.8rem;
+      color: var(--cyber-cyan);
       font-family: 'JetBrains Mono', monospace;
     }
 
     .btn-modal-close {
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-sm);
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid rgba(255, 255, 255, 0.15);
       color: #fff;
@@ -889,11 +943,9 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.2s ease;
     }
 
     .btn-modal-close:hover {
-      background: rgba(239, 68, 68, 0.2);
       border-color: #ef4444;
       color: #ef4444;
     }
@@ -917,22 +969,23 @@
     }
 
     .form-label {
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       font-weight: 700;
       color: #e2e8f0;
-      letter-spacing: 0.3px;
+      font-family: 'Chakra Petch', sans-serif;
+      letter-spacing: 0.5px;
     }
 
     .form-counter {
       font-family: 'JetBrains Mono', monospace;
-      font-size: 0.78rem;
-      color: var(--text-dim);
+      font-size: 0.75rem;
+      color: var(--cyber-cyan);
     }
 
     .form-input, .form-select, .form-textarea {
       background: var(--bg-input);
-      border: 1px solid rgba(181, 23, 158, 0.3);
-      border-radius: var(--radius-md);
+      border: 1px solid rgba(0, 242, 254, 0.3);
+      border-radius: var(--radius-sm);
       padding: 0.85rem 1.1rem;
       color: #fff;
       font-family: 'Outfit', sans-serif;
@@ -944,12 +997,12 @@
 
     .form-input:focus, .form-select:focus, .form-textarea:focus {
       border-color: var(--cyber-cyan);
-      box-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
-      background: #060c1d;
+      box-shadow: 0 0 15px rgba(0, 242, 254, 0.4);
+      background: #040916;
     }
 
     .form-select option {
-      background: #070b16;
+      background: #050b18;
       color: #fff;
     }
 
@@ -962,9 +1015,9 @@
     }
 
     .platform-chip {
-      background: rgba(13, 20, 38, 0.8);
+      background: rgba(8, 16, 32, 0.8);
       border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: var(--radius-md);
+      border-radius: var(--radius-sm);
       padding: 0.65rem 0.8rem;
       font-size: 0.85rem;
       font-weight: 600;
@@ -979,25 +1032,25 @@
     }
 
     .platform-chip:hover {
-      background: rgba(181, 23, 158, 0.15);
-      border-color: var(--neon-violet);
+      background: rgba(0, 242, 254, 0.15);
+      border-color: var(--cyber-cyan);
       color: #fff;
     }
 
     .platform-chip.selected {
-      background: linear-gradient(135deg, rgba(121, 40, 202, 0.35), rgba(181, 23, 158, 0.35));
+      background: linear-gradient(135deg, rgba(0, 242, 254, 0.25), rgba(121, 40, 202, 0.35));
       border-color: var(--cyber-cyan);
       color: #fff;
-      box-shadow: 0 0 15px rgba(0, 242, 254, 0.25);
+      box-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
     }
 
     /* Drag & Drop File Upload */
     .dropzone-box {
-      border: 2px dashed rgba(181, 23, 158, 0.4);
-      border-radius: var(--radius-md);
+      border: 2px dashed rgba(0, 242, 254, 0.4);
+      border-radius: var(--radius-sm);
       padding: 2rem 1.5rem;
       text-align: center;
-      background: rgba(4, 8, 20, 0.6);
+      background: rgba(3, 7, 18, 0.6);
       cursor: pointer;
       transition: all 0.25s ease;
       display: flex;
@@ -1008,8 +1061,8 @@
 
     .dropzone-box:hover, .dropzone-box.dragover {
       border-color: var(--cyber-cyan);
-      background: rgba(0, 242, 254, 0.05);
-      box-shadow: 0 0 20px rgba(0, 242, 254, 0.2);
+      background: rgba(0, 242, 254, 0.08);
+      box-shadow: var(--laser-cyan-glow);
     }
 
     .dropzone-icon {
@@ -1020,6 +1073,7 @@
       font-weight: 700;
       color: #fff;
       font-size: 0.95rem;
+      font-family: 'Chakra Petch', sans-serif;
     }
 
     .dropzone-hint {
@@ -1062,9 +1116,9 @@
 
     /* Confirmation Notice */
     .form-notice-box {
-      background: rgba(121, 40, 202, 0.12);
-      border: 1px solid rgba(181, 23, 158, 0.3);
-      border-radius: var(--radius-md);
+      background: rgba(0, 242, 254, 0.08);
+      border: 1px solid rgba(0, 242, 254, 0.3);
+      border-radius: var(--radius-sm);
       padding: 1rem 1.25rem;
       margin: 1.5rem 0;
       font-size: 0.88rem;
@@ -1079,40 +1133,34 @@
     .btn-submit-order {
       width: 100%;
       padding: 1.05rem;
-      border-radius: var(--radius-md);
+      border-radius: var(--radius-sm);
       font-size: 1.05rem;
       font-weight: 800;
-      color: #fff;
+      font-family: 'Chakra Petch', sans-serif;
+      color: #010307;
       border: none;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 0.75rem;
-      transition: all 0.3s ease;
+      transition: all 0.25s var(--ease-tactical);
+      text-transform: uppercase;
+      letter-spacing: 1px;
     }
 
     .btn-submit-recovery {
-      background: linear-gradient(135deg, var(--royal-purple), var(--neon-violet));
-      box-shadow: var(--shadow-violet-glow);
-    }
-
-    .btn-submit-recovery:hover {
-      background: linear-gradient(135deg, #9333ea, #d946ef);
-      transform: translateY(-2px);
+      background: linear-gradient(135deg, var(--cyber-cyan), var(--cyber-purple));
+      box-shadow: var(--laser-cyan-glow);
     }
 
     .btn-submit-unban {
-      background: linear-gradient(135deg, #d97706, #ef4444);
-      box-shadow: 0 0 25px rgba(239, 68, 68, 0.4);
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      color: #fff;
+      box-shadow: 0 0 25px rgba(245, 158, 11, 0.4);
     }
 
-    .btn-submit-unban:hover {
-      background: linear-gradient(135deg, #f59e0b, #dc2626);
-      transform: translateY(-2px);
-    }
-
-    /* --- 7. ORDERS & WALLET TABLES --- */
+    /* Orders & Wallet Tables */
     .orders-table, .tx-table {
       width: 100%;
       border-collapse: collapse;
@@ -1124,12 +1172,13 @@
       text-align: left;
       padding: 0.85rem 1rem;
       background: rgba(255, 255, 255, 0.03);
-      color: var(--text-dim);
+      color: var(--cyber-cyan);
       font-weight: 700;
       text-transform: uppercase;
       font-size: 0.75rem;
+      font-family: 'JetBrains Mono', monospace;
       letter-spacing: 0.5px;
-      border-bottom: 1px solid var(--border-card);
+      border-bottom: 1px solid rgba(0, 242, 254, 0.2);
     }
 
     .orders-table td, .tx-table td {
@@ -1143,7 +1192,7 @@
       align-items: center;
       gap: 0.4rem;
       padding: 0.3rem 0.75rem;
-      border-radius: 20px;
+      border-radius: var(--radius-sm);
       font-size: 0.75rem;
       font-weight: 800;
       font-family: 'JetBrains Mono', monospace;
@@ -1184,17 +1233,18 @@
 
     .topup-card {
       background: var(--bg-card);
-      border: 1px solid var(--border-card);
-      border-radius: var(--radius-md);
+      border: 1px solid rgba(0, 242, 254, 0.25);
+      border-radius: var(--radius-sm);
       padding: 1.25rem 1rem;
       text-align: center;
       cursor: pointer;
-      transition: all 0.25s ease;
+      transition: all 0.25s var(--ease-tactical);
     }
 
     .topup-card:hover {
       border-color: var(--cyber-cyan);
-      background: rgba(0, 242, 254, 0.08);
+      background: rgba(0, 242, 254, 0.12);
+      box-shadow: var(--laser-cyan-glow);
       transform: translateY(-2px);
     }
 
@@ -1208,15 +1258,15 @@
 
     .topup-price {
       font-size: 0.85rem;
-      color: var(--cyber-gold);
+      color: var(--cyber-cyan);
       font-weight: 700;
     }
 
-    /* --- 8. GARENA BIND TOOLS (REFERENCE 2 VIEW) --- */
+    /* Garena Bind Tools Section */
     .tools-section {
       background: var(--bg-surface);
-      border: 1px solid var(--border-card);
-      border-radius: var(--radius-xl);
+      border: 1px solid rgba(0, 242, 254, 0.25);
+      border-radius: var(--radius-md);
       padding: 2.5rem;
       margin-top: 3rem;
     }
@@ -1227,16 +1277,17 @@
       overflow-x: auto;
       padding-bottom: 0.8rem;
       margin-bottom: 2rem;
-      border-bottom: 1px solid var(--border-card);
+      border-bottom: 1px solid rgba(0, 242, 254, 0.2);
     }
 
     .tool-tab-btn {
-      background: rgba(13, 20, 38, 0.7);
-      border: 1px solid var(--border-card);
+      background: rgba(8, 16, 32, 0.7);
+      border: 1px solid rgba(255, 255, 255, 0.1);
       color: var(--text-muted);
       padding: 0.65rem 1.15rem;
-      border-radius: var(--radius-md);
-      font-weight: 600;
+      border-radius: var(--radius-sm);
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 700;
       font-size: 0.85rem;
       cursor: pointer;
       display: flex;
@@ -1247,16 +1298,16 @@
     }
 
     .tool-tab-btn:hover {
-      background: rgba(181, 23, 158, 0.15);
-      border-color: var(--neon-violet);
+      border-color: var(--cyber-cyan);
       color: #fff;
+      background: rgba(0, 242, 254, 0.1);
     }
 
     .tool-tab-btn.active {
-      background: linear-gradient(135deg, rgba(121, 40, 202, 0.35), rgba(181, 23, 158, 0.3));
+      background: linear-gradient(135deg, rgba(0, 242, 254, 0.3), rgba(121, 40, 202, 0.3));
       border-color: var(--cyber-cyan);
       color: #fff;
-      box-shadow: 0 0 15px rgba(0, 242, 254, 0.25);
+      box-shadow: var(--laser-cyan-glow);
     }
 
     .tools-grid {
@@ -1267,8 +1318,8 @@
 
     .tool-card {
       background: var(--bg-card);
-      border: 1px solid var(--border-card);
-      border-radius: var(--radius-lg);
+      border: 1px solid rgba(0, 242, 254, 0.2);
+      border-radius: var(--radius-sm);
       padding: 2rem;
     }
 
@@ -1276,7 +1327,7 @@
       font-family: 'JetBrains Mono', monospace;
       background: #010309;
       border: 1px solid rgba(0, 242, 254, 0.25);
-      border-radius: var(--radius-md);
+      border-radius: var(--radius-sm);
       padding: 1.25rem;
       color: var(--cyber-cyan);
       font-size: 0.85rem;
@@ -1287,20 +1338,72 @@
       word-break: break-all;
     }
 
+    /* Cyber Toast Notification */
+    #toast-container {
+      position: fixed;
+      top: 24px;
+      right: 24px;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      pointer-events: none;
+    }
+
+    .cyber-toast {
+      pointer-events: auto;
+      background: rgba(5, 10, 22, 0.94);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--cyber-cyan);
+      border-radius: var(--radius-sm);
+      padding: 1rem 1.4rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.9), var(--laser-cyan-glow);
+      transform: translateX(120%);
+      opacity: 0;
+      transition: all 0.4s var(--ease-tactical);
+      max-width: 380px;
+    }
+
+    .cyber-toast.show {
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    .toast-icon {
+      font-size: 1.6rem;
+    }
+
+    .toast-title {
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #fff;
+    }
+
+    .toast-msg {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
     /* Footer */
     footer {
-      border-top: 1px solid var(--border-card);
-      background: #02040a;
+      border-top: 1px solid rgba(0, 242, 254, 0.2);
+      background: #010307;
       padding: 3rem 1.75rem 2rem 1.75rem;
       margin-top: 5rem;
       text-align: center;
     }
 
     .footer-brand {
-      font-family: 'Cinzel', serif;
-      font-size: 1.5rem;
+      font-family: 'Chakra Petch', sans-serif;
+      font-size: 1.6rem;
       font-weight: 900;
-      letter-spacing: 2px;
+      letter-spacing: 3px;
       color: #fff;
       margin-bottom: 0.5rem;
     }
@@ -1321,72 +1424,69 @@
     .footer-links a {
       color: var(--cyber-cyan);
       text-decoration: none;
-      font-weight: 600;
-      font-size: 0.88rem;
-      transition: color 0.2s;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
     }
 
     .footer-links a:hover {
-      color: #fff;
-      text-decoration: underline;
+      text-shadow: 0 0 10px var(--cyber-cyan);
     }
 
-    /* Responsive */
     @media (max-width: 1024px) {
       .hero-content {
         grid-template-columns: 1fr;
         text-align: center;
         gap: 2rem;
       }
+      .hero-left { margin: 0 auto; }
       .hero-heading { font-size: 3.2rem; }
       .hero-desc { margin: 0 auto 2rem auto; }
       .hero-buttons { justify-content: center; }
-      .hero-stats-banner { grid-template-columns: repeat(2, 1fr); }
+      .hero-telemetry-banner { grid-template-columns: repeat(2, 1fr); }
       .tools-grid { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 768px) {
-      .header-inner { padding: 0.75rem 1rem; }
+      header { top: 8px; padding: 0 0.5rem; }
       .brand-text h1 { font-size: 1.15rem; }
       nav.main-nav { display: none; }
-      .hero-heading { font-size: 2.5rem; }
-      .hero-subtitle { font-size: 1.05rem; }
-      .hero-stats-banner { grid-template-columns: 1fr; }
+      .hero-heading { font-size: 2.6rem; }
+      .hero-telemetry-banner { grid-template-columns: 1fr; }
       .services-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
 
-  <!-- 1. LOADING SCREEN -->
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container"></div>
+
+  <!-- 1. TACTICAL PRELOADER -->
   <div id="preloader">
-    <div class="preloader-diamond">
-      <div></div>
-    </div>
+    <div class="preloader-radar"></div>
     <div class="preloader-title">NIKHILH4X</div>
-    <div class="preloader-bar-bg">
-      <div class="preloader-bar-fill"></div>
-    </div>
-    <p style="font-size: 0.8rem; color: var(--text-dim); font-family: 'JetBrains Mono', monospace;">INITIALIZING AAA 3D ENGINE...</p>
+    <div class="preloader-status">INITIALIZING 3D CYBER DEFENSE MATRIX...</div>
   </div>
 
-  <!-- 2. HEADER -->
+  <!-- 2. TACTICAL HUD NAVIGATION BAR -->
   <header>
     <div class="header-inner">
       <a class="brand" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
-        <div class="brand-gem">💎</div>
+        <div class="brand-shield">🛡️</div>
         <div class="brand-text">
-          <h1>NIKHILH4X</h1>
-          <span>Free Fire Security Hub</span>
+          <h1>NIKHILH4X <span class="tag">V4.2</span></h1>
+          <span class="sub">Free Fire Cyber Defense Hub</span>
         </div>
       </a>
 
       <nav class="main-nav">
-        <button class="nav-link active" onclick="switchMainView('home')">🏠 Home</button>
-        <button class="nav-link" onclick="scrollToSection('services')">⚡ Services</button>
-        <button class="nav-link" onclick="openOrdersModal()">📋 Orders</button>
+        <button class="nav-link active" onclick="switchMainView('home')">⚡ Home</button>
+        <button class="nav-link" onclick="scrollToSection('services')">🛡️ Modules</button>
+        <button class="nav-link" onclick="openOrdersModal()">📋 Telemetry</button>
         <button class="nav-link" onclick="switchMainView('tools')">🛠️ Bind Tools</button>
-        <a class="nav-link" href="https://t.me/nikhilh4xx" target="_blank">💬 Support</a>
+        <a class="nav-link" href="https://t.me/nikhilh4xx" target="_blank">💬 Intel</a>
       </nav>
 
       <div class="nav-actions">
@@ -1394,7 +1494,7 @@
           <span class="wallet-chip-icon">💎</span>
           <div>
             <div class="wallet-chip-balance" id="headerCreditsDisplay">20 Credits</div>
-            <div class="wallet-chip-label">My Wallet</div>
+            <div class="wallet-chip-label">Wallet Balance</div>
           </div>
         </div>
 
@@ -1405,145 +1505,154 @@
     </div>
   </header>
 
-  <!-- 3. HERO SECTION (THREE.JS 3D) -->
+  <!-- 3. HERO SECTION (3D CYBER SECURITY MATRIX) -->
   <section class="hero-container" id="hero">
+    <!-- Interactive 3D Canvas with Real Cyber Terrain, Rotating Holographic Shield Core, and Drone Satellites -->
     <canvas id="threejs-canvas"></canvas>
 
+    <div class="hero-3d-hint">
+      <span>✦ 3D CYBER SHIELD CORE &bull; DRAG TO ROTATE MATRIX &bull; CLICK FOR EMP BURST</span>
+    </div>
+
     <div class="hero-content">
-      <div>
-        <div class="hero-badge">
-          <span class="hero-badge-dot"></span>
-          OFFICIAL FREE FIRE SECURITY PORTAL
+      <div class="hero-left">
+        <div class="telemetry-row">
+          <div class="telemetry-tag"><span class="live-dot"></span> SYSTEM: OPERATIONAL</div>
+          <div class="telemetry-tag">SECURITY CLEARANCE: VIP</div>
+          <div class="telemetry-tag">CIPHER: AES-256-GCM</div>
         </div>
+
         <h1 class="hero-heading">NIKHILH4X</h1>
-        <h2 class="hero-subtitle">YOUR ULTIMATE FREE FIRE SERVICE HUB</h2>
+        <h2 class="hero-subtitle">
+          <span>⚡</span> FREE FIRE CYBER DEFENSE & RECOVERY HUB
+        </h2>
         <p class="hero-desc">
-          Premium gaming services. Secure requests. Fast and transparent order tracking. Reclaim, protect, and manage your Free Fire account credentials with enterprise-grade precision.
+          Military-grade Free Fire security algorithms. High-speed Garena SSO API execution, anti-cheat appeal forensics, and uncompromised account integrity protection.
         </p>
 
         <div class="hero-buttons">
-          <button class="btn-hero-primary" onclick="scrollToSection('services')">
-            🚀 Explore Services
+          <button class="btn-cyber-primary" onclick="scrollToSection('services')">
+            🚀 Launch Security Modules
           </button>
-          <button class="btn-hero-secondary" onclick="openWalletModal()">
-            💎 My Wallet &bull; <span id="heroCreditsSpan">20</span> Credits
+          <button class="btn-cyber-secondary" onclick="openWalletModal()">
+            💎 Diamond Wallet &bull; <span id="heroCreditsSpan">20</span> Credits
           </button>
-          <button class="btn-hero-secondary" onclick="switchMainView('tools')">
-            ⚡ Bind Tools Engine
+          <button class="btn-cyber-secondary" onclick="switchMainView('tools')">
+            🛠️ Bind Tools Engine
           </button>
         </div>
 
-        <div class="hero-stats-banner">
-          <div class="stat-item">
-            <div class="stat-num">99.4%</div>
-            <div class="stat-label">Success Rate</div>
+        <div class="hero-telemetry-banner">
+          <div class="telemetry-item">
+            <div class="telemetry-val">99.8%</div>
+            <div class="telemetry-lbl">Resolution Rate</div>
           </div>
-          <div class="stat-item">
-            <div class="stat-num">&lt; 15m</div>
-            <div class="stat-label">Avg Verification</div>
+          <div class="telemetry-item">
+            <div class="telemetry-val">&lt; 15m</div>
+            <div class="telemetry-lbl">Avg Verification</div>
           </div>
-          <div class="stat-item">
-            <div class="stat-num">12,480+</div>
-            <div class="stat-label">Handled Requests</div>
+          <div class="telemetry-item">
+            <div class="telemetry-val">12,480+</div>
+            <div class="telemetry-lbl">Requests Secured</div>
           </div>
-          <div class="stat-item">
-            <div class="stat-num">100%</div>
-            <div class="stat-label">Encrypted SSL</div>
+          <div class="telemetry-item">
+            <div class="telemetry-val">100%</div>
+            <div class="telemetry-lbl">SSL Encrypted</div>
           </div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 4. SERVICES SHOWCASE -->
+  <!-- 4. CYBERSECURITY MODULES (SERVICES) -->
   <main id="main-content">
     
     <!-- HOME VIEW (DEFAULT) -->
     <div id="view-home">
       <div class="section-header" id="services">
-        <div class="section-pill">⚡ Verified Free Fire Security Solutions</div>
-        <h2 class="section-title">PREMIUM SERVICES</h2>
+        <div class="section-telemetry-pill">✦ ACTIVE SECURITY PROTOCOLS</div>
+        <h2 class="section-title">SECURITY MODULES</h2>
         <p class="section-subtitle">
-          Select from our automated recovery workflows, special unban appeals, and account bind management tools.
+          Select an authorized account recovery module, anti-cheat dispute workflow, or Garena SSO API proxy.
         </p>
       </div>
 
       <div class="services-grid">
         
-        <!-- SERVICE 1 CARD: ACCOUNT UNSUBSCRIBE RECOVERY -->
-        <div class="service-card-3d" onclick="openServiceModal('recovery')">
+        <!-- MODULE 1: ACCOUNT UNSUBSCRIBE RECOVERY -->
+        <div class="cyber-card-3d" onclick="openServiceModal('recovery')">
           <div class="card-top">
-            <div class="card-badge-row">
-              <span class="card-badge badge-purple">VIP RECOVERY</span>
-              <div class="price-tag"><span class="gem">💎</span> 49 Credits</div>
+            <div class="card-telemetry-tag">
+              <span>[ MODULE_SEC_01 ]</span>
+              <span class="card-badge badge-purple">49 CREDITS</span>
             </div>
-            <div class="card-icon-box icon-box-recovery">🛡️</div>
+            <div class="card-icon-hex">🛡️</div>
             <h3 class="card-title">Account Unsubscribe Recovery</h3>
             <p class="card-desc">
-              Comprehensive recovery procedure for accounts unsubscribed or detached from linked platforms.
+              Specialized Garena Free Fire account unsubscribe cancellation and unlinked platform restoration workflow.
             </p>
-            <ul class="card-features-list">
-              <li>Direct UID and Prime Level Verification</li>
-              <li>Multi-Platform Unlink Restoration</li>
+            <ul class="card-specs-list">
+              <li>UID & Prime Level Biometric Check</li>
+              <li>Multi-Platform Unlink Reversal</li>
               <li>Free Fire & Free Fire MAX Supported</li>
-              <li>Dedicated Support Tracking ID</li>
+              <li>Cryptographic Request Tracking ID</li>
             </ul>
           </div>
           <div class="card-bottom">
-            <button class="btn-card-action btn-card-recovery">
-              Submit Request · 49 Credits
+            <button class="btn-card-action btn-card-cyan">
+              Execute Module · 49 Credits
             </button>
           </div>
         </div>
 
-        <!-- SERVICE 2 CARD: SPECIAL UNBAN -->
-        <div class="service-card-3d" onclick="openServiceModal('unban')">
+        <!-- MODULE 2: SPECIAL UNBAN (INDIA SERVER ONLY) -->
+        <div class="cyber-card-3d" onclick="openServiceModal('unban')">
           <div class="card-top">
-            <div class="card-badge-row">
-              <span class="card-badge badge-gold">INDIA SERVER ONLY</span>
-              <div class="price-tag"><span class="gem">⚡</span> 45 Credits</div>
+            <div class="card-telemetry-tag">
+              <span>[ MODULE_SEC_02 ]</span>
+              <span class="card-badge badge-amber">⚡ 45 CREDITS</span>
             </div>
-            <div class="card-icon-box icon-box-unban">⚡</div>
+            <div class="card-icon-hex">⚡</div>
             <h3 class="card-title">Special Unban service Freefire india server only</h3>
             <p class="card-desc">
-              Fill in required fields accurately. Process verified for India region with direct ban screenshot inspection.
+              Dedicated India server anti-cheat appeal submission and screenshot forensics review.
             </p>
-            <ul class="card-features-list">
-              <li>Free Fire India Server Exclusive</li>
-              <li>Direct Ban Screenshot Drag & Drop</li>
-              <li>Reason & Device Hardware Appeal</li>
-              <li>Automated Status Updates</li>
+            <ul class="card-specs-list">
+              <li>India Server (IND) Region Lock</li>
+              <li>Drag & Drop Screenshot Forensics</li>
+              <li>Device Hardware & Reason Appeal</li>
+              <li>Direct Telemetry Verification</li>
             </ul>
           </div>
           <div class="card-bottom">
-            <button class="btn-card-action btn-card-unban">
-              Submit Request · 45 Credits
+            <button class="btn-card-action btn-card-amber">
+              Execute Appeal · 45 Credits
             </button>
           </div>
         </div>
 
-        <!-- SERVICE 3 CARD: BIND TOOLS ENGINE -->
-        <div class="service-card-3d" onclick="switchMainView('tools')">
+        <!-- MODULE 3: BIND TOOLS ENGINE -->
+        <div class="cyber-card-3d" onclick="switchMainView('tools')">
           <div class="card-top">
-            <div class="card-badge-row">
-              <span class="card-badge badge-cyan">11 TOOLS ACTIVE</span>
-              <div class="price-tag">PRO ENGINE</div>
+            <div class="card-telemetry-tag">
+              <span>[ PROXY_ENGINE // 11 TOOLS ]</span>
+              <span class="card-badge badge-cyan">VIP ACTIVE</span>
             </div>
-            <div class="card-icon-box icon-box-tools">🛠️</div>
+            <div class="card-icon-hex">🛠️</div>
             <h3 class="card-title">Garena Bind Tools Command Center</h3>
             <p class="card-desc">
-              Instant Garena API operations: Cancel Bind, Change Email, OTP Request, Ban Status, and Platform Check.
+              Direct Garena API proxy operations: Cancel Bind, Change Bound Email, SSO OTP, and Ban Status Lookup.
             </p>
-            <ul class="card-features-list">
-              <li>Cancel Bind & SSO Register OTP</li>
+            <ul class="card-specs-list">
+              <li>High-Speed Host Header Proxy Engine</li>
+              <li>Garena SSO Register OTP (Universal)</li>
               <li>5-Step Guided Change Bound Email</li>
-              <li>Real-time Player Profile Lookup</li>
-              <li>Instant Response Inspector</li>
+              <li>Real-Time JSON Response Inspector</li>
             </ul>
           </div>
           <div class="card-bottom">
             <button class="btn-card-action btn-card-tools">
-              Launch Tools Command Center
+              Launch Proxy Engine
             </button>
           </div>
         </div>
@@ -1551,10 +1660,10 @@
       </div>
     </div>
 
-    <!-- 5. TOOLS VIEW (REFERENCE 2 FUNCTIONALITY) -->
+    <!-- 5. GARENA BIND TOOLS (REFERENCE 2 COMMAND CENTER) -->
     <div id="view-tools" style="display: none;">
       <div class="section-header">
-        <div class="section-pill">🛠️ High-Speed Garena Proxy Engine</div>
+        <div class="section-telemetry-pill">🛠️ NATIVE GARENA PROXY PROTOCOLS</div>
         <h2 class="section-title">BIND TOOLS COMMAND CENTER</h2>
         <p class="section-subtitle">
           Execute direct Garena API requests, inspect bound platform credentials, cancel pending bindings, and check player bans.
@@ -1582,7 +1691,7 @@
 
             <!-- 1. CANCEL BIND -->
             <div id="ttab-cancelbind">
-              <h3 style="color: var(--cyber-cyan); font-size: 1.25rem; font-weight: 800; margin-bottom: 0.5rem;">🔓 Cancel Account Bind</h3>
+              <h3 style="color: var(--cyber-cyan); font-size: 1.25rem; font-weight: 800; font-family: 'Chakra Petch', sans-serif; margin-bottom: 0.5rem;">🔓 Cancel Account Bind</h3>
               <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.25rem;">
                 Cancel pending Garena bind request using <code>access_token</code> and Access Key.
               </p>
@@ -1594,21 +1703,21 @@
                 <label class="form-label">Garena Access Token</label>
                 <textarea id="tokenInput" class="form-textarea" rows="4" placeholder="Paste access_token here..."></textarea>
               </div>
-              <button class="btn-card-action btn-card-tools" style="margin-top: 1rem;" onclick="runCancelBind()">
+              <button class="btn-card-action btn-card-cyan" style="margin-top: 1rem;" onclick="runCancelBind()">
                 ⚡ Execute Cancel Bind Now
               </button>
             </div>
 
             <!-- 2. SINGLE UNSUBSCRIBE -->
             <div id="ttab-singleunsub" style="display: none;">
-              <h3 style="color: var(--cyber-gold); font-size: 1.25rem; font-weight: 800; margin-bottom: 0.5rem;">📧 Single Unsubscribe</h3>
-              <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: var(--radius-md); padding: 1.5rem; text-align: center;">
+              <h3 style="color: var(--cyber-amber); font-size: 1.25rem; font-weight: 800; font-family: 'Chakra Petch', sans-serif; margin-bottom: 0.5rem;">📧 Single Unsubscribe</h3>
+              <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: var(--radius-sm); padding: 1.5rem; text-align: center;">
                 <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🔒</div>
-                <h4 style="color: var(--cyber-gold); font-size: 1.1rem; font-weight: 800; margin-bottom: 0.5rem;">CONTACT OWNER TO USE THIS FEATURE</h4>
+                <h4 style="color: var(--cyber-amber); font-size: 1.1rem; font-weight: 800; font-family: 'Chakra Petch', sans-serif; margin-bottom: 0.5rem;">CONTACT OWNER TO USE THIS FEATURE</h4>
                 <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.25rem;">
                   Single Unsubscribe is locked. Please contact the owner on Telegram to get access or run this feature.
                 </p>
-                <a href="https://t.me/nikhilh4xx" target="_blank" class="btn-card-action btn-card-unban" style="text-decoration: none;">
+                <a href="https://t.me/nikhilh4xx" target="_blank" class="btn-card-action btn-card-amber" style="text-decoration: none;">
                   💬 Contact Owner on Telegram (@nikhilh4xx)
                 </a>
               </div>
@@ -1616,14 +1725,14 @@
 
             <!-- 3. DOUBLE UNSUBSCRIBE -->
             <div id="ttab-doubleunsub" style="display: none;">
-              <h3 style="color: #f43f5e; font-size: 1.25rem; font-weight: 800; margin-bottom: 0.5rem;">📧 Double Unsubscribe</h3>
-              <div style="background: rgba(244, 63, 94, 0.1); border: 1px solid rgba(244, 63, 94, 0.3); border-radius: var(--radius-md); padding: 1.5rem; text-align: center;">
+              <h3 style="color: #f43f5e; font-size: 1.25rem; font-weight: 800; font-family: 'Chakra Petch', sans-serif; margin-bottom: 0.5rem;">📧 Double Unsubscribe</h3>
+              <div style="background: rgba(244, 63, 94, 0.1); border: 1px solid rgba(244, 63, 94, 0.3); border-radius: var(--radius-sm); padding: 1.5rem; text-align: center;">
                 <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🔒</div>
-                <h4 style="color: #f43f5e; font-size: 1.1rem; font-weight: 800; margin-bottom: 0.5rem;">CONTACT OWNER TO USE THIS FEATURE</h4>
+                <h4 style="color: #f43f5e; font-size: 1.1rem; font-weight: 800; font-family: 'Chakra Petch', sans-serif; margin-bottom: 0.5rem;">CONTACT OWNER TO USE THIS FEATURE</h4>
                 <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.25rem;">
                   Double Unsubscribe is locked. Please contact the owner on Telegram to get access or run this feature.
                 </p>
-                <a href="https://t.me/nikhilh4xx" target="_blank" class="btn-card-action btn-card-unban" style="text-decoration: none;">
+                <a href="https://t.me/nikhilh4xx" target="_blank" class="btn-card-action btn-card-amber" style="text-decoration: none;">
                   💬 Contact Owner on Telegram (@nikhilh4xx)
                 </a>
               </div>
@@ -1631,7 +1740,7 @@
 
             <!-- 4. CHANGE BIND -->
             <div id="ttab-changebind" style="display: none;">
-              <h3 style="color: var(--neon-violet); font-size: 1.25rem; font-weight: 800; margin-bottom: 0.5rem;">🔄 Change Bound Email (5 Steps)</h3>
+              <h3 style="color: #a855f7; font-size: 1.25rem; font-weight: 800; font-family: 'Chakra Petch', sans-serif; margin-bottom: 0.5rem;">🔄 Change Bound Email (5 Steps)</h3>
               <div class="form-group">
                 <label class="form-label">Select Step</label>
                 <select id="changeBindStepSelect" class="form-select" onchange="updateChangeBindStep()">
@@ -1670,14 +1779,14 @@
                 <label class="form-label">Verifier Token</label>
                 <input type="text" id="cb_verifier_token" class="form-input" placeholder="Verifier Token">
               </div>
-              <button class="btn-card-action btn-card-recovery" style="margin-top: 1rem;" onclick="runChangeBindStep()">
+              <button class="btn-card-action btn-card-cyan" style="margin-top: 1rem;" onclick="runChangeBindStep()">
                 ⚡ Execute Step
               </button>
             </div>
 
             <!-- 5. UNBIND EMAIL -->
             <div id="ttab-unbind" style="display: none;">
-              <h3 style="color: #ef4444; font-size: 1.25rem; font-weight: 800; margin-bottom: 0.5rem;">❌ Unbind Email (3 Steps)</h3>
+              <h3 style="color: #ef4444; font-size: 1.25rem; font-weight: 800; font-family: 'Chakra Petch', sans-serif; margin-bottom: 0.5rem;">❌ Unbind Email (3 Steps)</h3>
               <div class="form-group">
                 <label class="form-label">Select Step</label>
                 <select id="unbindStepSelect" class="form-select" onchange="updateUnbindStep()">
@@ -1702,14 +1811,14 @@
                 <label class="form-label">Identity Token</label>
                 <input type="text" id="ub_identity_token" class="form-input" placeholder="Identity Token">
               </div>
-              <button class="btn-card-action btn-card-unban" style="margin-top: 1rem;" onclick="runUnbindStep()">
+              <button class="btn-card-action btn-card-amber" style="margin-top: 1rem;" onclick="runUnbindStep()">
                 ⚡ Execute Unbind Step
               </button>
             </div>
 
             <!-- 6. ADD BIND -->
             <div id="ttab-addbind" style="display: none;">
-              <h3 style="color: var(--cyber-gold); font-size: 1.25rem; font-weight: 800; margin-bottom: 0.5rem;">➕ Add New Email Bind (3 Steps)</h3>
+              <h3 style="color: var(--cyber-cyan); font-size: 1.25rem; font-weight: 800; font-family: 'Chakra Petch', sans-serif; margin-bottom: 0.5rem;">➕ Add New Email Bind (3 Steps)</h3>
               <div class="form-group">
                 <label class="form-label">Select Step</label>
                 <select id="addBindStepSelect" class="form-select" onchange="updateAddBindStep()">
@@ -1722,7 +1831,7 @@
                 <label class="form-label">Garena Access Token</label>
                 <input type="text" id="ab_token" class="form-input" placeholder="Paste Access Token">
               </div>
-              <div class="form-group">
+              <div class="form-group" id="ab_email_group">
                 <label class="form-label">Email Address</label>
                 <input type="email" id="ab_email" class="form-input" placeholder="new_email@gmail.com">
               </div>
@@ -1741,7 +1850,7 @@
 
             <!-- 7. BIND INFO -->
             <div id="ttab-bindinfo" style="display: none;">
-              <h3 style="color: var(--cyber-cyan); font-size: 1.25rem; font-weight: 800; margin-bottom: 0.5rem;">ℹ️ Account Bind Info</h3>
+              <h3 style="color: var(--cyber-cyan); font-size: 1.25rem; font-weight: 800; font-family: 'Chakra Petch', sans-serif; margin-bottom: 0.5rem;">ℹ️ Account Bind Info</h3>
               <div class="form-group">
                 <label class="form-label">Garena Access Token</label>
                 <textarea id="bindInfoToken" class="form-textarea" rows="4" placeholder="Paste access_token here..."></textarea>
@@ -1753,31 +1862,31 @@
 
             <!-- 8. PLATFORMS INFO -->
             <div id="ttab-platforms" style="display: none;">
-              <h3 style="color: #a855f7; font-size: 1.25rem; font-weight: 800; margin-bottom: 0.5rem;">📱 Bound Platforms Info</h3>
+              <h3 style="color: #a855f7; font-size: 1.25rem; font-weight: 800; font-family: 'Chakra Petch', sans-serif; margin-bottom: 0.5rem;">📱 Bound Platforms Info</h3>
               <div class="form-group">
                 <label class="form-label">Garena Access Token</label>
                 <textarea id="platformsToken" class="form-textarea" rows="4" placeholder="Paste access_token here..."></textarea>
               </div>
-              <button class="btn-card-action btn-card-recovery" style="margin-top: 1rem;" onclick="runPlatformsInfo()">
+              <button class="btn-card-action btn-card-cyan" style="margin-top: 1rem;" onclick="runPlatformsInfo()">
                 📱 Check Bound Platforms
               </button>
             </div>
 
             <!-- 9. REVOKE TOKEN -->
             <div id="ttab-revoke" style="display: none;">
-              <h3 style="color: #ef4444; font-size: 1.25rem; font-weight: 800; margin-bottom: 0.5rem;">🚫 Revoke Session Token</h3>
+              <h3 style="color: #ef4444; font-size: 1.25rem; font-weight: 800; font-family: 'Chakra Petch', sans-serif; margin-bottom: 0.5rem;">🚫 Revoke Session Token</h3>
               <div class="form-group">
                 <label class="form-label">Session Token to Invalidate</label>
                 <textarea id="revokeTokenInput" class="form-textarea" rows="4" placeholder="Paste token to revoke..."></textarea>
               </div>
-              <button class="btn-card-action btn-card-unban" style="margin-top: 1rem;" onclick="runRevokeToken()">
+              <button class="btn-card-action btn-card-amber" style="margin-top: 1rem;" onclick="runRevokeToken()">
                 🚫 Invalidate Token
               </button>
             </div>
 
             <!-- 10. PLAYER INFO -->
             <div id="ttab-player" style="display: none;">
-              <h3 style="color: #38bdf8; font-size: 1.25rem; font-weight: 800; margin-bottom: 0.5rem;">👤 Player Profile Lookup</h3>
+              <h3 style="color: #38bdf8; font-size: 1.25rem; font-weight: 800; font-family: 'Chakra Petch', sans-serif; margin-bottom: 0.5rem;">👤 Player Profile Lookup</h3>
               <div class="form-group">
                 <label class="form-label">Player UID</label>
                 <input type="text" id="playerUidInput" class="form-input" placeholder="e.g. 12345678">
@@ -1799,12 +1908,12 @@
 
             <!-- 11. BAN CHECK -->
             <div id="ttab-bancheck" style="display: none;">
-              <h3 style="color: #ef4444; font-size: 1.25rem; font-weight: 800; margin-bottom: 0.5rem;">🛡️ Ban Status Checker</h3>
+              <h3 style="color: #ef4444; font-size: 1.25rem; font-weight: 800; font-family: 'Chakra Petch', sans-serif; margin-bottom: 0.5rem;">🛡️ Ban Status Checker</h3>
               <div class="form-group">
                 <label class="form-label">Player UID</label>
                 <input type="text" id="banUidInput" class="form-input" placeholder="e.g. 12345678">
               </div>
-              <button class="btn-card-action btn-card-unban" style="margin-top: 1rem;" onclick="runBanCheck()">
+              <button class="btn-card-action btn-card-amber" style="margin-top: 1rem;" onclick="runBanCheck()">
                 🛡️ Check Ban Status
               </button>
             </div>
@@ -1814,7 +1923,7 @@
           <!-- Right: Output Inspector -->
           <div class="tool-card">
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
-              <h4 style="color: #fff; font-size: 1.05rem; font-weight: 700;">Response Inspector</h4>
+              <h4 style="color: #fff; font-size: 1.05rem; font-weight: 800; font-family: 'Chakra Petch', sans-serif;">RESPONSE INSPECTOR</h4>
               <button class="admin-btn" onclick="copyResponse()">📋 Copy JSON</button>
             </div>
             <div class="code-viewer" id="outputViewer">Waiting for request execution...</div>
@@ -1948,7 +2057,7 @@
       </div>
 
       <div class="modal-body">
-        <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: var(--radius-md); padding: 0.9rem 1.15rem; margin-bottom: 1.5rem; font-size: 0.88rem; color: #fde68a;">
+        <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: var(--radius-sm); padding: 0.9rem 1.15rem; margin-bottom: 1.5rem; font-size: 0.88rem; color: #fde68a;">
           Fill in all required fields accurately.<br>
           ⚠️ This process is not 100% successful, but you can try! Trusted 👌
         </div>
@@ -2042,67 +2151,67 @@
     </div>
   </div>
 
-  <!-- MODAL 3: WALLET & CREDITS -->
+  <!-- MODAL 3: WALLET & TELEGRAM CREDIT PURCHASE -->
   <div class="modal-overlay" id="modal-wallet">
     <div class="modal-container">
       <div class="modal-header">
         <div class="modal-header-left">
           <div class="modal-title">💎 Diamond Credit Wallet</div>
-          <div class="modal-subtitle">Secure Balance & Transaction Log</div>
+          <div class="modal-subtitle">Secure Balance & Telegram Top-Up</div>
         </div>
         <button class="btn-modal-close" onclick="closeModals()">✕</button>
       </div>
 
       <div class="modal-body">
-        <div style="background: linear-gradient(135deg, rgba(121, 40, 202, 0.3), rgba(181, 23, 158, 0.25)); border: 1px solid var(--border-violet); border-radius: var(--radius-lg); padding: 1.75rem; text-align: center; margin-bottom: 2rem;">
+        <div style="background: linear-gradient(135deg, rgba(0, 242, 254, 0.15), rgba(121, 40, 202, 0.25)); border: 1px solid var(--cyber-cyan); border-radius: var(--radius-sm); padding: 1.75rem; text-align: center; margin-bottom: 1.75rem; box-shadow: var(--laser-cyan-glow);">
           <div style="font-size: 2.8rem; margin-bottom: 0.35rem; filter: drop-shadow(0 0 10px var(--cyber-cyan));">💎</div>
           <div style="font-size: 2.4rem; font-weight: 900; font-family: 'JetBrains Mono', monospace; color: #fff;" id="modalWalletBalance">20 Credits</div>
-          <div style="font-size: 0.85rem; color: var(--cyber-cyan); text-transform: uppercase; letter-spacing: 1px; font-weight: 700;">Active Account Balance</div>
+          <div style="font-size: 0.85rem; color: var(--cyber-cyan); text-transform: uppercase; letter-spacing: 1.5px; font-weight: 800; font-family: 'JetBrains Mono', monospace;">AUTHENTICATED ACCOUNT BALANCE</div>
         </div>
 
-        <div style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: var(--radius-md); padding: 1.15rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.95rem;">
+        <div style="background: rgba(0, 242, 254, 0.08); border: 1px solid rgba(0, 242, 254, 0.35); border-radius: var(--radius-sm); padding: 1.15rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.95rem;">
           <div style="font-size: 2rem;">💬</div>
-          <div style="font-size: 0.88rem; color: #fde68a; line-height: 1.5;">
-            <strong>Purchase Diamond Credits via Official Telegram:</strong><br>
+          <div style="font-size: 0.88rem; color: #e2e8f0; line-height: 1.5;">
+            <strong style="color: var(--cyber-cyan);">Purchase Diamond Credits via Official Telegram:</strong><br>
             Select any diamond pack below to contact <strong>@nikhilh4xx</strong> on Telegram. After verified payment via UPI (PhonePe, GPay, Paytm) or QR Code, credits are added directly to your account by Admin!
           </div>
         </div>
 
-        <h4 style="font-size: 1.05rem; font-weight: 800; color: #fff; margin-bottom: 0.5rem;">Select Diamond Pack to Buy</h4>
+        <h4 style="font-size: 1.05rem; font-weight: 800; color: #fff; font-family: 'Chakra Petch', sans-serif; margin-bottom: 0.5rem; letter-spacing: 0.5px;">SELECT DIAMOND PACK TO BUY</h4>
         <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">Click any pack to open Telegram with pre-filled order details.</p>
 
         <div class="topup-grid">
           <div class="topup-card" onclick="buyViaTelegram(50, '₹199')">
             <div class="topup-amount">+50 💎</div>
             <div class="topup-price">₹199</div>
-            <div style="font-size: 0.72rem; color: var(--cyber-cyan); margin-top: 0.4rem; font-weight: 700;">Buy on Telegram →</div>
+            <div style="font-size: 0.72rem; color: var(--cyber-cyan); margin-top: 0.4rem; font-weight: 800; font-family: 'JetBrains Mono', monospace;">BUY ON TELEGRAM →</div>
           </div>
-          <div class="topup-card" style="border-color: rgba(181, 23, 158, 0.5); background: rgba(181, 23, 158, 0.1);" onclick="buyViaTelegram(100, '₹349')">
-            <div style="font-size: 0.65rem; color: #e879f9; font-weight: 800; text-transform: uppercase; margin-bottom: 0.2rem;">⭐ MOST POPULAR</div>
+          <div class="topup-card" style="border-color: var(--cyber-cyan); background: rgba(0, 242, 254, 0.1);" onclick="buyViaTelegram(100, '₹349')">
+            <div style="font-size: 0.65rem; color: var(--cyber-cyan); font-weight: 800; text-transform: uppercase; margin-bottom: 0.2rem; font-family: 'JetBrains Mono', monospace;">⭐ MOST POPULAR</div>
             <div class="topup-amount">+100 💎</div>
             <div class="topup-price">₹349</div>
-            <div style="font-size: 0.72rem; color: var(--cyber-cyan); margin-top: 0.4rem; font-weight: 700;">Buy on Telegram →</div>
+            <div style="font-size: 0.72rem; color: var(--cyber-cyan); margin-top: 0.4rem; font-weight: 800; font-family: 'JetBrains Mono', monospace;">BUY ON TELEGRAM →</div>
           </div>
           <div class="topup-card" onclick="buyViaTelegram(250, '₹799')">
             <div class="topup-amount">+250 💎</div>
             <div class="topup-price">₹799</div>
-            <div style="font-size: 0.72rem; color: var(--cyber-cyan); margin-top: 0.4rem; font-weight: 700;">Buy on Telegram →</div>
+            <div style="font-size: 0.72rem; color: var(--cyber-cyan); margin-top: 0.4rem; font-weight: 800; font-family: 'JetBrains Mono', monospace;">BUY ON TELEGRAM →</div>
           </div>
-          <div class="topup-card" style="border-color: rgba(245, 158, 11, 0.5); background: rgba(245, 158, 11, 0.1);" onclick="buyViaTelegram(500, '₹1,499')">
-            <div style="font-size: 0.65rem; color: var(--cyber-gold); font-weight: 800; text-transform: uppercase; margin-bottom: 0.2rem;">👑 BEST VALUE</div>
+          <div class="topup-card" style="border-color: rgba(245, 158, 11, 0.6); background: rgba(245, 158, 11, 0.1);" onclick="buyViaTelegram(500, '₹1,499')">
+            <div style="font-size: 0.65rem; color: var(--cyber-amber); font-weight: 800; text-transform: uppercase; margin-bottom: 0.2rem; font-family: 'JetBrains Mono', monospace;">👑 BEST VALUE</div>
             <div class="topup-amount">+500 💎</div>
             <div class="topup-price">₹1,499</div>
-            <div style="font-size: 0.72rem; color: var(--cyber-cyan); margin-top: 0.4rem; font-weight: 700;">Buy on Telegram →</div>
+            <div style="font-size: 0.72rem; color: var(--cyber-cyan); margin-top: 0.4rem; font-weight: 800; font-family: 'JetBrains Mono', monospace;">BUY ON TELEGRAM →</div>
           </div>
         </div>
 
         <div style="text-align: center; margin-bottom: 2rem;">
-          <a href="https://t.me/nikhilh4xx?text=Hello%20NIKHILH4X%2C%20I%20want%20to%20buy%20Diamonds%20for%20my%20wallet." target="_blank" class="btn-card-action btn-card-recovery" style="font-size: 0.95rem; text-decoration: none; width: 100%; justify-content: center; gap: 0.65rem;">
+          <a href="https://t.me/nikhilh4xx?text=Hello%20NIKHILH4X%2C%20I%20want%20to%20buy%20Diamonds%20for%20my%20wallet." target="_blank" class="btn-card-action btn-card-cyan" style="font-size: 0.95rem; text-decoration: none; width: 100%; justify-content: center; gap: 0.65rem;">
             💬 Contact @nikhilh4xx on Telegram (Instant UPI / QR Support)
           </a>
         </div>
 
-        <h4 style="font-size: 1.05rem; font-weight: 800; color: #fff; margin-bottom: 0.5rem;">Transaction Ledger</h4>
+        <h4 style="font-size: 1.05rem; font-weight: 800; color: #fff; font-family: 'Chakra Petch', sans-serif; margin-bottom: 0.5rem; letter-spacing: 0.5px;">TRANSACTION LEDGER</h4>
         <div style="overflow-x: auto; max-height: 250px;">
           <table class="tx-table" id="txTable">
             <thead>
@@ -2127,18 +2236,18 @@
     <div class="modal-container large">
       <div class="modal-header">
         <div class="modal-header-left">
-          <div class="modal-title">📋 My Service Orders</div>
-          <div class="modal-subtitle">Live Status & Admin Verification Notes</div>
+          <div class="modal-title">📋 Telemetry & Request Tracking</div>
+          <div class="modal-subtitle">Real-Time Security Queue Status</div>
         </div>
         <button class="btn-modal-close" onclick="closeModals()">✕</button>
       </div>
 
       <div class="modal-body">
         <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem;">
-          <div style="font-size: 0.9rem; color: var(--text-muted);">
-            Tracking requests submitted from your active session.
+          <div style="font-size: 0.9rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace;">
+            Active Session Telemetry Queue
           </div>
-          <button class="admin-btn" onclick="fetchOrders()">🔄 Refresh Status</button>
+          <button class="admin-btn" onclick="fetchOrders()">🔄 Refresh Telemetry</button>
         </div>
 
         <div style="overflow-x: auto;">
@@ -2156,7 +2265,7 @@
             </thead>
             <tbody id="ordersTableBody">
               <tr>
-                <td colspan="7" style="text-align: center; color: var(--text-dim); padding: 2rem;">Loading orders...</td>
+                <td colspan="7" style="text-align: center; color: var(--text-dim); padding: 2rem;">Loading telemetry...</td>
               </tr>
             </tbody>
           </table>
@@ -2170,8 +2279,8 @@
     <div class="modal-container large">
       <div class="modal-header">
         <div class="modal-header-left">
-          <div class="modal-title">🛡️ NIKHILH4X Admin Console</div>
-          <div class="modal-subtitle">Authorized Administration Only</div>
+          <div class="modal-title">🛡️ NIKHILH4X Admin Control Console</div>
+          <div class="modal-subtitle">Authorized Security Operations Only</div>
         </div>
         <button class="btn-modal-close" onclick="closeModals()">✕</button>
       </div>
@@ -2181,22 +2290,22 @@
         <!-- PIN Auth Screen -->
         <div id="adminPinScreen" style="text-align: center; padding: 2rem 1rem;">
           <div style="font-size: 3rem; margin-bottom: 1rem;">🔐</div>
-          <h3 style="color: #fff; font-size: 1.3rem; font-weight: 800; margin-bottom: 0.5rem;">Enter Admin Passcode</h3>
+          <h3 style="color: #fff; font-size: 1.3rem; font-weight: 800; font-family: 'Chakra Petch', sans-serif; margin-bottom: 0.5rem;">ENTER SECURITY PASSCODE</h3>
           <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">
-            Please enter your security PIN to review orders and update service statuses.
+            Please enter your administrative PIN to manage security queues and update service clearances.
           </p>
           <div style="max-width: 320px; margin: 0 auto 1.25rem auto;">
-            <input type="password" id="adminPinInput" class="form-input" style="text-align: center; letter-spacing: 4px; font-size: 1.1rem;" placeholder="••••••••••••">
+            <input type="password" id="adminPinInput" class="form-input" style="text-align: center; letter-spacing: 5px; font-size: 1.1rem; font-family: 'JetBrains Mono', monospace;" placeholder="••••••••••••">
           </div>
-          <button class="btn-hero-primary" onclick="verifyAdminPin()">Unlock Console</button>
+          <button class="btn-cyber-primary" onclick="verifyAdminPin()">Unlock Control Console</button>
         </div>
 
-        <!-- Admin Orders Management Screen (Visible after PIN verified) -->
+        <!-- Admin Management Screen -->
         <div id="adminDashboardScreen" style="display: none;">
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
             <div>
               <span class="card-badge badge-purple" id="adminTotalCount">0 Orders</span>
-              <span class="card-badge badge-gold" id="adminPendingCount">0 Pending</span>
+              <span class="card-badge badge-amber" id="adminPendingCount">0 Pending</span>
             </div>
             <div style="display: flex; gap: 0.5rem;">
               <select id="adminStatusFilter" class="form-select" style="width: auto; padding: 0.45rem 0.8rem;" onchange="renderAdminOrders()">
@@ -2211,13 +2320,13 @@
           </div>
 
           <!-- Admin Wallet Credit Manager -->
-          <div style="background: rgba(121, 40, 202, 0.12); border: 1px solid var(--border-violet); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.75rem;">
+          <div style="background: rgba(0, 242, 254, 0.08); border: 1px solid rgba(0, 242, 254, 0.3); border-radius: var(--radius-sm); padding: 1.25rem; margin-bottom: 1.75rem;">
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
-              <h4 style="color: #fff; font-size: 1rem; font-weight: 800; display: flex; align-items: center; gap: 0.5rem;">
-                💎 Manual Diamond Credit Manager
+              <h4 style="color: #fff; font-size: 1rem; font-weight: 800; font-family: 'Chakra Petch', sans-serif; display: flex; align-items: center; gap: 0.5rem;">
+                💎 Manual Diamond Credit Dispatcher
               </h4>
               <span style="font-size: 0.8rem; color: var(--cyber-cyan); font-family: 'JetBrains Mono', monospace; font-weight: 700;">
-                Current User Balance: <span id="adminCurrentWalletDisplay">20</span> Credits
+                Active Balance: <span id="adminCurrentWalletDisplay">20</span> Credits
               </span>
             </div>
             <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1rem;">
@@ -2226,11 +2335,13 @@
             <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
               <input type="number" id="adminCreditAmount" class="form-input" style="max-width: 140px;" placeholder="Amount (e.g. 100)">
               <input type="text" id="adminCreditNote" class="form-input" style="flex: 1; min-width: 220px;" placeholder="Description / Customer UID (e.g. UPI Ref #82910)">
-              <button class="btn-card-action btn-card-recovery" style="width: auto; padding: 0.75rem 1.4rem; font-size: 0.88rem;" onclick="adminAddCredits()">
-                ➕ Credit Diamonds Now
+              <button class="btn-card-action btn-card-cyan" style="width: auto; padding: 0.75rem 1.4rem; font-size: 0.88rem;" onclick="adminAddCredits()">
+                ➕ Dispatch Diamonds Now
               </button>
             </div>
           </div>
+
+          <div style="overflow-x: auto; max-height: 480px;">
             <table class="orders-table">
               <thead>
                 <tr>
@@ -2257,30 +2368,30 @@
   <div class="modal-overlay" id="modal-screenshot-view" style="z-index: 2000;">
     <div class="modal-container" style="max-width: 750px; text-align: center;">
       <div class="modal-header">
-        <div class="modal-title">Ban Screenshot Inspector</div>
+        <div class="modal-title">Ban Screenshot Forensics</div>
         <button class="btn-modal-close" onclick="document.getElementById('modal-screenshot-view').classList.remove('active')">✕</button>
       </div>
       <div class="modal-body">
-        <img id="enlargedScreenshot" src="" alt="Screenshot" style="max-width: 100%; border-radius: var(--radius-md); border: 1px solid var(--border-cyan);">
+        <img id="enlargedScreenshot" src="" alt="Screenshot" style="max-width: 100%; border-radius: var(--radius-sm); border: 1px solid var(--cyber-cyan);">
       </div>
     </div>
   </div>
 
-  <!-- 9. FOOTER -->
+  <!-- 8. FOOTER -->
   <footer>
-    <div class="footer-brand">NIKHILH4X</div>
+    <div class="footer-brand">NIKHILH4X CYBER DEFENSE</div>
     <p class="footer-text">
-      The Premier AAA Free Fire Security, Bind Tools, & Recovery Hub &bull; All procedures strictly follow authorized account-support protocols.
+      The Elite AAA Free Fire Security, Bind Tools, & Recovery Hub &bull; All procedures strictly follow authorized account-support protocols.
     </p>
     <div class="footer-links">
-      <a href="https://t.me/nikhilh4xx" target="_blank">Telegram Official (@nikhilh4xx)</a>
-      <a onclick="openWalletModal()">Diamond Wallet</a>
-      <a onclick="openOrdersModal()">Track Orders</a>
-      <a onclick="switchMainView('tools')">Garena Bind Tools</a>
-      <a onclick="openAdminModal()">Admin Panel</a>
+      <a href="https://t.me/nikhilh4xx" target="_blank">[ TELEGRAM: @nikhilh4xx ]</a>
+      <a onclick="openWalletModal()">[ DIAMOND WALLET ]</a>
+      <a onclick="openOrdersModal()">[ TELEMETRY QUEUE ]</a>
+      <a onclick="switchMainView('tools')">[ BIND TOOLS ENGINE ]</a>
+      <a onclick="openAdminModal()">[ ADMIN CONSOLE ]</a>
     </div>
     <div style="margin-top: 1.5rem; font-size: 0.75rem; color: #475569; font-family: 'JetBrains Mono', monospace;">
-      &copy; 2026 NIKHILH4X. Built for Free Fire players worldwide.
+      &copy; 2026 NIKHILH4X CYBERSECURITY SYSTEMS &bull; ALL PROTOCOLS VERIFIED
     </div>
   </footer>
 
@@ -2297,25 +2408,69 @@
       ? window.location.origin 
       : "https://nikhilh4x-tools.onrender.com";
 
-    // --- 1. INITIALIZATION & PRELOADER ---
+    // --- 1. TACTICAL CYBER TOAST NOTIFICATION ---
+    function showCyberToast(title, message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const toast = document.createElement('div');
+      toast.className = 'cyber-toast';
+
+      let icon = '⚡';
+      let borderCol = 'rgba(0, 242, 254, 0.6)';
+      if (type === 'success') { icon = '🛡️'; borderCol = 'rgba(0, 255, 102, 0.6)'; }
+      if (type === 'error') { icon = '⚠️'; borderCol = 'rgba(255, 0, 85, 0.7)'; }
+      if (type === 'warning') { icon = '🔒'; borderCol = 'rgba(245, 158, 11, 0.6)'; }
+
+      toast.style.borderColor = borderCol;
+      toast.innerHTML = `
+        <div class="toast-icon">${icon}</div>
+        <div class="toast-content">
+          <div class="toast-title">${title}</div>
+          <div class="toast-msg">${message}</div>
+        </div>
+      `;
+
+      container.appendChild(toast);
+      requestAnimationFrame(() => toast.classList.add('show'));
+
+      setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 400);
+      }, 4000);
+    }
+
+    // --- 2. INITIALIZATION ---
     window.addEventListener('DOMContentLoaded', () => {
-      initThreeJsHero();
+      initCyberMatrix3D();
       initCardTiltEffects();
       fetchWallet();
       fetchOrders();
 
-      // Fade out preloader
+      // Dissolve preloader
       setTimeout(() => {
         const preloader = document.getElementById('preloader');
         if (preloader) preloader.classList.add('fade-out');
-      }, 900);
+      }, 750);
     });
 
-    // --- 2. THREE.JS 3D HERO SCENE ---
-    let scene, camera, renderer, diamondMesh, wireMesh, particlesMesh;
-    let mouseX = 0, mouseY = 0, targetMouseX = 0, targetMouseY = 0;
+    // --- 3. HIGH-CAPABILITY THREE.JS CYBERSECURITY DEFENSE MATRIX ---
+    let scene, camera, renderer;
+    let cyberCoreGroup, quantumCore, outerWireShield, innerReactor;
+    let hudReticleRing1, hudReticleRing2, gyroDataRing;
+    let droneSatellites = [];
+    let constellationVectors;
+    let terrainGridMesh;
+    let lightCyan, lightViolet, lightCrimson;
 
-    function initThreeJsHero() {
+    // Interactive Drag & Momentum Physics State
+    let isDragging = false;
+    let prevMousePos = { x: 0, y: 0 };
+    let dragVelocity = { x: 0, y: 0 };
+    let targetParallax = { x: 0, y: 0 };
+    let currentParallax = { x: 0, y: 0 };
+
+    function initCyberMatrix3D() {
       const container = document.getElementById('hero');
       const canvas = document.getElementById('threejs-canvas');
       if (!canvas || !window.THREE) return;
@@ -2325,92 +2480,212 @@
 
       scene = new THREE.Scene();
       camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
-      camera.position.z = 24;
+      camera.position.set(0, 1.5, 27);
 
       renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
       renderer.setSize(width, height);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-      // Lighting
-      const ambientLight = new THREE.AmbientLight(0x221133, 2.5);
+      // 1. Tactical Studio Lighting
+      const ambientLight = new THREE.AmbientLight(0x0a1428, 3.5);
       scene.add(ambientLight);
 
-      const purpleLight = new THREE.PointLight(0xb5179e, 4, 50);
-      purpleLight.position.set(10, 10, 10);
-      scene.add(purpleLight);
+      lightCyan = new THREE.PointLight(0x00f2fe, 6.0, 70);
+      scene.add(lightCyan);
 
-      const cyanLight = new THREE.PointLight(0x00f2fe, 3, 50);
-      cyanLight.position.set(-10, -10, 10);
-      scene.add(cyanLight);
+      lightViolet = new THREE.PointLight(0x9d4edd, 5.0, 65);
+      scene.add(lightViolet);
 
-      // Central Diamond Geometry (Faceted Octahedron)
-      const diamondGeo = new THREE.OctahedronGeometry(4.8, 1);
-      const diamondMat = new THREE.MeshPhysicalMaterial({
-        color: 0x7928ca,
-        emissive: 0x1f0b38,
-        roughness: 0.1,
+      lightCrimson = new THREE.PointLight(0xff0055, 4.0, 50);
+      scene.add(lightCrimson);
+
+      // 2. Cyber Defense Core Group
+      cyberCoreGroup = new THREE.Group();
+      cyberCoreGroup.position.set(window.innerWidth < 1024 ? 0 : 5.8, 1.2, 0);
+      scene.add(cyberCoreGroup);
+
+      // Faceted Holographic Quantum Defense Core (Dodecahedron)
+      const coreGeo = new THREE.DodecahedronGeometry(4.2, 0);
+      const coreMat = new THREE.MeshPhysicalMaterial({
+        color: 0x051329,
+        emissive: 0x002b4d,
+        emissiveIntensity: 0.6,
+        roughness: 0.08,
         metalness: 0.85,
         clearcoat: 1.0,
-        clearcoatRoughness: 0.1,
-        wireframe: false,
+        clearcoatRoughness: 0.05,
+        flatShading: true,
         transparent: true,
-        opacity: 0.88
+        opacity: 0.92
       });
-      diamondMesh = new THREE.Mesh(diamondGeo, diamondMat);
-      diamondMesh.position.set(6, 0, 0); // Positioned slightly to the right of text
-      scene.add(diamondMesh);
+      quantumCore = new THREE.Mesh(coreGeo, coreMat);
+      cyberCoreGroup.add(quantumCore);
 
-      // Outer Wireframe Shield
-      const wireGeo = new THREE.OctahedronGeometry(5.4, 1);
+      // Outer Pulsating Biometric Laser Wireframe
+      const wireGeo = new THREE.IcosahedronGeometry(4.9, 1);
       const wireMat = new THREE.MeshBasicMaterial({
         color: 0x00f2fe,
         wireframe: true,
         transparent: true,
-        opacity: 0.25
+        opacity: 0.4
       });
-      wireMesh = new THREE.Mesh(wireGeo, wireMat);
-      wireMesh.position.copy(diamondMesh.position);
-      scene.add(wireMesh);
+      outerWireShield = new THREE.Mesh(wireGeo, wireMat);
+      cyberCoreGroup.add(outerWireShield);
 
-      // Particle Galaxy (1200 floating star particles)
-      const particleCount = window.innerWidth < 768 ? 400 : 1200;
-      const particleGeo = new THREE.BufferGeometry();
-      const positions = new Float32Array(particleCount * 3);
-      const colors = new Float32Array(particleCount * 3);
+      // Central Quantum Reactor Sphere
+      const reactorGeo = new THREE.SphereGeometry(1.8, 24, 24);
+      const reactorMat = new THREE.MeshBasicMaterial({
+        color: 0x00ffcc,
+        transparent: true,
+        opacity: 0.85,
+        blending: THREE.AdditiveBlending
+      });
+      innerReactor = new THREE.Mesh(reactorGeo, reactorMat);
+      cyberCoreGroup.add(innerReactor);
 
-      const color1 = new THREE.Color(0xb5179e); // neon violet
-      const color2 = new THREE.Color(0x00f2fe); // cyan
-      const color3 = new THREE.Color(0x7928ca); // purple
+      // 3. Triple Tactical HUD Reticle & Gyroscope Data Rings
+      // Ring 1: Neon Cyan Reticle
+      const ret1Geo = new THREE.RingGeometry(6.6, 6.75, 64);
+      const ret1Mat = new THREE.MeshBasicMaterial({
+        color: 0x00f2fe,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.65
+      });
+      hudReticleRing1 = new THREE.Mesh(ret1Geo, ret1Mat);
+      hudReticleRing1.rotation.x = Math.PI / 2.8;
+      cyberCoreGroup.add(hudReticleRing1);
 
-      for (let i = 0; i < particleCount * 3; i += 3) {
-        positions[i] = (Math.random() - 0.5) * 60;
-        positions[i + 1] = (Math.random() - 0.5) * 45;
-        positions[i + 2] = (Math.random() - 0.5) * 40;
+      // Ring 2: Torus Laser Gyroscope
+      const gyroGeo = new THREE.TorusGeometry(8.2, 0.05, 16, 120);
+      const gyroMat = new THREE.MeshStandardMaterial({
+        color: 0x9d4edd,
+        emissive: 0x7928ca,
+        emissiveIntensity: 0.8,
+        metalness: 0.9,
+        roughness: 0.1
+      });
+      hudReticleRing2 = new THREE.Mesh(gyroGeo, gyroMat);
+      hudReticleRing2.rotation.y = Math.PI / 3.5;
+      cyberCoreGroup.add(hudReticleRing2);
 
-        const mixedColor = Math.random() < 0.4 ? color1 : (Math.random() < 0.7 ? color2 : color3);
-        colors[i] = mixedColor.r;
-        colors[i + 1] = mixedColor.g;
-        colors[i + 2] = mixedColor.b;
+      // 4. Undulating Cyber Grid Terrain / Ground Matrix Wave
+      const terrainGeo = new THREE.PlaneGeometry(70, 70, 35, 35);
+      const terrainMat = new THREE.MeshBasicMaterial({
+        color: 0x00f2fe,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.15
+      });
+      terrainGridMesh = new THREE.Mesh(terrainGeo, terrainMat);
+      terrainGridMesh.rotation.x = -Math.PI / 2.3;
+      terrainGridMesh.position.set(2, -9, -5);
+      scene.add(terrainGridMesh);
+
+      // 5. 8 Orbiting Tactical Security Drone Satellites with Laser Beams
+      const droneGeo = new THREE.OctahedronGeometry(0.55, 0);
+      const droneMat = new THREE.MeshBasicMaterial({
+        color: 0x00ffcc,
+        wireframe: false
+      });
+
+      for (let i = 0; i < 8; i++) {
+        const drone = new THREE.Mesh(droneGeo, droneMat);
+        const radius = 6.8 + (i % 3) * 1.8;
+        const speed = 0.012 + (i * 0.003);
+        const angle = (i / 8) * Math.PI * 2;
+        const yOffset = (i % 2 === 0 ? 1 : -1) * (1.2 + (i * 0.35));
+
+        droneSatellites.push({
+          mesh: drone,
+          radius: radius,
+          speed: speed,
+          angle: angle,
+          yOffset: yOffset
+        });
+        scene.add(drone);
       }
 
-      particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-      particleGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+      // 6. Laser Vector Constellation Lines (Connecting Drones to Core)
+      const lineMat = new THREE.LineBasicMaterial({
+        color: 0x00f2fe,
+        transparent: true,
+        opacity: 0.2
+      });
+      const lineGeo = new THREE.BufferGeometry();
+      const linePositions = new Float32Array(8 * 2 * 3);
+      lineGeo.setAttribute('position', new THREE.BufferAttribute(linePositions, 3));
+      constellationVectors = new THREE.LineSegments(lineGeo, lineMat);
+      scene.add(constellationVectors);
 
-      const particleMat = new THREE.PointsMaterial({
-        size: 0.18,
+      // 7. Tactical Star & Node Stream Particles
+      const count = window.innerWidth < 768 ? 500 : 1400;
+      const partGeo = new THREE.BufferGeometry();
+      const pos = new Float32Array(count * 3);
+      const col = new Float32Array(count * 3);
+
+      const cCyan = new THREE.Color(0x00f2fe);
+      const cGreen = new THREE.Color(0x00ff66);
+      const cPurple = new THREE.Color(0x9d4edd);
+
+      for (let i = 0; i < count * 3; i += 3) {
+        pos[i] = (Math.random() - 0.5) * 80;
+        pos[i + 1] = (Math.random() - 0.5) * 60;
+        pos[i + 2] = (Math.random() - 0.5) * 50;
+
+        const rnd = Math.random();
+        const pick = rnd < 0.5 ? cCyan : (rnd < 0.8 ? cPurple : cGreen);
+        col[i] = pick.r;
+        col[i + 1] = pick.g;
+        col[i + 2] = pick.b;
+      }
+
+      partGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      partGeo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+
+      const partMat = new THREE.PointsMaterial({
+        size: 0.16,
         vertexColors: true,
         transparent: true,
-        opacity: 0.75,
+        opacity: 0.8,
         blending: THREE.AdditiveBlending
       });
 
-      particlesMesh = new THREE.Points(particleGeo, particleMat);
-      scene.add(particlesMesh);
+      const particleStream = new THREE.Points(partGeo, partMat);
+      scene.add(particleStream);
 
-      // Mouse Parallax Listener
-      window.addEventListener('mousemove', (e) => {
-        targetMouseX = (e.clientX / window.innerWidth - 0.5) * 2;
-        targetMouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+      // --- MOUSE & TOUCH MOMENTUM DRAG PHYSICS ---
+      canvas.addEventListener('pointerdown', (e) => {
+        isDragging = true;
+        prevMousePos = { x: e.clientX, y: e.clientY };
+        dragVelocity = { x: 0, y: 0 };
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        targetParallax.x = (e.clientX / window.innerWidth - 0.5) * 2;
+        targetParallax.y = (e.clientY / window.innerHeight - 0.5) * 2;
+
+        if (isDragging) {
+          const deltaX = e.clientX - prevMousePos.x;
+          const deltaY = e.clientY - prevMousePos.y;
+
+          dragVelocity.x = deltaX * 0.007;
+          dragVelocity.y = deltaY * 0.007;
+
+          cyberCoreGroup.rotation.y += dragVelocity.x;
+          cyberCoreGroup.rotation.x += dragVelocity.y;
+
+          prevMousePos = { x: e.clientX, y: e.clientY };
+        }
+      });
+
+      window.addEventListener('pointerup', () => {
+        isDragging = false;
+      });
+
+      // EMP Burst Pulse on Canvas Click
+      canvas.addEventListener('click', () => {
+        triggerCyberEmpBurst();
       });
 
       // Window Resize Listener
@@ -2420,44 +2695,124 @@
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
+        if (cyberCoreGroup) {
+          cyberCoreGroup.position.set(window.innerWidth < 1024 ? 0 : 5.8, 1.2, 0);
+        }
       });
 
-      // 60FPS Animation Loop
-      animate3DScene();
+      // 60 FPS Render Loop
+      renderCyberUniverseLoop();
     }
 
-    function animate3DScene() {
-      requestAnimationFrame(animate3DScene);
+    function triggerCyberEmpBurst() {
+      if (!cyberCoreGroup) return;
+      dragVelocity.x += (Math.random() - 0.5) * 0.15;
+      dragVelocity.y += 0.1;
 
-      // Inertial smoothing for mouse tracking
-      mouseX += (targetMouseX - mouseX) * 0.05;
-      mouseY += (targetMouseY - mouseY) * 0.05;
+      if (lightCyan && lightViolet) {
+        lightCyan.intensity = 15;
+        lightViolet.intensity = 15;
+        setTimeout(() => {
+          lightCyan.intensity = 6.0;
+          lightViolet.intensity = 5.0;
+        }, 350);
+      }
+      showCyberToast('EMP Threat Shield Dispersed', 'Cryptographic mesh reinforced.', 'success');
+    }
 
-      if (diamondMesh) {
-        diamondMesh.rotation.y += 0.008;
-        diamondMesh.rotation.x += 0.004;
-        diamondMesh.position.y = Math.sin(Date.now() * 0.0015) * 0.6;
+    function renderCyberUniverseLoop() {
+      requestAnimationFrame(renderCyberUniverseLoop);
+      const time = Date.now() * 0.001;
 
-        wireMesh.rotation.y -= 0.005;
-        wireMesh.rotation.z += 0.003;
-        wireMesh.position.y = diamondMesh.position.y;
+      // Parallax smooth interpolation
+      currentParallax.x += (targetParallax.x - currentParallax.x) * 0.05;
+      currentParallax.y += (targetParallax.y - currentParallax.y) * 0.05;
+
+      // Drag inertia decay & ambient rotation
+      if (!isDragging) {
+        dragVelocity.x *= 0.94;
+        dragVelocity.y *= 0.94;
+        cyberCoreGroup.rotation.y += 0.009 + dragVelocity.x;
+        cyberCoreGroup.rotation.x += 0.003 + dragVelocity.y;
       }
 
-      if (particlesMesh) {
-        particlesMesh.rotation.y += 0.0006;
+      // Floating bob
+      cyberCoreGroup.position.y = 1.2 + Math.sin(time * 1.5) * 0.45;
+
+      // Reactor Pulse
+      if (innerReactor) {
+        const scale = 1 + Math.sin(time * 3.5) * 0.15;
+        innerReactor.scale.set(scale, scale, scale);
       }
 
-      // Parallax camera rotation
-      camera.position.x = mouseX * 2.5;
-      camera.position.y = -mouseY * 2;
+      // HUD Reticle Ring Rotations
+      if (hudReticleRing1 && hudReticleRing2) {
+        hudReticleRing1.rotation.z += 0.015;
+        hudReticleRing2.rotation.z -= 0.012;
+      }
+
+      // Terrain Grid Wave Ripple
+      if (terrainGridMesh) {
+        const posAttr = terrainGridMesh.geometry.attributes.position;
+        for (let i = 0; i < posAttr.count; i++) {
+          const u = posAttr.getX(i);
+          const v = posAttr.getY(i);
+          const z = Math.sin(u * 0.3 + time * 2) * Math.cos(v * 0.3 + time * 1.5) * 0.6;
+          posAttr.setZ(i, z);
+        }
+        posAttr.needsUpdate = true;
+      }
+
+      // Drones & Constellation Laser Lines
+      const linePosAttr = constellationVectors.geometry.attributes.position;
+      let lineIdx = 0;
+
+      droneSatellites.forEach(d => {
+        d.angle += d.speed;
+        const dx = cyberCoreGroup.position.x + Math.cos(d.angle) * d.radius;
+        const dz = Math.sin(d.angle) * d.radius;
+        const dy = cyberCoreGroup.position.y + d.yOffset + Math.sin(time * 2 + d.angle) * 0.5;
+
+        d.mesh.position.set(dx, dy, dz);
+        d.mesh.rotation.x += 0.03;
+        d.mesh.rotation.y += 0.03;
+
+        // Line from drone to cyber core
+        linePosAttr.setXYZ(lineIdx++, dx, dy, dz);
+        linePosAttr.setXYZ(lineIdx++, cyberCoreGroup.position.x, cyberCoreGroup.position.y, 0);
+      });
+      linePosAttr.needsUpdate = true;
+
+      // Orbiting Dynamic Point Lights
+      if (lightCyan && lightViolet && lightCrimson) {
+        lightCyan.position.set(
+          cyberCoreGroup.position.x + Math.sin(time * 1.3) * 11,
+          Math.cos(time * 1.1) * 8,
+          Math.cos(time * 1.3) * 11
+        );
+        lightViolet.position.set(
+          cyberCoreGroup.position.x + Math.cos(time * 1.5) * 10,
+          Math.sin(time * 1.2) * 8,
+          Math.sin(time * 1.5) * 10
+        );
+        lightCrimson.position.set(
+          cyberCoreGroup.position.x + Math.cos(time * 0.8) * 8,
+          -5,
+          Math.sin(time * 0.8) * 8
+        );
+      }
+
+      // Camera Parallax
+      camera.position.x = currentParallax.x * 2.4;
+      camera.position.y = 1.5 - currentParallax.y * 1.6;
       camera.lookAt(0, 0, 0);
 
       renderer.render(scene, camera);
     }
 
-    // --- 3. 3D CARD TILT EFFECTS ---
+    // --- 4. 3D CARD TILT WITH RADIAL GLOW ---
     function initCardTiltEffects() {
-      const cards = document.querySelectorAll('.service-card-3d');
+      const cards = document.querySelectorAll('.cyber-card-3d');
       cards.forEach(card => {
         card.addEventListener('mousemove', (e) => {
           const rect = card.getBoundingClientRect();
@@ -2467,12 +2822,10 @@
           const centerX = rect.width / 2;
           const centerY = rect.height / 2;
           
-          const rotateX = ((y - centerY) / centerY) * -10;
-          const rotateY = ((x - centerX) / centerX) * 10;
+          const rotateX = ((y - centerY) / centerY) * -8;
+          const rotateY = ((x - centerX) / centerX) * 8;
 
           card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-8px) scale(1.02)`;
-          card.style.setProperty('--mouse-x', `${x}px`);
-          card.style.setProperty('--mouse-y', `${y}px`);
         });
 
         card.addEventListener('mouseleave', () => {
@@ -2481,11 +2834,10 @@
       });
     }
 
-    // --- 4. VIEW & TAB NAVIGATION ---
+    // --- 5. VIEW & TAB NAVIGATION ---
     function switchMainView(view) {
       const homeView = document.getElementById('view-home');
       const toolsView = document.getElementById('view-tools');
-      const hero = document.getElementById('hero');
 
       if (view === 'tools') {
         homeView.style.display = 'none';
@@ -2510,7 +2862,7 @@
       }
     }
 
-    // --- 5. MODAL CONTROLS ---
+    // --- 6. MODAL CONTROLS ---
     function openServiceModal(type) {
       closeModals();
       if (type === 'recovery') {
@@ -2555,7 +2907,7 @@
       if (e.key === 'Escape') closeModals();
     });
 
-    // --- 6. PLATFORM CHIP SELECTION & CHAR COUNTER ---
+    // --- 7. PLATFORM CHIP SELECTION & CHAR COUNTER ---
     function selectPlatformChip(element, containerId, val) {
       document.querySelectorAll(`#${containerId} .platform-chip`).forEach(c => c.classList.remove('selected'));
       element.classList.add('selected');
@@ -2571,12 +2923,12 @@
       if (el) el.textContent = `${input.value.length} / ${max}`;
     }
 
-    // --- 7. SCREENSHOT UPLOAD & PREVIEW ---
+    // --- 8. SCREENSHOT UPLOAD & PREVIEW ---
     function handleScreenshotUpload(files) {
       if (!files || files.length === 0) return;
       const file = files[0];
       if (file.size > 5 * 1024 * 1024) {
-        alert('File size exceeds 5MB limit. Please upload a smaller image.');
+        showCyberToast('File Too Large', 'Please select an image smaller than 5MB.', 'error');
         return;
       }
 
@@ -2590,6 +2942,7 @@
             <button type="button" class="screenshot-remove-btn" onclick="removeScreenshot()">✕</button>
           </div>
         `;
+        showCyberToast('Forensic Proof Loaded', `${file.name} attached.`, 'success');
       };
       reader.readAsDataURL(file);
     }
@@ -2600,7 +2953,7 @@
       document.getElementById('screenshotPreviewContainer').innerHTML = '';
     }
 
-    // --- 8. WALLET API & STATE ---
+    // --- 9. WALLET API & STATE ---
     async function fetchWallet() {
       try {
         const res = await fetch(`${BASE_URL}/api/wallet`);
@@ -2631,7 +2984,7 @@
       if (!tbody) return;
 
       if (!currentWallet.transactions || currentWallet.transactions.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-dim); padding: 1.5rem;">No transaction history yet.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-dim); padding: 1.5rem; font-family: 'JetBrains Mono', monospace;">No transaction history recorded.</td></tr>`;
         return;
       }
 
@@ -2641,9 +2994,9 @@
         const sign = isCredit ? '+' : '';
         return `
           <tr>
-            <td style="font-size: 0.8rem; color: var(--text-muted);">${tx.timestamp}</td>
-            <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;">${tx.id}</td>
-            <td style="font-weight: 800; color: ${color};">${sign}${tx.amount} 💎</td>
+            <td style="font-size: 0.8rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace;">${tx.timestamp}</td>
+            <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--cyber-cyan);">${tx.id}</td>
+            <td style="font-weight: 800; color: ${color}; font-family: 'JetBrains Mono', monospace;">${sign}${tx.amount} 💎</td>
             <td style="font-size: 0.85rem;">${tx.description}</td>
           </tr>
         `;
@@ -2655,19 +3008,19 @@
       const message = `Hello NIKHILH4X, I want to purchase the ${amount} Diamonds Pack (${price}) for my Free Fire account. Please share UPI / QR payment details.`;
       const url = `https://t.me/nikhilh4xx?text=${encodeURIComponent(message)}`;
       window.open(url, '_blank');
-      alert(`💬 Redirecting to Telegram (@nikhilh4xx) for ${amount} Diamonds Pack (${price}).\n\n📌 Steps:\n1. Send payment via UPI / QR Code.\n2. Share your UID/Payment screenshot with Admin.\n3. Admin will credit diamonds to your wallet directly!`);
+      showCyberToast('Opening Telegram Support', `Selected ${amount} Diamonds Pack (${price}). Complete payment with Admin.`, 'info');
     }
 
     // --- ADMIN MANUAL CREDIT ADDITION (SECURED WITH PIN) ---
     async function adminAddCredits() {
-      if (!verifiedAdminPin) return alert('Admin session expired. Please unlock console with PIN.');
+      if (!verifiedAdminPin) return showCyberToast('Session Expired', 'Please unlock console with PIN.', 'error');
       const amountInput = document.getElementById('adminCreditAmount');
       const noteInput = document.getElementById('adminCreditNote');
       const amount = parseInt(amountInput.value);
       const note = noteInput.value.trim() || `Admin manual verified top-up (+${amount} credits)`;
 
       if (!amount || amount <= 0) {
-        return alert('Please enter a valid diamond credit amount greater than 0.');
+        return showCyberToast('Invalid Amount', 'Please enter a valid credit amount greater than 0.', 'warning');
       }
 
       try {
@@ -2689,16 +3042,16 @@
           renderWalletUI();
           amountInput.value = '';
           noteInput.value = '';
-          alert(`🎉 Successfully credited ${amount} diamonds! New account balance: ${json.wallet.credits} Credits.`);
+          showCyberToast('Diamonds Dispatched', `Successfully credited ${amount} diamonds! Balance: ${json.wallet.credits}`, 'success');
         } else {
-          alert(`❌ Failed to credit diamonds: ${json.message || json.error}`);
+          showCyberToast('Dispatch Error', json.message || json.error, 'error');
         }
       } catch (err) {
-        alert('Admin credit error: ' + err.message);
+        showCyberToast('Connection Error', err.message, 'error');
       }
     }
 
-    // --- 9. ORDER SUBMISSION (SERVICE 1 & 2) ---
+    // --- 10. ORDER SUBMISSION (SERVICE 1 & 2) ---
     async function submitRecoveryForm(e) {
       e.preventDefault();
       const uid = document.getElementById('rec_uid').value.trim();
@@ -2712,19 +3065,19 @@
       const platform = document.getElementById('rec_platform').value;
 
       if (!uid || !prime || !date || !email || !phone || !device || !year || !game) {
-        alert('Please fill in all required fields accurately.');
+        showCyberToast('Incomplete Fields', 'Please fill in all required fields accurately.', 'warning');
         return;
       }
 
       if (currentWallet.credits < 49) {
-        alert(`Insufficient credits! This service requires 49 credits, but you currently have ${currentWallet.credits} credits. Please top up your wallet.`);
+        showCyberToast('Insufficient Credits', `Requires 49 credits. You have ${currentWallet.credits}. Please buy credits.`, 'warning');
         openWalletModal();
         return;
       }
 
       const btn = document.getElementById('btnRecSubmit');
       btn.disabled = true;
-      btn.textContent = '⏳ Processing Request...';
+      btn.textContent = '⏳ Executing Protocol...';
 
       const payload = {
         service_id: 'recovery',
@@ -2750,15 +3103,15 @@
         const json = await res.json();
 
         if (json.success) {
-          alert(`✅ Order ${json.order.id} submitted successfully! 49 credits deducted.`);
+          showCyberToast('Protocol Initiated', `Order ${json.order.id} verified! 49 credits deducted.`, 'success');
           closeModals();
           fetchWallet();
           openOrdersModal();
         } else {
-          alert(`❌ ${json.message || json.error}`);
+          showCyberToast('Execution Failed', json.message || json.error, 'error');
         }
       } catch (err) {
-        alert('Order submission error: ' + err.message);
+        showCyberToast('Network Error', err.message, 'error');
       } finally {
         btn.disabled = false;
         btn.textContent = 'Submit Request · 49 Credits';
@@ -2777,19 +3130,19 @@
       const reason = document.getElementById('unban_reason').value.trim();
 
       if (!uid || !name || !gmail || !banYear || !device || !reason) {
-        alert('Please fill in all required fields accurately.');
+        showCyberToast('Incomplete Fields', 'Please fill in all required fields accurately.', 'warning');
         return;
       }
 
       if (currentWallet.credits < 45) {
-        alert(`Insufficient credits! This service requires 45 credits, but you currently have ${currentWallet.credits} credits. Please top up your wallet.`);
+        showCyberToast('Insufficient Credits', `Requires 45 credits. You have ${currentWallet.credits}. Please buy credits.`, 'warning');
         openWalletModal();
         return;
       }
 
       const btn = document.getElementById('btnUnbanSubmit');
       btn.disabled = true;
-      btn.textContent = '⏳ Submitting Appeal...';
+      btn.textContent = '⏳ Disputing Ban...';
 
       const payload = {
         service_id: 'unban',
@@ -2815,22 +3168,22 @@
         const json = await res.json();
 
         if (json.success) {
-          alert(`✅ Order ${json.order.id} submitted successfully! 45 credits deducted.`);
+          showCyberToast('Appeal Queued', `Order ${json.order.id} submitted! 45 credits deducted.`, 'success');
           closeModals();
           fetchWallet();
           openOrdersModal();
         } else {
-          alert(`❌ ${json.message || json.error}`);
+          showCyberToast('Submission Failed', json.message || json.error, 'error');
         }
       } catch (err) {
-        alert('Order submission error: ' + err.message);
+        showCyberToast('Network Error', err.message, 'error');
       } finally {
         btn.disabled = false;
         btn.textContent = 'Submit Request · 45 Credits';
       }
     }
 
-    // --- 10. ORDERS TRACKER API ---
+    // --- 11. ORDERS TRACKER API ---
     async function fetchOrders() {
       const tbody = document.getElementById('ordersTableBody');
       try {
@@ -2841,14 +3194,14 @@
           renderOrdersTable(currentOrders);
         }
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: #ef4444;">Error fetching orders: ${err.message}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: #ef4444; font-family: 'JetBrains Mono', monospace;">Telemetry error: ${err.message}</td></tr>`;
       }
     }
 
     function renderOrdersTable(orders) {
       const tbody = document.getElementById('ordersTableBody');
       if (!orders || orders.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-dim); padding: 2.5rem;">You haven't placed any service orders yet.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-dim); padding: 2.5rem; font-family: 'JetBrains Mono', monospace;">No active security requests found in session queue.</td></tr>`;
         return;
       }
 
@@ -2861,10 +3214,10 @@
         return `
           <tr>
             <td style="font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--cyber-cyan);">${o.id}</td>
-            <td style="font-weight: 700;">${o.service_name}</td>
+            <td style="font-weight: 700; font-family: 'Chakra Petch', sans-serif;">${o.service_name}</td>
             <td style="font-family: 'JetBrains Mono', monospace;">${o.account_uid}</td>
-            <td style="font-size: 0.8rem; color: var(--text-muted);">${o.created_at}</td>
-            <td style="font-weight: 800; color: var(--cyber-gold);">💎 ${o.credits}</td>
+            <td style="font-size: 0.8rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace;">${o.created_at}</td>
+            <td style="font-weight: 800; color: var(--cyber-cyan); font-family: 'JetBrains Mono', monospace;">💎 ${o.credits}</td>
             <td><span class="status-badge ${badgeClass}">${o.status}</span></td>
             <td style="font-size: 0.85rem; color: #cbd5e1;">${o.admin_notes || '—'}</td>
           </tr>
@@ -2872,10 +3225,10 @@
       }).join('');
     }
 
-    // --- 11. ADMIN DASHBOARD API ---
+    // --- 12. ADMIN DASHBOARD API ---
     async function verifyAdminPin() {
       const pin = document.getElementById('adminPinInput').value.trim();
-      if (!pin) return alert('Please enter Admin PIN');
+      if (!pin) return showCyberToast('Passcode Required', 'Enter Administrative Security PIN.', 'warning');
 
       try {
         const res = await fetch(`${BASE_URL}/api/admin/orders?pin=${encodeURIComponent(pin)}`);
@@ -2887,11 +3240,12 @@
           document.getElementById('adminDashboardScreen').style.display = 'block';
           fetchWallet();
           renderAdminOrders();
+          showCyberToast('Authorization Confirmed', 'Admin console unlocked.', 'success');
         } else {
-          alert('❌ Unauthorized: Invalid Admin Security PIN.');
+          showCyberToast('Access Denied', 'Invalid Admin Security PIN.', 'error');
         }
       } catch (err) {
-        alert('Admin verification failed: ' + err.message);
+        showCyberToast('Verification Failure', err.message, 'error');
       }
     }
 
@@ -2905,7 +3259,7 @@
           renderAdminOrders();
         }
       } catch (err) {
-        alert('Error refreshing admin orders: ' + err.message);
+        showCyberToast('Sync Error', err.message, 'error');
       }
     }
 
@@ -2923,7 +3277,7 @@
       document.getElementById('adminPendingCount').textContent = `${pendingCount} Pending`;
 
       if (!filtered || filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-dim); padding: 2rem;">No orders match filter "${filter}".</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-dim); padding: 2rem; font-family: 'JetBrains Mono', monospace;">No requests matching filter "${filter}".</td></tr>`;
         return;
       }
 
@@ -2936,16 +3290,16 @@
         return `
           <tr>
             <td style="font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--cyber-cyan);">${o.id}</td>
-            <td style="font-size: 0.85rem; font-weight: 600;">${o.service_name}</td>
+            <td style="font-size: 0.85rem; font-weight: 700; font-family: 'Chakra Petch', sans-serif;">${o.service_name}</td>
             <td style="font-size: 0.82rem;">
               <strong>UID: ${o.account_uid}</strong><br>
-              <span style="color: var(--text-dim);">${detailsSummary}</span>
+              <span style="color: var(--text-dim); font-family: 'JetBrains Mono', monospace;">${detailsSummary}</span>
             </td>
             <td>
-              ${hasScreenshot ? `<button class="admin-btn" style="padding: 0.3rem 0.6rem; font-size: 0.75rem;" onclick="viewScreenshot('${o.id}')">📷 View</button>` : '—'}
+              ${hasScreenshot ? `<button class="admin-btn" style="padding: 0.3rem 0.6rem; font-size: 0.75rem;" onclick="viewScreenshot('${o.id}')">📷 Forensics</button>` : '—'}
             </td>
             <td>
-              <select id="status_${o.id}" class="form-select" style="padding: 0.3rem 0.5rem; font-size: 0.8rem; width: auto;">
+              <select id="status_${o.id}" class="form-select" style="padding: 0.3rem 0.5rem; font-size: 0.8rem; width: auto; font-family: 'JetBrains Mono', monospace;">
                 <option value="Pending" ${o.status === 'Pending' ? 'selected' : ''}>Pending</option>
                 <option value="Processing" ${o.status === 'Processing' ? 'selected' : ''}>Processing</option>
                 <option value="Completed" ${o.status === 'Completed' ? 'selected' : ''}>Completed</option>
@@ -2953,7 +3307,7 @@
               </select>
             </td>
             <td>
-              <button class="admin-btn" style="color: var(--cyber-green); border-color: rgba(0, 255, 102, 0.4);" onclick="saveAdminOrderUpdate('${o.id}')">💾 Save</button>
+              <button class="admin-btn" style="color: var(--cyber-cyan); border-color: var(--cyber-cyan);" onclick="saveAdminOrderUpdate('${o.id}')">💾 Commit</button>
             </td>
           </tr>
         `;
@@ -2972,9 +3326,9 @@
       const select = document.getElementById(`status_${orderId}`);
       if (!select) return;
       const newStatus = select.value;
-      const notes = prompt(`Enter admin remarks/notes for order ${orderId}:`, 'Verified and updated by NIKHILH4X team.');
+      const notes = prompt(`Enter security remarks for request ${orderId}:`, 'Verified by NIKHILH4X Cyber Defense Team.');
 
-      if (notes === null) return; // user cancelled
+      if (notes === null) return;
 
       try {
         const res = await fetch(`${BASE_URL}/api/admin/orders/update`, {
@@ -2989,18 +3343,18 @@
         });
         const json = await res.json();
         if (json.success) {
-          alert(`✅ Order ${orderId} status updated to ${newStatus}`);
+          showCyberToast('Request Updated', `Request ${orderId} committed as ${newStatus}.`, 'success');
           fetchAdminOrders();
-          fetchOrders(); // update user view
+          fetchOrders();
         } else {
-          alert('Failed to update: ' + json.error);
+          showCyberToast('Update Failed', json.error, 'error');
         }
       } catch (err) {
-        alert('Update error: ' + err.message);
+        showCyberToast('Network Error', err.message, 'error');
       }
     }
 
-    // --- 12. GARENA BIND TOOLS (REFERENCE 2 PRESERVED FUNCTIONALITY) ---
+    // --- 13. GARENA BIND TOOLS (REFERENCE 2 COMMAND CENTER) ---
     function switchToolTab(tabName) {
       const tabs = ['cancelbind', 'singleunsub', 'doubleunsub', 'changebind', 'unbind', 'addbind', 'bindinfo', 'platforms', 'revoke', 'player', 'bancheck'];
       tabs.forEach(t => {
@@ -3052,12 +3406,14 @@
             if (cbVer) cbVer.value = json.verifier_token;
             if (abVer) abVer.value = json.verifier_token;
           }
+          showCyberToast('Proxy Request Complete', `Endpoint: ${path}`, 'success');
           return json;
         } catch (e) {
           viewer.textContent = text;
         }
       } catch (err) {
         viewer.textContent = '❌ Proxy Request Error: ' + err.message;
+        showCyberToast('Proxy Error', err.message, 'error');
       }
     }
 
@@ -3065,8 +3421,8 @@
     function runCancelBind() {
       const token = document.getElementById('tokenInput').value.trim();
       const apiKey = document.getElementById('cancelBindApiKeyInput').value.trim();
-      if (!apiKey) return alert('API Key required! Please enter your API key (Contact Telegram @nikhilh4xx for Key).');
-      if (!token) return alert('Please enter Access Token!');
+      if (!apiKey) return showCyberToast('API Key Required', 'Enter API key (Contact @nikhilh4xx).', 'warning');
+      if (!token) return showCyberToast('Token Required', 'Enter Garena Access Token.', 'warning');
       sendProxyRequest('/bind/cancelbind', 'POST', { access_token: token }, {}, apiKey);
     }
 
@@ -3084,33 +3440,33 @@
     function runChangeBindStep() {
       const step = document.getElementById('changeBindStepSelect').value;
       const token = document.getElementById('cb_token').value.trim();
-      if (!token) return alert('Please enter Access Token!');
+      if (!token) return showCyberToast('Token Required', 'Enter Access Token.', 'warning');
 
       if (step === '1') {
         const oldEmail = document.getElementById('cb_old_email').value.trim();
         const newEmail = document.getElementById('cb_new_email').value.trim();
-        if (!oldEmail || !newEmail) return alert('Enter both Old & New Email addresses!');
+        if (!oldEmail || !newEmail) return showCyberToast('Missing Emails', 'Enter both Old & New Email.', 'warning');
         sendProxyRequest('/bind/changebind/step1', 'POST', { access_token: token, old_email: oldEmail, new_email: newEmail });
       } else if (step === '2') {
         const oldEmail = document.getElementById('cb_old_email').value.trim();
         const otpOld = document.getElementById('cb_otp_old').value.trim();
-        if (!oldEmail || !otpOld) return alert('Enter Old Email & OTP!');
+        if (!oldEmail || !otpOld) return showCyberToast('Missing Data', 'Enter Old Email & OTP.', 'warning');
         sendProxyRequest('/bind/changebind/step2', 'POST', { access_token: token, old_email: oldEmail, otp: otpOld });
       } else if (step === '3') {
         const newEmail = document.getElementById('cb_new_email').value.trim();
         const idToken = document.getElementById('cb_identity_token').value.trim();
-        if (!newEmail || !idToken) return alert('Enter New Email & Identity Token!');
+        if (!newEmail || !idToken) return showCyberToast('Missing Data', 'Enter New Email & Identity Token.', 'warning');
         sendProxyRequest('/bind/changebind/step3', 'POST', { access_token: token, new_email: newEmail, identity_token: idToken });
       } else if (step === '4') {
         const newEmail = document.getElementById('cb_new_email').value.trim();
         const otpNew = document.getElementById('cb_otp_new').value.trim();
-        if (!newEmail || !otpNew) return alert('Enter New Email & New OTP!');
+        if (!newEmail || !otpNew) return showCyberToast('Missing Data', 'Enter New Email & OTP.', 'warning');
         sendProxyRequest('/bind/changebind/step4', 'POST', { access_token: token, new_email: newEmail, otp: otpNew });
       } else if (step === '5') {
         const newEmail = document.getElementById('cb_new_email').value.trim();
         const idToken = document.getElementById('cb_identity_token').value.trim();
         const verToken = document.getElementById('cb_verifier_token').value.trim();
-        if (!newEmail || !idToken || !verToken) return alert('Enter New Email, Identity Token, & Verifier Token!');
+        if (!newEmail || !idToken || !verToken) return showCyberToast('Missing Data', 'Enter Email, Identity & Verifier Token.', 'warning');
         sendProxyRequest('/bind/changebind/step5', 'POST', { access_token: token, new_email: newEmail, identity_token: idToken, verifier_token: verToken });
       }
     }
@@ -3126,20 +3482,20 @@
     function runUnbindStep() {
       const step = document.getElementById('unbindStepSelect').value;
       const token = document.getElementById('ub_token').value.trim();
-      if (!token) return alert('Please enter Access Token!');
+      if (!token) return showCyberToast('Token Required', 'Enter Access Token.', 'warning');
 
       if (step === '1') {
         const email = document.getElementById('ub_email').value.trim();
-        if (!email) return alert('Please enter bound email!');
+        if (!email) return showCyberToast('Email Required', 'Enter bound email address.', 'warning');
         sendProxyRequest('/bind/unbind/step1', 'POST', { access_token: token, email: email });
       } else if (step === '2') {
         const email = document.getElementById('ub_email').value.trim();
         const otp = document.getElementById('ub_otp').value.trim();
-        if (!email || !otp) return alert('Please enter email & OTP!');
+        if (!email || !otp) return showCyberToast('Missing Data', 'Enter email & OTP code.', 'warning');
         sendProxyRequest('/bind/unbind/step2', 'POST', { access_token: token, email: email, otp: otp });
       } else if (step === '3') {
         const idToken = document.getElementById('ub_identity_token').value.trim();
-        if (!idToken) return alert('Please enter identity token!');
+        if (!idToken) return showCyberToast('Missing Data', 'Enter Identity Token.', 'warning');
         sendProxyRequest('/bind/unbind/step3', 'POST', { access_token: token, identity_token: idToken });
       }
     }
@@ -3155,17 +3511,17 @@
       const step = document.getElementById('addBindStepSelect').value;
       const token = document.getElementById('ab_token').value.trim();
       const email = document.getElementById('ab_email').value.trim();
-      if (!token || !email) return alert('Please enter Token and Email!');
+      if (!token || !email) return showCyberToast('Missing Data', 'Enter Access Token and Email.', 'warning');
 
       if (step === '1') {
         sendProxyRequest('/bind/addbind/step1', 'POST', { access_token: token, email: email });
       } else if (step === '2') {
         const otp = document.getElementById('ab_otp').value.trim();
-        if (!otp) return alert('Please enter OTP!');
+        if (!otp) return showCyberToast('Missing Data', 'Enter OTP Code.', 'warning');
         sendProxyRequest('/bind/addbind/step2', 'POST', { access_token: token, email: email, otp: otp });
       } else if (step === '3') {
         const verToken = document.getElementById('ab_verifier_token').value.trim();
-        if (!verToken) return alert('Please enter Verifier Token!');
+        if (!verToken) return showCyberToast('Missing Data', 'Enter Verifier Token.', 'warning');
         sendProxyRequest('/bind/addbind/step3', 'POST', { access_token: token, email: email, verifier_token: verToken });
       }
     }
@@ -3173,41 +3529,41 @@
     // 5. Query Tools
     function runBindInfo() {
       const token = document.getElementById('bindInfoToken').value.trim();
-      if (!token) return alert('Please enter Access Token!');
+      if (!token) return showCyberToast('Token Required', 'Enter Access Token.', 'warning');
       sendProxyRequest('/bind/info', 'POST', { access_token: token });
     }
 
     function runPlatformsInfo() {
       const token = document.getElementById('platformsToken').value.trim();
-      if (!token) return alert('Please enter Access Token!');
+      if (!token) return showCyberToast('Token Required', 'Enter Access Token.', 'warning');
       sendProxyRequest('/bind/platforms', 'POST', { access_token: token });
     }
 
     function runRevokeToken() {
       const token = document.getElementById('revokeTokenInput').value.trim();
-      if (!token) return alert('Please enter Token to Revoke!');
+      if (!token) return showCyberToast('Token Required', 'Enter Token to Revoke.', 'warning');
       sendProxyRequest('/bind/revoke', 'POST', { access_token: token });
     }
 
     function runPlayerInfo() {
       const uid = document.getElementById('playerUidInput').value.trim();
       const region = document.getElementById('playerRegionSelect').value;
-      if (!uid) return alert('Please enter Player UID!');
+      if (!uid) return showCyberToast('UID Required', 'Enter Player UID.', 'warning');
       sendProxyRequest('/player/info', 'GET', null, { uid: uid, region: region });
     }
 
     function runBanCheck() {
       const uid = document.getElementById('banUidInput').value.trim();
-      if (!uid) return alert('Please enter Player UID!');
+      if (!uid) return showCyberToast('UID Required', 'Enter Player UID.', 'warning');
       sendProxyRequest('/ban/check', 'GET', null, { uid: uid });
     }
 
     function copyResponse() {
       const text = document.getElementById('outputViewer').textContent;
       navigator.clipboard.writeText(text).then(() => {
-        alert('📋 Copied response to clipboard!');
+        showCyberToast('Copied to Clipboard', 'JSON response copied.', 'success');
       }).catch(() => {
-        alert('Could not copy automatically.');
+        showCyberToast('Copy Failed', 'Unable to access clipboard.', 'error');
       });
     }
   </script>
