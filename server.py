@@ -205,10 +205,20 @@ class ProxyHandler(BaseHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
 
         # Wallet Top-up API
+        # Wallet Top-up API (Protected: Admin Verification Required)
         if parsed.path == "/api/wallet/topup":
             data = self._read_body_json()
             if not isinstance(data, dict):
                 self.send_json({"success": False, "error": "Invalid request payload"}, status=400)
+                return
+
+            req_pin = self.headers.get("X-Admin-Pin") or data.get("pin", "")
+            if req_pin != ADMIN_PIN:
+                self.send_json({
+                    "success": False,
+                    "error": "UNAUTHORIZED_TOPUP",
+                    "message": "Direct credit top-up is restricted to verified admin approval. Please contact Telegram @nikhilh4xx to purchase credits."
+                }, status=401)
                 return
 
             try:
@@ -220,7 +230,7 @@ class ProxyHandler(BaseHTTPRequestHandler):
                 self.send_json({"success": False, "error": "Top-up amount must be greater than 0"}, status=400)
                 return
 
-            description = data.get("description") or f"Account Credit Top-up (+{amount} Credits)"
+            description = data.get("description") or f"Admin Credit Adjustment (+{amount} Credits)"
             wallet = load_wallet()
             wallet["credits"] += amount
             tx_record = {
@@ -232,7 +242,7 @@ class ProxyHandler(BaseHTTPRequestHandler):
             }
             wallet["transactions"].insert(0, tx_record)
             save_wallet(wallet)
-            self.send_json({"success": True, "wallet": wallet, "message": f"Successfully credited {amount} diamonds!"})
+            self.send_json({"success": True, "wallet": wallet, "message": f"Successfully credited {amount} diamonds by Admin!"})
             return
 
         # Create Order API

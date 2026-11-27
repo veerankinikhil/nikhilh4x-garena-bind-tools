@@ -1426,7 +1426,7 @@
             🚀 Explore Services
           </button>
           <button class="btn-hero-secondary" onclick="openWalletModal()">
-            💎 My Wallet (<span id="heroCreditsSpan">20</span> Credits)
+            💎 My Wallet &bull; <span id="heroCreditsSpan">20</span> Credits
           </button>
           <button class="btn-hero-secondary" onclick="switchMainView('tools')">
             ⚡ Bind Tools Engine
@@ -2060,31 +2060,45 @@
           <div style="font-size: 0.85rem; color: var(--cyber-cyan); text-transform: uppercase; letter-spacing: 1px; font-weight: 700;">Active Account Balance</div>
         </div>
 
-        <h4 style="font-size: 1.05rem; font-weight: 800; color: #fff; margin-bottom: 0.5rem;">Instant Top-Up Packages</h4>
-        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">Select a credit voucher pack to instantly reload diamonds into your wallet.</p>
+        <div style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: var(--radius-md); padding: 1.15rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.95rem;">
+          <div style="font-size: 2rem;">💬</div>
+          <div style="font-size: 0.88rem; color: #fde68a; line-height: 1.5;">
+            <strong>Purchase Diamond Credits via Official Telegram:</strong><br>
+            Select any diamond pack below to contact <strong>@nikhilh4xx</strong> on Telegram. After verified payment via UPI (PhonePe, GPay, Paytm) or QR Code, credits are added directly to your account by Admin!
+          </div>
+        </div>
+
+        <h4 style="font-size: 1.05rem; font-weight: 800; color: #fff; margin-bottom: 0.5rem;">Select Diamond Pack to Buy</h4>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">Click any pack to open Telegram with pre-filled order details.</p>
 
         <div class="topup-grid">
-          <div class="topup-card" onclick="simulateTopUp(50)">
+          <div class="topup-card" onclick="buyViaTelegram(50, '₹199')">
             <div class="topup-amount">+50 💎</div>
             <div class="topup-price">₹199</div>
+            <div style="font-size: 0.72rem; color: var(--cyber-cyan); margin-top: 0.4rem; font-weight: 700;">Buy on Telegram →</div>
           </div>
-          <div class="topup-card" onclick="simulateTopUp(100)">
+          <div class="topup-card" style="border-color: rgba(181, 23, 158, 0.5); background: rgba(181, 23, 158, 0.1);" onclick="buyViaTelegram(100, '₹349')">
+            <div style="font-size: 0.65rem; color: #e879f9; font-weight: 800; text-transform: uppercase; margin-bottom: 0.2rem;">⭐ MOST POPULAR</div>
             <div class="topup-amount">+100 💎</div>
             <div class="topup-price">₹349</div>
+            <div style="font-size: 0.72rem; color: var(--cyber-cyan); margin-top: 0.4rem; font-weight: 700;">Buy on Telegram →</div>
           </div>
-          <div class="topup-card" onclick="simulateTopUp(250)">
+          <div class="topup-card" onclick="buyViaTelegram(250, '₹799')">
             <div class="topup-amount">+250 💎</div>
             <div class="topup-price">₹799</div>
+            <div style="font-size: 0.72rem; color: var(--cyber-cyan); margin-top: 0.4rem; font-weight: 700;">Buy on Telegram →</div>
           </div>
-          <div class="topup-card" onclick="simulateTopUp(500)">
+          <div class="topup-card" style="border-color: rgba(245, 158, 11, 0.5); background: rgba(245, 158, 11, 0.1);" onclick="buyViaTelegram(500, '₹1,499')">
+            <div style="font-size: 0.65rem; color: var(--cyber-gold); font-weight: 800; text-transform: uppercase; margin-bottom: 0.2rem;">👑 BEST VALUE</div>
             <div class="topup-amount">+500 💎</div>
             <div class="topup-price">₹1,499</div>
+            <div style="font-size: 0.72rem; color: var(--cyber-cyan); margin-top: 0.4rem; font-weight: 700;">Buy on Telegram →</div>
           </div>
         </div>
 
         <div style="text-align: center; margin-bottom: 2rem;">
-          <a href="https://t.me/nikhilh4xx" target="_blank" class="btn-hero-secondary" style="font-size: 0.9rem; text-decoration: none; width: 100%; justify-content: center;">
-            💬 Contact @nikhilh4xx on Telegram for Custom UPI / Crypto Top-Up
+          <a href="https://t.me/nikhilh4xx?text=Hello%20NIKHILH4X%2C%20I%20want%20to%20buy%20Diamonds%20for%20my%20wallet." target="_blank" class="btn-card-action btn-card-recovery" style="font-size: 0.95rem; text-decoration: none; width: 100%; justify-content: center; gap: 0.65rem;">
+            💬 Contact @nikhilh4xx on Telegram (Instant UPI / QR Support)
           </a>
         </div>
 
@@ -2196,7 +2210,27 @@
             </div>
           </div>
 
-          <div style="overflow-x: auto; max-height: 480px;">
+          <!-- Admin Wallet Credit Manager -->
+          <div style="background: rgba(121, 40, 202, 0.12); border: 1px solid var(--border-violet); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.75rem;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
+              <h4 style="color: #fff; font-size: 1rem; font-weight: 800; display: flex; align-items: center; gap: 0.5rem;">
+                💎 Manual Diamond Credit Manager
+              </h4>
+              <span style="font-size: 0.8rem; color: var(--cyber-cyan); font-family: 'JetBrains Mono', monospace; font-weight: 700;">
+                Current User Balance: <span id="adminCurrentWalletDisplay">20</span> Credits
+              </span>
+            </div>
+            <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1rem;">
+              Credit diamonds to user wallet after verifying customer payment on Telegram / UPI.
+            </p>
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+              <input type="number" id="adminCreditAmount" class="form-input" style="max-width: 140px;" placeholder="Amount (e.g. 100)">
+              <input type="text" id="adminCreditNote" class="form-input" style="flex: 1; min-width: 220px;" placeholder="Description / Customer UID (e.g. UPI Ref #82910)">
+              <button class="btn-card-action btn-card-recovery" style="width: auto; padding: 0.75rem 1.4rem; font-size: 0.88rem;" onclick="adminAddCredits()">
+                ➕ Credit Diamonds Now
+              </button>
+            </div>
+          </div>
             <table class="orders-table">
               <thead>
                 <tr>
@@ -2590,6 +2624,8 @@
       if (n1) n1.textContent = balanceText;
       const n2 = document.getElementById('noticeCredits2');
       if (n2) n2.textContent = balanceText;
+      const adminBal = document.getElementById('adminCurrentWalletDisplay');
+      if (adminBal) adminBal.textContent = currentWallet.credits;
 
       const tbody = document.getElementById('txTableBody');
       if (!tbody) return;
@@ -2614,26 +2650,51 @@
       }).join('');
     }
 
-    async function simulateTopUp(amount) {
+    // --- PURCHASE DIAMONDS VIA TELEGRAM ---
+    function buyViaTelegram(amount, price) {
+      const message = `Hello NIKHILH4X, I want to purchase the ${amount} Diamonds Pack (${price}) for my Free Fire account. Please share UPI / QR payment details.`;
+      const url = `https://t.me/nikhilh4xx?text=${encodeURIComponent(message)}`;
+      window.open(url, '_blank');
+      alert(`💬 Redirecting to Telegram (@nikhilh4xx) for ${amount} Diamonds Pack (${price}).\n\n📌 Steps:\n1. Send payment via UPI / QR Code.\n2. Share your UID/Payment screenshot with Admin.\n3. Admin will credit diamonds to your wallet directly!`);
+    }
+
+    // --- ADMIN MANUAL CREDIT ADDITION (SECURED WITH PIN) ---
+    async function adminAddCredits() {
+      if (!verifiedAdminPin) return alert('Admin session expired. Please unlock console with PIN.');
+      const amountInput = document.getElementById('adminCreditAmount');
+      const noteInput = document.getElementById('adminCreditNote');
+      const amount = parseInt(amountInput.value);
+      const note = noteInput.value.trim() || `Admin manual verified top-up (+${amount} credits)`;
+
+      if (!amount || amount <= 0) {
+        return alert('Please enter a valid diamond credit amount greater than 0.');
+      }
+
       try {
         const res = await fetch(`${BASE_URL}/api/wallet/topup`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Admin-Pin': verifiedAdminPin
+          },
           body: JSON.stringify({
+            pin: verifiedAdminPin,
             amount: amount,
-            description: `Diamond Voucher Recharge (+${amount} Credits)`
+            description: note
           })
         });
         const json = await res.json();
         if (json.success && json.wallet) {
           currentWallet = json.wallet;
           renderWalletUI();
-          alert(`🎉 Successfully added ${amount} diamonds to your wallet!`);
+          amountInput.value = '';
+          noteInput.value = '';
+          alert(`🎉 Successfully credited ${amount} diamonds! New account balance: ${json.wallet.credits} Credits.`);
         } else {
-          alert(json.error || 'Top up failed');
+          alert(`❌ Failed to credit diamonds: ${json.message || json.error}`);
         }
       } catch (err) {
-        alert('Top up error: ' + err.message);
+        alert('Admin credit error: ' + err.message);
       }
     }
 
@@ -2824,6 +2885,7 @@
           allAdminOrders = json.orders || [];
           document.getElementById('adminPinScreen').style.display = 'none';
           document.getElementById('adminDashboardScreen').style.display = 'block';
+          fetchWallet();
           renderAdminOrders();
         } else {
           alert('❌ Unauthorized: Invalid Admin Security PIN.');
