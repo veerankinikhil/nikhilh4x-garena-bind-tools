@@ -3,672 +3,2962 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NIKHILH4X Garena Bind Tools — Free Fire Security Command Center</title>
+  <title>NIKHILH4X — Ultimate Free Fire Service Hub & Security Command Center</title>
+  
+  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=JetBrains+Mono:wght@400;500;700&family=Outfit:wght@300;400;500;600;700;800;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  
+  <!-- Three.js CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
   <style>
     :root {
-      --bg-primary: #030712;
-      --bg-card: #081022;
-      --bg-input: #030712;
+      --bg-void: #02040a;
+      --bg-surface: #070b16;
+      --bg-card: rgba(10, 16, 32, 0.75);
+      --bg-card-hover: rgba(18, 27, 52, 0.85);
+      --bg-glass: rgba(13, 20, 38, 0.65);
+      --bg-input: #040814;
 
-      --accent-cyan: #00f2fe;
-      --accent-neon-green: #00ff66;
-      --accent-blue: #3b82f6;
-      --accent-purple: #9d4edd;
-      --accent-pink: #f72585;
-      --accent-amber: #ff9e00;
-      --accent-red: #ff0055;
+      /* Accents */
+      --royal-purple: #7928ca;
+      --neon-violet: #b5179e;
+      --glow-purple: #a855f7;
+      --cyber-cyan: #00f2fe;
+      --cyber-gold: #f59e0b;
+      --cyber-green: #00ff66;
+      --cyber-red: #ff0055;
 
-      --text-primary: #f8fafc;
-      --text-secondary: #94a3b8;
-      --text-muted: #475569;
+      /* Text */
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
 
-      --border-glass: rgba(0, 242, 254, 0.25);
-      --border-focus: #00f2fe;
+      /* Borders & Shadows */
+      --border-violet: rgba(181, 23, 158, 0.3);
+      --border-cyan: rgba(0, 242, 254, 0.3);
+      --border-card: rgba(255, 255, 255, 0.08);
+      
+      --shadow-violet-glow: 0 0 35px rgba(181, 23, 158, 0.35);
+      --shadow-cyan-glow: 0 0 30px rgba(0, 242, 254, 0.3);
+      --shadow-gold-glow: 0 0 25px rgba(245, 158, 11, 0.35);
 
-      --glow-cyan: 0 0 25px rgba(0, 242, 254, 0.35);
-      --glow-purple: 0 0 25px rgba(157, 78, 221, 0.35);
-      --glow-green: 0 0 20px rgba(0, 255, 102, 0.35);
-
-      --radius-lg: 16px;
-      --radius-md: 10px;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-xl: 28px;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      -webkit-font-smoothing: antialiased;
     }
 
     body {
+      background-color: var(--bg-void);
+      color: var(--text-main);
       font-family: 'Outfit', sans-serif;
-      background-color: var(--bg-primary);
-      color: var(--text-primary);
       min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+      overflow-x: hidden;
+      position: relative;
     }
 
+    /* Ambient Lighting Background */
+    body::before {
+      content: '';
+      position: fixed;
+      top: -20%;
+      left: 10%;
+      width: 60vw;
+      height: 60vw;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(121, 40, 202, 0.15) 0%, rgba(181, 23, 158, 0.08) 40%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+      filter: blur(80px);
+    }
+
+    body::after {
+      content: '';
+      position: fixed;
+      bottom: -15%;
+      right: 5%;
+      width: 50vw;
+      height: 50vw;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(0, 242, 254, 0.1) 0%, rgba(121, 40, 202, 0.05) 50%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+      filter: blur(90px);
+    }
+
+    /* --- 1. PRELOADER SCREEN --- */
+    #preloader {
+      position: fixed;
+      inset: 0;
+      background: #02040a;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1.5rem;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    #preloader.fade-out {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .preloader-diamond {
+      width: 64px;
+      height: 64px;
+      position: relative;
+      transform-style: preserve-3d;
+      animation: rotateDiamond 3s infinite linear;
+    }
+
+    .preloader-diamond div {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      border: 2px solid var(--neon-violet);
+      box-shadow: var(--shadow-violet-glow);
+      clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);
+      background: linear-gradient(135deg, rgba(181, 23, 158, 0.2), rgba(0, 242, 254, 0.2));
+    }
+
+    @keyframes rotateDiamond {
+      0% { transform: rotateX(0deg) rotateY(0deg) rotateZ(0deg); }
+      100% { transform: rotateX(360deg) rotateY(360deg) rotateZ(360deg); }
+    }
+
+    .preloader-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1.8rem;
+      font-weight: 900;
+      letter-spacing: 4px;
+      background: linear-gradient(135deg, #fff, var(--cyber-cyan), var(--neon-violet));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-transform: uppercase;
+    }
+
+    .preloader-bar-bg {
+      width: 220px;
+      height: 4px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 4px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .preloader-bar-fill {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--neon-violet), var(--cyber-cyan));
+      box-shadow: 0 0 10px var(--cyber-cyan);
+      animation: loadBar 1.2s ease-in-out forwards;
+    }
+
+    @keyframes loadBar {
+      0% { width: 0%; }
+      50% { width: 75%; }
+      100% { width: 100%; }
+    }
+
+    /* --- 2. HEADER & NAVIGATION --- */
     header {
-      background: #060c1a;
-      border-bottom: 1px solid var(--border-glass);
-      padding: 1rem 2rem;
       position: sticky;
       top: 0;
-      z-index: 50;
+      z-index: 100;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      background: rgba(4, 7, 18, 0.82);
+      border-bottom: 1px solid var(--border-card);
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.7);
+    }
+
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0.9rem 1.75rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.8);
+      gap: 1.5rem;
     }
 
-    .logo-box {
+    .brand {
       display: flex;
       align-items: center;
-      gap: 1rem;
+      gap: 0.9rem;
+      text-decoration: none;
+      cursor: pointer;
     }
 
-    .logo-icon {
-      width: 44px;
-      height: 44px;
-      border-radius: 12px;
-      background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+    .brand-gem {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, var(--royal-purple), var(--neon-violet));
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: var(--radius-sm);
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #030712;
-      font-size: 1.5rem;
+      font-size: 1.4rem;
+      box-shadow: 0 0 20px rgba(181, 23, 158, 0.5);
+      position: relative;
+    }
+
+    .brand-gem::after {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: calc(var(--radius-sm) + 2px);
+      background: linear-gradient(135deg, var(--cyber-cyan), transparent, var(--neon-violet));
+      z-index: -1;
+      opacity: 0.7;
+    }
+
+    .brand-text h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 1.35rem;
       font-weight: 900;
-      box-shadow: var(--glow-cyan);
+      letter-spacing: 2.5px;
+      background: linear-gradient(135deg, #ffffff, #c084fc, var(--cyber-cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.1;
+    }
+
+    .brand-text span {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--cyber-cyan);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    nav.main-nav {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+
+    .nav-link {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-muted);
+      padding: 0.6rem 1.05rem;
+      border-radius: var(--radius-md);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-decoration: none;
+      transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .nav-link:hover {
+      color: #fff;
+      background: rgba(181, 23, 158, 0.12);
+      border-color: rgba(181, 23, 158, 0.3);
+      transform: translateY(-1px);
+    }
+
+    .nav-link.active {
+      color: #fff;
+      background: linear-gradient(135deg, rgba(121, 40, 202, 0.3), rgba(181, 23, 158, 0.25));
+      border-color: var(--neon-violet);
+      box-shadow: 0 0 15px rgba(181, 23, 158, 0.3);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .wallet-chip {
+      background: linear-gradient(135deg, rgba(121, 40, 202, 0.25), rgba(181, 23, 158, 0.15));
+      border: 1px solid rgba(181, 23, 158, 0.4);
+      padding: 0.5rem 1rem;
+      border-radius: 40px;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      cursor: pointer;
+      box-shadow: 0 0 15px rgba(181, 23, 158, 0.25);
+      transition: all 0.25s ease;
+    }
+
+    .wallet-chip:hover {
+      background: linear-gradient(135deg, rgba(121, 40, 202, 0.4), rgba(181, 23, 158, 0.35));
+      border-color: var(--cyber-cyan);
+      box-shadow: var(--shadow-cyan-glow);
+      transform: translateY(-1px);
+    }
+
+    .wallet-chip-icon {
+      font-size: 1.1rem;
+      filter: drop-shadow(0 0 5px var(--cyber-cyan));
+    }
+
+    .wallet-chip-balance {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: #fff;
+      letter-spacing: 0.5px;
+    }
+
+    .wallet-chip-label {
+      font-size: 0.72rem;
+      color: var(--cyber-cyan);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .admin-btn {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--text-muted);
+      padding: 0.55rem 0.95rem;
+      border-radius: var(--radius-md);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.25s ease;
+    }
+
+    .admin-btn:hover {
+      color: #fff;
+      border-color: var(--cyber-gold);
+      background: rgba(245, 158, 11, 0.1);
+      box-shadow: var(--shadow-gold-glow);
+    }
+
+    /* --- 3. HERO SECTION (THREE.JS 3D) --- */
+    .hero-container {
+      position: relative;
+      min-height: 85vh;
+      display: flex;
+      align-items: center;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border-card);
+      z-index: 1;
+    }
+
+    #threejs-canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 4rem 2rem;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      align-items: center;
+      gap: 3rem;
+      width: 100%;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.45rem 1.1rem;
+      border-radius: 40px;
+      background: rgba(181, 23, 158, 0.15);
+      border: 1px solid rgba(181, 23, 158, 0.45);
+      color: #e879f9;
+      font-size: 0.82rem;
+      font-weight: 700;
+      font-family: 'JetBrains Mono', monospace;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      box-shadow: 0 0 20px rgba(181, 23, 158, 0.2);
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-badge-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyber-green);
+      box-shadow: 0 0 10px var(--cyber-green);
+      animation: pulseGreen 1.5s infinite;
+    }
+
+    @keyframes pulseGreen {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.3); opacity: 0.6; }
+    }
+
+    .hero-heading {
+      font-family: 'Cinzel', serif;
+      font-size: 4.2rem;
+      font-weight: 900;
+      letter-spacing: 3px;
+      line-height: 1.05;
+      margin-bottom: 0.75rem;
+      background: linear-gradient(135deg, #ffffff 20%, #e9d5ff 50%, var(--cyber-cyan) 85%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 40px rgba(181, 23, 158, 0.4);
+    }
+
+    .hero-subtitle {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--cyber-gold);
+      margin-bottom: 1.25rem;
+      text-shadow: 0 0 15px rgba(245, 158, 11, 0.3);
+    }
+
+    .hero-desc {
+      font-size: 1.15rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+      max-width: 580px;
+      margin-bottom: 2.25rem;
+    }
+
+    .hero-buttons {
+      display: flex;
+      align-items: center;
+      gap: 1.1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-hero-primary {
+      background: linear-gradient(135deg, var(--royal-purple), var(--neon-violet));
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 800;
+      padding: 1rem 2.2rem;
+      border-radius: var(--radius-md);
       border: 1px solid rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      box-shadow: var(--shadow-violet-glow);
+      transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .btn-hero-primary:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 0 45px rgba(181, 23, 158, 0.6);
+      background: linear-gradient(135deg, #9333ea, #d946ef);
+    }
+
+    .btn-hero-secondary {
+      background: rgba(13, 20, 38, 0.8);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 1rem 2rem;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-cyan);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+      transition: all 0.3s ease;
+    }
+
+    .btn-hero-secondary:hover {
+      background: rgba(0, 242, 254, 0.15);
+      border-color: var(--cyber-cyan);
+      box-shadow: var(--shadow-cyan-glow);
+      transform: translateY(-2px);
+    }
+
+    /* Live Stats Banner */
+    .hero-stats-banner {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.5rem;
+      margin-top: 3.5rem;
+      background: rgba(10, 16, 32, 0.7);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-lg);
+      padding: 1.4rem 1.8rem;
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .stat-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.6rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #fff, var(--cyber-cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+    }
+
+    /* --- 4. MAIN CONTAINER & SECTION TABS --- */
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 3rem 1.75rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .section-header {
+      text-align: center;
+      max-width: 750px;
+      margin: 0 auto 3rem auto;
+    }
+
+    .section-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 1rem;
+      border-radius: 30px;
+      background: rgba(121, 40, 202, 0.15);
+      border: 1px solid rgba(121, 40, 202, 0.4);
+      color: #c084fc;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 0.8rem;
+    }
+
+    .section-title {
+      font-family: 'Cinzel', serif;
+      font-size: 2.5rem;
+      font-weight: 900;
+      letter-spacing: 1.5px;
+      background: linear-gradient(135deg, #fff, #ddd6fe, var(--cyber-cyan));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.6rem;
+    }
+
+    .section-subtitle {
+      color: var(--text-muted);
+      font-size: 1.05rem;
+      line-height: 1.6;
+    }
+
+    /* --- 5. 3D SERVICE CARDS GRID --- */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+      gap: 2rem;
+      margin-bottom: 4rem;
+    }
+
+    .service-card-3d {
+      background: var(--bg-card);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-xl);
+      padding: 2.25rem 2rem;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      transform-style: preserve-3d;
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.35s ease, box-shadow 0.35s ease;
+      cursor: pointer;
+    }
+
+    .service-card-3d::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: var(--radius-xl);
+      background: radial-gradient(800px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(181, 23, 158, 0.15), transparent 40%);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .service-card-3d:hover {
+      transform: translateY(-8px) scale(1.015);
+      border-color: rgba(181, 23, 158, 0.6);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 0 0 30px rgba(181, 23, 158, 0.3);
+    }
+
+    .card-top {
+      position: relative;
+      z-index: 2;
+    }
+
+    .card-badge-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1.5rem;
+    }
+
+    .card-badge {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 0.35rem 0.85rem;
+      border-radius: 30px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .badge-purple {
+      background: rgba(181, 23, 158, 0.2);
+      border: 1px solid rgba(181, 23, 158, 0.5);
+      color: #e879f9;
+    }
+
+    .badge-gold {
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: #fcd34d;
+    }
+
+    .badge-cyan {
+      background: rgba(0, 242, 254, 0.15);
+      border: 1px solid rgba(0, 242, 254, 0.4);
+      color: var(--cyber-cyan);
+    }
+
+    .price-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 0.35rem 0.85rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .price-tag span.gem {
+      filter: drop-shadow(0 0 5px var(--cyber-cyan));
+    }
+
+    .card-icon-box {
+      width: 58px;
+      height: 58px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.8rem;
+      margin-bottom: 1.35rem;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .icon-box-recovery {
+      background: linear-gradient(135deg, rgba(121, 40, 202, 0.3), rgba(181, 23, 158, 0.2));
+      box-shadow: 0 0 25px rgba(181, 23, 158, 0.25);
+    }
+
+    .icon-box-unban {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.25), rgba(220, 38, 38, 0.25));
+      box-shadow: 0 0 25px rgba(245, 158, 11, 0.25);
+    }
+
+    .icon-box-tools {
+      background: linear-gradient(135deg, rgba(0, 242, 254, 0.2), rgba(121, 40, 202, 0.2));
+      box-shadow: 0 0 25px rgba(0, 242, 254, 0.25);
+    }
+
+    .card-title {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 0.65rem;
+      line-height: 1.3;
+    }
+
+    .card-desc {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      margin-bottom: 1.75rem;
+    }
+
+    .card-features-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      margin-bottom: 2rem;
+    }
+
+    .card-features-list li {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+    }
+
+    .card-features-list li::before {
+      content: '✓';
+      color: var(--cyber-cyan);
+      font-weight: 800;
+    }
+
+    .card-bottom {
+      position: relative;
+      z-index: 2;
+    }
+
+    .btn-card-action {
+      width: 100%;
+      padding: 0.95rem;
+      border-radius: var(--radius-md);
+      font-size: 0.95rem;
+      font-weight: 800;
+      font-family: 'Outfit', sans-serif;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      transition: all 0.25s ease;
+      border: none;
+    }
+
+    .btn-card-recovery {
+      background: linear-gradient(135deg, var(--royal-purple), var(--neon-violet));
+      color: #fff;
+      box-shadow: var(--shadow-violet-glow);
+    }
+
+    .btn-card-recovery:hover {
+      background: linear-gradient(135deg, #9333ea, #d946ef);
+      transform: translateY(-2px);
+      box-shadow: 0 0 35px rgba(181, 23, 158, 0.6);
+    }
+
+    .btn-card-unban {
+      background: linear-gradient(135deg, #d97706, #ef4444);
+      color: #fff;
+      box-shadow: 0 0 25px rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-card-unban:hover {
+      background: linear-gradient(135deg, #f59e0b, #dc2626);
+      transform: translateY(-2px);
+      box-shadow: 0 0 35px rgba(239, 68, 68, 0.5);
+    }
+
+    .btn-card-tools {
+      background: linear-gradient(135deg, #0284c7, var(--royal-purple));
+      color: #fff;
+      box-shadow: var(--shadow-cyan-glow);
+    }
+
+    .btn-card-tools:hover {
+      background: linear-gradient(135deg, var(--cyber-cyan), #9333ea);
+      transform: translateY(-2px);
+      box-shadow: 0 0 35px rgba(0, 242, 254, 0.5);
+    }
+
+    /* --- 6. MODALS (FORMS, WALLET, ORDERS, ADMIN) --- */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 4, 10, 0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      overflow-y: auto;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-container {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-violet);
+      border-radius: var(--radius-xl);
+      box-shadow: 0 25px 80px rgba(0, 0, 0, 0.9), 0 0 40px rgba(181, 23, 158, 0.2);
+      max-width: 680px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      position: relative;
+      animation: modalEntrance 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .modal-container.large {
+      max-width: 950px;
+    }
+
+    @keyframes modalEntrance {
+      0% { opacity: 0; transform: scale(0.95) translateY(20px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-header {
+      padding: 1.5rem 2rem;
+      border-bottom: 1px solid var(--border-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      background: var(--bg-surface);
+      z-index: 10;
+    }
+
+    .modal-header-left {
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .modal-title {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .modal-subtitle {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .btn-modal-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #fff;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+
+    .btn-modal-close:hover {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: #ef4444;
+      color: #ef4444;
+    }
+
+    .modal-body {
+      padding: 2rem;
+    }
+
+    /* Form Design */
+    .form-group {
+      margin-bottom: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .form-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .form-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #e2e8f0;
+      letter-spacing: 0.3px;
+    }
+
+    .form-counter {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      color: var(--text-dim);
+    }
+
+    .form-input, .form-select, .form-textarea {
+      background: var(--bg-input);
+      border: 1px solid rgba(181, 23, 158, 0.3);
+      border-radius: var(--radius-md);
+      padding: 0.85rem 1.1rem;
+      color: #fff;
+      font-family: 'Outfit', sans-serif;
+      font-size: 0.95rem;
+      outline: none;
+      transition: all 0.25s ease;
+      width: 100%;
+    }
+
+    .form-input:focus, .form-select:focus, .form-textarea:focus {
+      border-color: var(--cyber-cyan);
+      box-shadow: 0 0 15px rgba(0, 242, 254, 0.3);
+      background: #060c1d;
+    }
+
+    .form-select option {
+      background: #070b16;
+      color: #fff;
+    }
+
+    /* Platform Chips */
+    .platform-chips-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+      gap: 0.6rem;
+      margin-top: 0.3rem;
+    }
+
+    .platform-chip {
+      background: rgba(13, 20, 38, 0.8);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: var(--radius-md);
+      padding: 0.65rem 0.8rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .platform-chip:hover {
+      background: rgba(181, 23, 158, 0.15);
+      border-color: var(--neon-violet);
+      color: #fff;
+    }
+
+    .platform-chip.selected {
+      background: linear-gradient(135deg, rgba(121, 40, 202, 0.35), rgba(181, 23, 158, 0.35));
+      border-color: var(--cyber-cyan);
+      color: #fff;
+      box-shadow: 0 0 15px rgba(0, 242, 254, 0.25);
+    }
+
+    /* Drag & Drop File Upload */
+    .dropzone-box {
+      border: 2px dashed rgba(181, 23, 158, 0.4);
+      border-radius: var(--radius-md);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      background: rgba(4, 8, 20, 0.6);
+      cursor: pointer;
+      transition: all 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .dropzone-box:hover, .dropzone-box.dragover {
+      border-color: var(--cyber-cyan);
+      background: rgba(0, 242, 254, 0.05);
+      box-shadow: 0 0 20px rgba(0, 242, 254, 0.2);
+    }
+
+    .dropzone-icon {
+      font-size: 2.2rem;
+    }
+
+    .dropzone-text {
+      font-weight: 700;
+      color: #fff;
+      font-size: 0.95rem;
+    }
+
+    .dropzone-hint {
+      font-size: 0.78rem;
+      color: var(--text-dim);
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .screenshot-preview-box {
+      margin-top: 0.8rem;
+      position: relative;
+      display: inline-block;
+      max-width: 220px;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      border: 1px solid var(--cyber-cyan);
+    }
+
+    .screenshot-preview-box img {
+      width: 100%;
+      display: block;
+    }
+
+    .screenshot-remove-btn {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: rgba(239, 68, 68, 0.85);
+      color: #fff;
+      border: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Confirmation Notice */
+    .form-notice-box {
+      background: rgba(121, 40, 202, 0.12);
+      border: 1px solid rgba(181, 23, 158, 0.3);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.25rem;
+      margin: 1.5rem 0;
+      font-size: 0.88rem;
+      color: #e2e8f0;
+      line-height: 1.5;
+    }
+
+    .form-notice-box strong {
+      color: var(--cyber-cyan);
+    }
+
+    .btn-submit-order {
+      width: 100%;
+      padding: 1.05rem;
+      border-radius: var(--radius-md);
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.75rem;
+      transition: all 0.3s ease;
+    }
+
+    .btn-submit-recovery {
+      background: linear-gradient(135deg, var(--royal-purple), var(--neon-violet));
+      box-shadow: var(--shadow-violet-glow);
+    }
+
+    .btn-submit-recovery:hover {
+      background: linear-gradient(135deg, #9333ea, #d946ef);
+      transform: translateY(-2px);
+    }
+
+    .btn-submit-unban {
+      background: linear-gradient(135deg, #d97706, #ef4444);
+      box-shadow: 0 0 25px rgba(239, 68, 68, 0.4);
+    }
+
+    .btn-submit-unban:hover {
+      background: linear-gradient(135deg, #f59e0b, #dc2626);
+      transform: translateY(-2px);
+    }
+
+    /* --- 7. ORDERS & WALLET TABLES --- */
+    .orders-table, .tx-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 1rem;
+      font-size: 0.88rem;
+    }
+
+    .orders-table th, .tx-table th {
+      text-align: left;
+      padding: 0.85rem 1rem;
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--text-dim);
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid var(--border-card);
+    }
+
+    .orders-table td, .tx-table td {
+      padding: 1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      color: #e2e8f0;
     }
 
     .status-badge {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 0.6rem;
-      background: rgba(0, 255, 102, 0.08);
-      border: 1px solid rgba(0, 255, 102, 0.3);
-      padding: 0.45rem 1rem;
-      border-radius: 30px;
+      gap: 0.4rem;
+      padding: 0.3rem 0.75rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      font-family: 'JetBrains Mono', monospace;
+      text-transform: uppercase;
+    }
+
+    .status-pending {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fbbf24;
+    }
+
+    .status-processing {
+      background: rgba(0, 242, 254, 0.15);
+      border: 1px solid rgba(0, 242, 254, 0.4);
+      color: var(--cyber-cyan);
+    }
+
+    .status-completed {
+      background: rgba(0, 255, 102, 0.15);
+      border: 1px solid rgba(0, 255, 102, 0.4);
+      color: var(--cyber-green);
+    }
+
+    .status-rejected {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #ef4444;
+    }
+
+    /* Top-up Cards */
+    .topup-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+
+    .topup-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-md);
+      padding: 1.25rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .topup-card:hover {
+      border-color: var(--cyber-cyan);
+      background: rgba(0, 242, 254, 0.08);
+      transform: translateY(-2px);
+    }
+
+    .topup-amount {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 0.25rem;
+    }
+
+    .topup-price {
       font-size: 0.85rem;
-      color: var(--accent-neon-green);
-      font-family: 'Share Tech Mono', monospace;
-      letter-spacing: 0.5px;
-      box-shadow: var(--glow-green);
+      color: var(--cyber-gold);
+      font-weight: 700;
     }
 
-    main {
-      max-width: 1320px;
-      width: 100%;
-      margin: 2rem auto;
-      padding: 0 1.5rem;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 1.75rem;
+    /* --- 8. GARENA BIND TOOLS (REFERENCE 2 VIEW) --- */
+    .tools-section {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-card);
+      border-radius: var(--radius-xl);
+      padding: 2.5rem;
+      margin-top: 3rem;
     }
 
-    nav {
+    .tools-nav-bar {
       display: flex;
       gap: 0.5rem;
       overflow-x: auto;
-      padding-bottom: 0.6rem;
-      border-bottom: 1px solid var(--border-glass);
+      padding-bottom: 0.8rem;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid var(--border-card);
     }
 
-    .tab-btn {
-      background: #081022;
-      border: 1px solid var(--border-glass);
-      color: var(--text-secondary);
-      padding: 0.7rem 1.2rem;
+    .tool-tab-btn {
+      background: rgba(13, 20, 38, 0.7);
+      border: 1px solid var(--border-card);
+      color: var(--text-muted);
+      padding: 0.65rem 1.15rem;
       border-radius: var(--radius-md);
       font-weight: 600;
-      font-size: 0.88rem;
+      font-size: 0.85rem;
       cursor: pointer;
       display: flex;
       align-items: center;
       gap: 0.5rem;
       white-space: nowrap;
-      transition: all 0.25s ease;
-      font-family: 'Outfit', sans-serif;
+      transition: all 0.2s ease;
     }
 
-    .tab-btn:hover {
-      background: rgba(0, 242, 254, 0.12);
-      border-color: var(--accent-cyan);
+    .tool-tab-btn:hover {
+      background: rgba(181, 23, 158, 0.15);
+      border-color: var(--neon-violet);
       color: #fff;
-      transform: translateY(-1px);
     }
 
-    .tab-btn.active {
-      background: linear-gradient(135deg, rgba(0, 242, 254, 0.25), rgba(157, 78, 221, 0.25));
-      border-color: var(--accent-cyan);
+    .tool-tab-btn.active {
+      background: linear-gradient(135deg, rgba(121, 40, 202, 0.35), rgba(181, 23, 158, 0.3));
+      border-color: var(--cyber-cyan);
       color: #fff;
-      box-shadow: var(--glow-cyan);
+      box-shadow: 0 0 15px rgba(0, 242, 254, 0.25);
     }
 
-    .grid-container {
+    .tools-grid {
       display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
+      grid-template-columns: 1.1fr 0.9fr;
       gap: 2rem;
     }
 
-    @media (max-width: 950px) {
-      .grid-container {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .glass-card {
-      background: #081022;
-      border: 1px solid var(--border-glass);
+    .tool-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
       border-radius: var(--radius-lg);
-      padding: 1.85rem;
-      box-shadow: 0 12px 45px rgba(0, 0, 0, 0.9);
-      display: flex;
-      flex-direction: column;
-      gap: 1.25rem;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .glass-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 2px;
-      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-purple), transparent);
-    }
-
-    .form-group {
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-    }
-
-    label {
-      font-size: 0.85rem;
-      font-weight: 700;
-      color: var(--text-secondary);
-      letter-spacing: 0.5px;
-      text-transform: uppercase;
-      font-family: 'Share Tech Mono', monospace;
-    }
-
-    input, textarea, select {
-      width: 100%;
-      background: #030712;
-      border: 1px solid rgba(0, 242, 254, 0.25);
-      border-radius: var(--radius-md);
-      padding: 0.9rem 1.15rem;
-      color: var(--text-primary);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.92rem;
-      outline: none;
-      transition: all 0.25s ease;
-    }
-
-    input:focus, textarea:focus, select:focus {
-      border-color: var(--accent-cyan);
-      box-shadow: 0 0 20px rgba(0, 242, 254, 0.4);
-      background: #050b18;
-    }
-
-    .btn-gradient {
-      background: linear-gradient(135deg, var(--accent-cyan), #00c6ff);
-      color: #030712;
-      font-weight: 800;
-      border: none;
-      border-radius: var(--radius-md);
-      padding: 0.95rem 1.75rem;
-      font-size: 0.95rem;
-      font-family: 'Outfit', sans-serif;
-      letter-spacing: 0.5px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.65rem;
-      transition: all 0.25s ease;
-      box-shadow: var(--glow-cyan);
-    }
-
-    .btn-gradient:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 0 35px rgba(0, 242, 254, 0.5);
-      background: linear-gradient(135deg, #00ffcc, var(--accent-cyan));
-    }
-
-    .btn-outline {
-      background: rgba(0, 242, 254, 0.08);
-      border: 1px solid var(--border-glass);
-      color: var(--text-primary);
-      font-weight: 600;
-      border-radius: var(--radius-md);
-      padding: 0.55rem 1rem;
-      font-size: 0.85rem;
-      font-family: 'Share Tech Mono', monospace;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.4rem;
-      transition: all 0.25s ease;
-    }
-
-    .btn-outline:hover {
-      background: rgba(0, 242, 254, 0.2);
-      border-color: var(--accent-cyan);
-      box-shadow: var(--glow-cyan);
+      padding: 2rem;
     }
 
     .code-viewer {
       font-family: 'JetBrains Mono', monospace;
-      background: #02050e;
-      border: 1px solid rgba(0, 242, 254, 0.3);
+      background: #010309;
+      border: 1px solid rgba(0, 242, 254, 0.25);
       border-radius: var(--radius-md);
-      padding: 1.35rem;
-      color: #00ffcc;
-      font-size: 0.88rem;
-      line-height: 1.65;
-      max-height: 450px;
+      padding: 1.25rem;
+      color: var(--cyber-cyan);
+      font-size: 0.85rem;
+      line-height: 1.6;
+      max-height: 480px;
       overflow-y: auto;
       white-space: pre-wrap;
       word-break: break-all;
-      box-shadow: inset 0 0 25px rgba(0, 0, 0, 0.95);
     }
 
-    #matrix-canvas {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      z-index: -1;
-      pointer-events: none;
-      opacity: 0.25;
-    }
-
+    /* Footer */
     footer {
+      border-top: 1px solid var(--border-card);
+      background: #02040a;
+      padding: 3rem 1.75rem 2rem 1.75rem;
+      margin-top: 5rem;
       text-align: center;
-      padding: 1.5rem;
-      background: #060c1a;
-      color: var(--text-muted);
-      font-size: 0.85rem;
-      font-family: 'Share Tech Mono', monospace;
-      border-top: 1px solid var(--border-glass);
-      margin-top: auto;
+    }
+
+    .footer-brand {
+      font-family: 'Cinzel', serif;
+      font-size: 1.5rem;
+      font-weight: 900;
+      letter-spacing: 2px;
+      color: #fff;
+      margin-bottom: 0.5rem;
+    }
+
+    .footer-text {
+      color: var(--text-dim);
+      font-size: 0.88rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      color: var(--cyber-cyan);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover {
+      color: #fff;
+      text-decoration: underline;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .hero-content {
+        grid-template-columns: 1fr;
+        text-align: center;
+        gap: 2rem;
+      }
+      .hero-heading { font-size: 3.2rem; }
+      .hero-desc { margin: 0 auto 2rem auto; }
+      .hero-buttons { justify-content: center; }
+      .hero-stats-banner { grid-template-columns: repeat(2, 1fr); }
+      .tools-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .header-inner { padding: 0.75rem 1rem; }
+      .brand-text h1 { font-size: 1.15rem; }
+      nav.main-nav { display: none; }
+      .hero-heading { font-size: 2.5rem; }
+      .hero-subtitle { font-size: 1.05rem; }
+      .hero-stats-banner { grid-template-columns: 1fr; }
+      .services-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <canvas id="matrix-canvas"></canvas>
 
+  <!-- 1. LOADING SCREEN -->
+  <div id="preloader">
+    <div class="preloader-diamond">
+      <div></div>
+    </div>
+    <div class="preloader-title">NIKHILH4X</div>
+    <div class="preloader-bar-bg">
+      <div class="preloader-bar-fill"></div>
+    </div>
+    <p style="font-size: 0.8rem; color: var(--text-dim); font-family: 'JetBrains Mono', monospace;">INITIALIZING AAA 3D ENGINE...</p>
+  </div>
+
+  <!-- 2. HEADER -->
   <header>
-    <div class="logo-box">
-      <div class="logo-icon">🛡️</div>
-      <div>
-        <h1 style="font-size: 1.35rem; font-weight: 900; background: linear-gradient(to right, #fff, var(--accent-cyan), var(--accent-purple)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-family: 'Outfit', sans-serif;">
-          NIKHILH4X GARENA BIND TOOLS
-        </h1>
-        <p style="font-size: 0.85rem; color: var(--accent-cyan); font-family: 'Share Tech Mono', monospace; font-weight: 700;">Telegram Admin: @nikhilh4xx</p>
+    <div class="header-inner">
+      <a class="brand" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+        <div class="brand-gem">💎</div>
+        <div class="brand-text">
+          <h1>NIKHILH4X</h1>
+          <span>Free Fire Security Hub</span>
+        </div>
+      </a>
+
+      <nav class="main-nav">
+        <button class="nav-link active" onclick="switchMainView('home')">🏠 Home</button>
+        <button class="nav-link" onclick="scrollToSection('services')">⚡ Services</button>
+        <button class="nav-link" onclick="openOrdersModal()">📋 Orders</button>
+        <button class="nav-link" onclick="switchMainView('tools')">🛠️ Bind Tools</button>
+        <a class="nav-link" href="https://t.me/nikhilh4xx" target="_blank">💬 Support</a>
+      </nav>
+
+      <div class="nav-actions">
+        <div class="wallet-chip" onclick="openWalletModal()">
+          <span class="wallet-chip-icon">💎</span>
+          <div>
+            <div class="wallet-chip-balance" id="headerCreditsDisplay">20 Credits</div>
+            <div class="wallet-chip-label">My Wallet</div>
+          </div>
+        </div>
+
+        <button class="admin-btn" onclick="openAdminModal()">
+          🛡️ Admin
+        </button>
       </div>
     </div>
   </header>
 
-  <main>
-    <nav>
-      <button class="tab-btn active" onclick="switchTab('cancelbind')">🔓 Cancel Bind (Requires API Key)</button>
-      <button class="tab-btn" onclick="switchTab('singleunsub')">📧 Single Unsubscribe</button>
-      <button class="tab-btn" onclick="switchTab('doubleunsub')">📧 Double Unsubscribe</button>
-      <button class="tab-btn" onclick="switchTab('changebind')">🔄 Change Bind (5 Steps)</button>
-      <button class="tab-btn" onclick="switchTab('unbind')">❌ Unbind Email (3 Steps)</button>
-      <button class="tab-btn" onclick="switchTab('addbind')">➕ Add Bind (3 Steps)</button>
-      <button class="tab-btn" onclick="switchTab('bindinfo')">ℹ️ Bind Info</button>
-      <button class="tab-btn" onclick="switchTab('platforms')">📱 Platform Info</button>
-      <button class="tab-btn" onclick="switchTab('revoke')">🚫 Revoke Token</button>
-      <button class="tab-btn" onclick="switchTab('player')">👤 Player Info</button>
-      <button class="tab-btn" onclick="switchTab('bancheck')">🛡️ Ban Check</button>
-    </nav>
+  <!-- 3. HERO SECTION (THREE.JS 3D) -->
+  <section class="hero-container" id="hero">
+    <canvas id="threejs-canvas"></canvas>
 
-    <div class="grid-container">
-      <!-- Left Panel -->
-      <div class="glass-card">
+    <div class="hero-content">
+      <div>
+        <div class="hero-badge">
+          <span class="hero-badge-dot"></span>
+          OFFICIAL FREE FIRE SECURITY PORTAL
+        </div>
+        <h1 class="hero-heading">NIKHILH4X</h1>
+        <h2 class="hero-subtitle">YOUR ULTIMATE FREE FIRE SERVICE HUB</h2>
+        <p class="hero-desc">
+          Premium gaming services. Secure requests. Fast and transparent order tracking. Reclaim, protect, and manage your Free Fire account credentials with enterprise-grade precision.
+        </p>
 
-        <!-- 1. CANCEL BIND -->
-        <div id="tab-cancelbind">
-          <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--accent-cyan); margin-bottom: 0.4rem;">🔓 Cancel Account Bind</h2>
-          <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 1.25rem;">
-            Cancel pending Garena bind request using <code>access_token</code> & API Key.
-          </p>
-
-          <div class="form-group" style="margin-bottom: 0.8rem;">
-            <label>API Key</label>
-            <input type="text" id="cancelBindApiKeyInput" value="" placeholder="Enter your API Key (Contact Telegram @nikhilh4xx for Key)">
-          </div>
-
-          <div class="form-group">
-            <label>Garena Access Token</label>
-            <textarea id="tokenInput" rows="4" placeholder="Paste access_token here..."></textarea>
-          </div>
-
-          <button class="btn-gradient" style="margin-top: 1rem; width: 100%;" onclick="runCancelBind()">
-            ⚡ Execute Cancel Bind Now
+        <div class="hero-buttons">
+          <button class="btn-hero-primary" onclick="scrollToSection('services')">
+            🚀 Explore Services
+          </button>
+          <button class="btn-hero-secondary" onclick="openWalletModal()">
+            💎 My Wallet (<span id="heroCreditsSpan">20</span> Credits)
+          </button>
+          <button class="btn-hero-secondary" onclick="switchMainView('tools')">
+            ⚡ Bind Tools Engine
           </button>
         </div>
 
-        <!-- 1.5 SINGLE UNSUBSCRIBE TAB -->
-        <div id="tab-singleunsub" style="display: none;">
-          <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--accent-amber); margin-bottom: 0.8rem;">📧 Single Unsubscribe</h2>
-          <div style="background: rgba(255, 158, 0, 0.08); border: 1px solid rgba(255, 158, 0, 0.3); border-radius: var(--radius-md); padding: 1.75rem 1.25rem; text-align: center;">
-            <div style="font-size: 2.8rem; margin-bottom: 0.6rem;">🔒</div>
-            <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--accent-amber); margin-bottom: 0.6rem; letter-spacing: 0.5px;">CONTACT OWNER TO USE THIS FEATURE</h3>
-            <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1.25rem; line-height: 1.5;">
-              Single Unsubscribe feature is locked. Please contact the owner on Telegram to get access or run this feature.
-            </p>
-            <a href="https://t.me/nikhilh4xx" target="_blank" class="btn-gradient" style="text-decoration: none; display: inline-flex; justify-content: center; align-items: center; background: linear-gradient(135deg, var(--accent-amber), var(--accent-purple)); width: 100%; box-shadow: 0 0 20px rgba(255, 158, 0, 0.3);">
-              💬 Contact Owner on Telegram (@nikhilh4xx)
-            </a>
+        <div class="hero-stats-banner">
+          <div class="stat-item">
+            <div class="stat-num">99.4%</div>
+            <div class="stat-label">Success Rate</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">&lt; 15m</div>
+            <div class="stat-label">Avg Verification</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">12,480+</div>
+            <div class="stat-label">Handled Requests</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">100%</div>
+            <div class="stat-label">Encrypted SSL</div>
           </div>
         </div>
-
-        <!-- 1.6 DOUBLE UNSUBSCRIBE TAB -->
-        <div id="tab-doubleunsub" style="display: none;">
-          <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--accent-pink); margin-bottom: 0.8rem;">📧 Double Unsubscribe</h2>
-          <div style="background: rgba(247, 37, 133, 0.08); border: 1px solid rgba(247, 37, 133, 0.3); border-radius: var(--radius-md); padding: 1.75rem 1.25rem; text-align: center;">
-            <div style="font-size: 2.8rem; margin-bottom: 0.6rem;">🔒</div>
-            <h3 style="font-size: 1.15rem; font-weight: 800; color: var(--accent-pink); margin-bottom: 0.6rem; letter-spacing: 0.5px;">CONTACT OWNER TO USE THIS FEATURE</h3>
-            <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1.25rem; line-height: 1.5;">
-              Double Unsubscribe feature is locked. Please contact the owner on Telegram to get access or run this feature.
-            </p>
-            <a href="https://t.me/nikhilh4xx" target="_blank" class="btn-gradient" style="text-decoration: none; display: inline-flex; justify-content: center; align-items: center; background: linear-gradient(135deg, var(--accent-pink), var(--accent-purple)); width: 100%; box-shadow: 0 0 20px rgba(247, 37, 133, 0.3);">
-              💬 Contact Owner on Telegram (@nikhilh4xx)
-            </a>
-          </div>
-        </div>
-
-        <!-- 2. CHANGE BIND (5 STEPS) -->
-        <div id="tab-changebind" style="display: none;">
-          <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--accent-purple); margin-bottom: 0.4rem;">🔄 Change Bound Email (5 Steps)</h2>
-          <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 1rem;">
-            Change bound email address on Garena account step by step.
-          </p>
-
-          <div class="form-group" style="margin-bottom: 0.8rem;">
-            <label>Select Execution Step</label>
-            <select id="changeBindStepSelect" onchange="updateChangeBindStep()">
-              <option value="1">Step 1: Send OTP to Old Email</option>
-              <option value="2">Step 2: Verify Old OTP (Get Identity Token)</option>
-              <option value="3">Step 3: Send OTP to New Email</option>
-              <option value="4">Step 4: Verify New OTP (Get Verifier Token)</option>
-              <option value="5">Step 5: Finalize Email Change</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label>Garena Access Token</label>
-            <input type="text" id="cb_token" placeholder="Paste Access Token">
-          </div>
-
-          <div class="form-group" id="group_old_email" style="margin-top: 0.6rem;">
-            <label>Old Email</label>
-            <input type="email" id="cb_old_email" placeholder="old_email@gmail.com">
-          </div>
-
-          <div class="form-group" id="group_new_email" style="margin-top: 0.6rem;">
-            <label>New Email</label>
-            <input type="email" id="cb_new_email" placeholder="new_email@gmail.com">
-          </div>
-
-          <div class="form-group" id="group_otp_old" style="margin-top: 0.6rem; display: none;">
-            <label>OTP Sent to Old Email</label>
-            <input type="text" id="cb_otp_old" placeholder="6-digit OTP code">
-          </div>
-
-          <div class="form-group" id="group_otp_new" style="margin-top: 0.6rem; display: none;">
-            <label>OTP Sent to New Email</label>
-            <input type="text" id="cb_otp_new" placeholder="6-digit OTP code">
-          </div>
-
-          <div class="form-group" id="group_identity_token" style="margin-top: 0.6rem; display: none;">
-            <label>Identity Token (from Step 2)</label>
-            <input type="text" id="cb_identity_token" placeholder="Identity Token">
-          </div>
-
-          <div class="form-group" id="group_verifier_token" style="margin-top: 0.6rem; display: none;">
-            <label>Verifier Token (from Step 4)</label>
-            <input type="text" id="cb_verifier_token" placeholder="Verifier Token">
-          </div>
-
-          <button class="btn-gradient" style="margin-top: 1rem; width: 100%;" onclick="runChangeBindStep()">
-            🚀 Execute Step
-          </button>
-        </div>
-
-        <!-- 3. UNBIND EMAIL (3 STEPS) -->
-        <div id="tab-unbind" style="display: none;">
-          <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--accent-red); margin-bottom: 0.4rem;">❌ Unbind Email (3 Steps)</h2>
-          <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 1rem;">
-            Unbind bound email address from account.
-          </p>
-
-          <div class="form-group" style="margin-bottom: 0.8rem;">
-            <label>Select Execution Step</label>
-            <select id="unbindStepSelect" onchange="updateUnbindStep()">
-              <option value="1">Step 1: Send OTP to Bound Email</option>
-              <option value="2">Step 2: Verify OTP (Get Identity Token)</option>
-              <option value="3">Step 3: Finalize Unbind</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label>Garena Access Token</label>
-            <input type="text" id="ub_token" placeholder="Paste Access Token">
-          </div>
-
-          <div class="form-group" id="ub_group_email" style="margin-top: 0.6rem;">
-            <label>Bound Email Address</label>
-            <input type="email" id="ub_email" placeholder="bound_email@gmail.com">
-          </div>
-
-          <div class="form-group" id="ub_group_otp" style="margin-top: 0.6rem; display: none;">
-            <label>OTP Code</label>
-            <input type="text" id="ub_otp" placeholder="6-digit OTP code">
-          </div>
-
-          <div class="form-group" id="ub_group_identity" style="margin-top: 0.6rem; display: none;">
-            <label>Identity Token (from Step 2)</label>
-            <input type="text" id="ub_identity_token" placeholder="Identity Token">
-          </div>
-
-          <button class="btn-gradient" style="margin-top: 1rem; width: 100%; background: linear-gradient(135deg, var(--accent-red), var(--accent-purple));" onclick="runUnbindStep()">
-            ⚡ Execute Unbind Step
-          </button>
-        </div>
-
-        <!-- 4. ADD BIND EMAIL (3 STEPS) -->
-        <div id="tab-addbind" style="display: none;">
-          <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--accent-amber); margin-bottom: 0.4rem;">➕ Add New Email Bind (3 Steps)</h2>
-          <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 1rem;">
-            Bind a new email address to Garena account.
-          </p>
-
-          <div class="form-group" style="margin-bottom: 0.8rem;">
-            <label>Select Execution Step</label>
-            <select id="addBindStepSelect" onchange="updateAddBindStep()">
-              <option value="1">Step 1: Send OTP to New Email</option>
-              <option value="2">Step 2: Verify OTP (Get Verifier Token)</option>
-              <option value="3">Step 3: Complete Bind with Security Code</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label>Garena Access Token</label>
-            <input type="text" id="ab_token" placeholder="Paste Access Token">
-          </div>
-
-          <div class="form-group" style="margin-top: 0.6rem;">
-            <label>Email Address</label>
-            <input type="email" id="ab_email" placeholder="new_email@gmail.com">
-          </div>
-
-          <div class="form-group" id="ab_group_otp" style="margin-top: 0.6rem; display: none;">
-            <label>OTP Code</label>
-            <input type="text" id="ab_otp" placeholder="6-digit OTP code">
-          </div>
-
-          <div class="form-group" id="ab_group_verifier" style="margin-top: 0.6rem; display: none;">
-            <label>Verifier Token (from Step 2)</label>
-            <input type="text" id="ab_verifier_token" placeholder="Verifier Token">
-          </div>
-
-          <div class="form-group" id="ab_group_security" style="margin-top: 0.6rem; display: none;">
-            <label>Security Code</label>
-            <input type="text" id="ab_security_code" placeholder="Security Code">
-          </div>
-
-          <button class="btn-gradient" style="margin-top: 1rem; width: 100%;" onclick="runAddBindStep()">
-            ➕ Execute Add Bind Step
-          </button>
-        </div>
-
-        <!-- 5. BIND INFO -->
-        <div id="tab-bindinfo" style="display: none;">
-          <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--accent-blue); margin-bottom: 0.4rem;">ℹ️ Account Bind Info</h2>
-          <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 1.25rem;">Check account bind status and bound email.</p>
-
-          <div class="form-group">
-            <label>Garena Access Token</label>
-            <input type="text" id="info_token" placeholder="Paste Access Token">
-          </div>
-
-          <button class="btn-gradient" style="margin-top: 1rem; width: 100%;" onclick="runBindInfo()">
-            ℹ️ Get Account Bind Info
-          </button>
-        </div>
-
-        <!-- 6. PLATFORM INFO -->
-        <div id="tab-platforms" style="display: none;">
-          <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--accent-green); margin-bottom: 0.4rem;">📱 Bound Platforms Info</h2>
-          <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 1.25rem;">Check connected platforms (FB, Google, VK, etc.).</p>
-
-          <div class="form-group">
-            <label>Garena Access Token</label>
-            <input type="text" id="platform_token" placeholder="Paste Access Token">
-          </div>
-
-          <button class="btn-gradient" style="margin-top: 1rem; width: 100%;" onclick="runPlatformInfo()">
-            📱 Get Platform Info
-          </button>
-        </div>
-
-        <!-- 7. REVOKE TOKEN -->
-        <div id="tab-revoke" style="display: none;">
-          <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--accent-red); margin-bottom: 0.4rem;">🚫 Revoke Session Token</h2>
-          <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 1.25rem;">Revoke/logout Garena access token.</p>
-
-          <div class="form-group">
-            <label>Garena Access Token</label>
-            <input type="text" id="revoke_token" placeholder="Paste Access Token">
-          </div>
-
-          <button class="btn-gradient" style="margin-top: 1rem; width: 100%; background: linear-gradient(135deg, var(--accent-red), var(--accent-purple));" onclick="runRevokeToken()">
-            🚫 Revoke Access Token
-          </button>
-        </div>
-
-        <!-- 8. PLAYER INFO -->
-        <div id="tab-player" style="display: none;">
-          <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--accent-blue); margin-bottom: 0.4rem;">👤 Player Profile Lookup</h2>
-          <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 1.25rem;">Retrieve profile stats, rank, and badges by UID.</p>
-
-          <div class="form-group">
-            <label>Player UID</label>
-            <input type="text" id="uidInput" placeholder="e.g. 12345678">
-          </div>
-
-          <div class="form-group" style="margin-top: 0.8rem;">
-            <label>Server Region</label>
-            <select id="regionInput">
-              <option value="ind">India (ind)</option>
-              <option value="br">Brazil (br)</option>
-              <option value="sg">Singapore (sg)</option>
-              <option value="us">US / Latam (us)</option>
-            </select>
-          </div>
-
-          <button class="btn-gradient" style="margin-top: 1rem; width: 100%;" onclick="runPlayerInfo()">
-            🔍 Fetch Profile
-          </button>
-        </div>
-
-        <!-- 9. BAN CHECK -->
-        <div id="tab-bancheck" style="display: none;">
-          <h2 style="font-size: 1.25rem; font-weight: 700; color: var(--accent-red); margin-bottom: 0.4rem;">🛡️ Ban Status Checker</h2>
-          <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 1.25rem;">Instant ban status lookup for Free Fire UID.</p>
-
-          <div class="form-group">
-            <label>Player UID</label>
-            <input type="text" id="banUidInput" placeholder="e.g. 12345678">
-          </div>
-
-          <button class="btn-gradient" style="margin-top: 1rem; width: 100%; background: linear-gradient(135deg, var(--accent-red), var(--accent-purple));" onclick="runBanCheck()">
-            🛡️ Check Ban Status
-          </button>
-        </div>
-
-      </div>
-
-      <!-- Right Panel: Output Viewer -->
-      <div class="glass-card">
-        <div style="display: flex; align-items: center; justify-content: space-between;">
-          <h3 style="font-size: 1.1rem; font-weight: 700;">Response Inspector</h3>
-          <button class="btn-outline" onclick="copyResponse()">📋 Copy JSON</button>
-        </div>
-
-        <div class="code-viewer" id="outputViewer">Waiting for request input...</div>
       </div>
     </div>
+  </section>
+
+  <!-- 4. SERVICES SHOWCASE -->
+  <main id="main-content">
+    
+    <!-- HOME VIEW (DEFAULT) -->
+    <div id="view-home">
+      <div class="section-header" id="services">
+        <div class="section-pill">⚡ Verified Free Fire Security Solutions</div>
+        <h2 class="section-title">PREMIUM SERVICES</h2>
+        <p class="section-subtitle">
+          Select from our automated recovery workflows, special unban appeals, and account bind management tools.
+        </p>
+      </div>
+
+      <div class="services-grid">
+        
+        <!-- SERVICE 1 CARD: ACCOUNT UNSUBSCRIBE RECOVERY -->
+        <div class="service-card-3d" onclick="openServiceModal('recovery')">
+          <div class="card-top">
+            <div class="card-badge-row">
+              <span class="card-badge badge-purple">VIP RECOVERY</span>
+              <div class="price-tag"><span class="gem">💎</span> 49 Credits</div>
+            </div>
+            <div class="card-icon-box icon-box-recovery">🛡️</div>
+            <h3 class="card-title">Account Unsubscribe Recovery</h3>
+            <p class="card-desc">
+              Comprehensive recovery procedure for accounts unsubscribed or detached from linked platforms.
+            </p>
+            <ul class="card-features-list">
+              <li>Direct UID and Prime Level Verification</li>
+              <li>Multi-Platform Unlink Restoration</li>
+              <li>Free Fire & Free Fire MAX Supported</li>
+              <li>Dedicated Support Tracking ID</li>
+            </ul>
+          </div>
+          <div class="card-bottom">
+            <button class="btn-card-action btn-card-recovery">
+              Submit Request · 49 Credits
+            </button>
+          </div>
+        </div>
+
+        <!-- SERVICE 2 CARD: SPECIAL UNBAN -->
+        <div class="service-card-3d" onclick="openServiceModal('unban')">
+          <div class="card-top">
+            <div class="card-badge-row">
+              <span class="card-badge badge-gold">INDIA SERVER ONLY</span>
+              <div class="price-tag"><span class="gem">⚡</span> 45 Credits</div>
+            </div>
+            <div class="card-icon-box icon-box-unban">⚡</div>
+            <h3 class="card-title">Special Unban service Freefire india server only</h3>
+            <p class="card-desc">
+              Fill in required fields accurately. Process verified for India region with direct ban screenshot inspection.
+            </p>
+            <ul class="card-features-list">
+              <li>Free Fire India Server Exclusive</li>
+              <li>Direct Ban Screenshot Drag & Drop</li>
+              <li>Reason & Device Hardware Appeal</li>
+              <li>Automated Status Updates</li>
+            </ul>
+          </div>
+          <div class="card-bottom">
+            <button class="btn-card-action btn-card-unban">
+              Submit Request · 45 Credits
+            </button>
+          </div>
+        </div>
+
+        <!-- SERVICE 3 CARD: BIND TOOLS ENGINE -->
+        <div class="service-card-3d" onclick="switchMainView('tools')">
+          <div class="card-top">
+            <div class="card-badge-row">
+              <span class="card-badge badge-cyan">11 TOOLS ACTIVE</span>
+              <div class="price-tag">PRO ENGINE</div>
+            </div>
+            <div class="card-icon-box icon-box-tools">🛠️</div>
+            <h3 class="card-title">Garena Bind Tools Command Center</h3>
+            <p class="card-desc">
+              Instant Garena API operations: Cancel Bind, Change Email, OTP Request, Ban Status, and Platform Check.
+            </p>
+            <ul class="card-features-list">
+              <li>Cancel Bind & SSO Register OTP</li>
+              <li>5-Step Guided Change Bound Email</li>
+              <li>Real-time Player Profile Lookup</li>
+              <li>Instant Response Inspector</li>
+            </ul>
+          </div>
+          <div class="card-bottom">
+            <button class="btn-card-action btn-card-tools">
+              Launch Tools Command Center
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 5. TOOLS VIEW (REFERENCE 2 FUNCTIONALITY) -->
+    <div id="view-tools" style="display: none;">
+      <div class="section-header">
+        <div class="section-pill">🛠️ High-Speed Garena Proxy Engine</div>
+        <h2 class="section-title">BIND TOOLS COMMAND CENTER</h2>
+        <p class="section-subtitle">
+          Execute direct Garena API requests, inspect bound platform credentials, cancel pending bindings, and check player bans.
+        </p>
+      </div>
+
+      <div class="tools-section">
+        <div class="tools-nav-bar">
+          <button class="tool-tab-btn active" onclick="switchToolTab('cancelbind')">🔓 Cancel Bind (API Key)</button>
+          <button class="tool-tab-btn" onclick="switchToolTab('singleunsub')">📧 Single Unsubscribe</button>
+          <button class="tool-tab-btn" onclick="switchToolTab('doubleunsub')">📧 Double Unsubscribe</button>
+          <button class="tool-tab-btn" onclick="switchToolTab('changebind')">🔄 Change Bind (5 Steps)</button>
+          <button class="tool-tab-btn" onclick="switchToolTab('unbind')">❌ Unbind Email (3 Steps)</button>
+          <button class="tool-tab-btn" onclick="switchToolTab('addbind')">➕ Add Bind (3 Steps)</button>
+          <button class="tool-tab-btn" onclick="switchToolTab('bindinfo')">ℹ️ Bind Info</button>
+          <button class="tool-tab-btn" onclick="switchToolTab('platforms')">📱 Platform Info</button>
+          <button class="tool-tab-btn" onclick="switchToolTab('revoke')">🚫 Revoke Token</button>
+          <button class="tool-tab-btn" onclick="switchToolTab('player')">👤 Player Info</button>
+          <button class="tool-tab-btn" onclick="switchToolTab('bancheck')">🛡️ Ban Check</button>
+        </div>
+
+        <div class="tools-grid">
+          <!-- Left: Tool Forms -->
+          <div class="tool-card">
+
+            <!-- 1. CANCEL BIND -->
+            <div id="ttab-cancelbind">
+              <h3 style="color: var(--cyber-cyan); font-size: 1.25rem; font-weight: 800; margin-bottom: 0.5rem;">🔓 Cancel Account Bind</h3>
+              <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+                Cancel pending Garena bind request using <code>access_token</code> and Access Key.
+              </p>
+              <div class="form-group">
+                <label class="form-label">API Key</label>
+                <input type="text" id="cancelBindApiKeyInput" class="form-input" placeholder="Enter API Key (Contact @nikhilh4xx for Key)">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Garena Access Token</label>
+                <textarea id="tokenInput" class="form-textarea" rows="4" placeholder="Paste access_token here..."></textarea>
+              </div>
+              <button class="btn-card-action btn-card-tools" style="margin-top: 1rem;" onclick="runCancelBind()">
+                ⚡ Execute Cancel Bind Now
+              </button>
+            </div>
+
+            <!-- 2. SINGLE UNSUBSCRIBE -->
+            <div id="ttab-singleunsub" style="display: none;">
+              <h3 style="color: var(--cyber-gold); font-size: 1.25rem; font-weight: 800; margin-bottom: 0.5rem;">📧 Single Unsubscribe</h3>
+              <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: var(--radius-md); padding: 1.5rem; text-align: center;">
+                <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🔒</div>
+                <h4 style="color: var(--cyber-gold); font-size: 1.1rem; font-weight: 800; margin-bottom: 0.5rem;">CONTACT OWNER TO USE THIS FEATURE</h4>
+                <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+                  Single Unsubscribe is locked. Please contact the owner on Telegram to get access or run this feature.
+                </p>
+                <a href="https://t.me/nikhilh4xx" target="_blank" class="btn-card-action btn-card-unban" style="text-decoration: none;">
+                  💬 Contact Owner on Telegram (@nikhilh4xx)
+                </a>
+              </div>
+            </div>
+
+            <!-- 3. DOUBLE UNSUBSCRIBE -->
+            <div id="ttab-doubleunsub" style="display: none;">
+              <h3 style="color: #f43f5e; font-size: 1.25rem; font-weight: 800; margin-bottom: 0.5rem;">📧 Double Unsubscribe</h3>
+              <div style="background: rgba(244, 63, 94, 0.1); border: 1px solid rgba(244, 63, 94, 0.3); border-radius: var(--radius-md); padding: 1.5rem; text-align: center;">
+                <div style="font-size: 2.5rem; margin-bottom: 0.5rem;">🔒</div>
+                <h4 style="color: #f43f5e; font-size: 1.1rem; font-weight: 800; margin-bottom: 0.5rem;">CONTACT OWNER TO USE THIS FEATURE</h4>
+                <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+                  Double Unsubscribe is locked. Please contact the owner on Telegram to get access or run this feature.
+                </p>
+                <a href="https://t.me/nikhilh4xx" target="_blank" class="btn-card-action btn-card-unban" style="text-decoration: none;">
+                  💬 Contact Owner on Telegram (@nikhilh4xx)
+                </a>
+              </div>
+            </div>
+
+            <!-- 4. CHANGE BIND -->
+            <div id="ttab-changebind" style="display: none;">
+              <h3 style="color: var(--neon-violet); font-size: 1.25rem; font-weight: 800; margin-bottom: 0.5rem;">🔄 Change Bound Email (5 Steps)</h3>
+              <div class="form-group">
+                <label class="form-label">Select Step</label>
+                <select id="changeBindStepSelect" class="form-select" onchange="updateChangeBindStep()">
+                  <option value="1">Step 1: Send OTP to Old Email</option>
+                  <option value="2">Step 2: Verify Old OTP (Get Identity Token)</option>
+                  <option value="3">Step 3: Send OTP to New Email</option>
+                  <option value="4">Step 4: Verify New OTP (Get Verifier Token)</option>
+                  <option value="5">Step 5: Finalize Email Change</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Garena Access Token</label>
+                <input type="text" id="cb_token" class="form-input" placeholder="Paste Access Token">
+              </div>
+              <div class="form-group" id="group_old_email">
+                <label class="form-label">Old Email</label>
+                <input type="email" id="cb_old_email" class="form-input" placeholder="old_email@gmail.com">
+              </div>
+              <div class="form-group" id="group_new_email">
+                <label class="form-label">New Email</label>
+                <input type="email" id="cb_new_email" class="form-input" placeholder="new_email@gmail.com">
+              </div>
+              <div class="form-group" id="group_otp_old" style="display: none;">
+                <label class="form-label">OTP Sent to Old Email</label>
+                <input type="text" id="cb_otp_old" class="form-input" placeholder="6-digit OTP code">
+              </div>
+              <div class="form-group" id="group_otp_new" style="display: none;">
+                <label class="form-label">OTP Sent to New Email</label>
+                <input type="text" id="cb_otp_new" class="form-input" placeholder="6-digit OTP code">
+              </div>
+              <div class="form-group" id="group_identity_token" style="display: none;">
+                <label class="form-label">Identity Token</label>
+                <input type="text" id="cb_identity_token" class="form-input" placeholder="Identity Token">
+              </div>
+              <div class="form-group" id="group_verifier_token" style="display: none;">
+                <label class="form-label">Verifier Token</label>
+                <input type="text" id="cb_verifier_token" class="form-input" placeholder="Verifier Token">
+              </div>
+              <button class="btn-card-action btn-card-recovery" style="margin-top: 1rem;" onclick="runChangeBindStep()">
+                ⚡ Execute Step
+              </button>
+            </div>
+
+            <!-- 5. UNBIND EMAIL -->
+            <div id="ttab-unbind" style="display: none;">
+              <h3 style="color: #ef4444; font-size: 1.25rem; font-weight: 800; margin-bottom: 0.5rem;">❌ Unbind Email (3 Steps)</h3>
+              <div class="form-group">
+                <label class="form-label">Select Step</label>
+                <select id="unbindStepSelect" class="form-select" onchange="updateUnbindStep()">
+                  <option value="1">Step 1: Send OTP to Bound Email</option>
+                  <option value="2">Step 2: Verify OTP (Get Identity Token)</option>
+                  <option value="3">Step 3: Finalize Unbind</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Garena Access Token</label>
+                <input type="text" id="ub_token" class="form-input" placeholder="Paste Access Token">
+              </div>
+              <div class="form-group" id="ub_group_email">
+                <label class="form-label">Bound Email</label>
+                <input type="email" id="ub_email" class="form-input" placeholder="bound_email@gmail.com">
+              </div>
+              <div class="form-group" id="ub_group_otp" style="display: none;">
+                <label class="form-label">OTP Code</label>
+                <input type="text" id="ub_otp" class="form-input" placeholder="6-digit OTP code">
+              </div>
+              <div class="form-group" id="ub_group_identity" style="display: none;">
+                <label class="form-label">Identity Token</label>
+                <input type="text" id="ub_identity_token" class="form-input" placeholder="Identity Token">
+              </div>
+              <button class="btn-card-action btn-card-unban" style="margin-top: 1rem;" onclick="runUnbindStep()">
+                ⚡ Execute Unbind Step
+              </button>
+            </div>
+
+            <!-- 6. ADD BIND -->
+            <div id="ttab-addbind" style="display: none;">
+              <h3 style="color: var(--cyber-gold); font-size: 1.25rem; font-weight: 800; margin-bottom: 0.5rem;">➕ Add New Email Bind (3 Steps)</h3>
+              <div class="form-group">
+                <label class="form-label">Select Step</label>
+                <select id="addBindStepSelect" class="form-select" onchange="updateAddBindStep()">
+                  <option value="1">Step 1: Send OTP to New Email</option>
+                  <option value="2">Step 2: Verify OTP (Get Verifier Token)</option>
+                  <option value="3">Step 3: Complete Bind with Security Code</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Garena Access Token</label>
+                <input type="text" id="ab_token" class="form-input" placeholder="Paste Access Token">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Email Address</label>
+                <input type="email" id="ab_email" class="form-input" placeholder="new_email@gmail.com">
+              </div>
+              <div class="form-group" id="ab_group_otp" style="display: none;">
+                <label class="form-label">OTP Code</label>
+                <input type="text" id="ab_otp" class="form-input" placeholder="6-digit OTP code">
+              </div>
+              <div class="form-group" id="ab_group_verifier" style="display: none;">
+                <label class="form-label">Verifier Token</label>
+                <input type="text" id="ab_verifier_token" class="form-input" placeholder="Verifier Token">
+              </div>
+              <button class="btn-card-action btn-card-tools" style="margin-top: 1rem;" onclick="runAddBindStep()">
+                ⚡ Execute Add Bind Step
+              </button>
+            </div>
+
+            <!-- 7. BIND INFO -->
+            <div id="ttab-bindinfo" style="display: none;">
+              <h3 style="color: var(--cyber-cyan); font-size: 1.25rem; font-weight: 800; margin-bottom: 0.5rem;">ℹ️ Account Bind Info</h3>
+              <div class="form-group">
+                <label class="form-label">Garena Access Token</label>
+                <textarea id="bindInfoToken" class="form-textarea" rows="4" placeholder="Paste access_token here..."></textarea>
+              </div>
+              <button class="btn-card-action btn-card-tools" style="margin-top: 1rem;" onclick="runBindInfo()">
+                🔍 Query Bind Information
+              </button>
+            </div>
+
+            <!-- 8. PLATFORMS INFO -->
+            <div id="ttab-platforms" style="display: none;">
+              <h3 style="color: #a855f7; font-size: 1.25rem; font-weight: 800; margin-bottom: 0.5rem;">📱 Bound Platforms Info</h3>
+              <div class="form-group">
+                <label class="form-label">Garena Access Token</label>
+                <textarea id="platformsToken" class="form-textarea" rows="4" placeholder="Paste access_token here..."></textarea>
+              </div>
+              <button class="btn-card-action btn-card-recovery" style="margin-top: 1rem;" onclick="runPlatformsInfo()">
+                📱 Check Bound Platforms
+              </button>
+            </div>
+
+            <!-- 9. REVOKE TOKEN -->
+            <div id="ttab-revoke" style="display: none;">
+              <h3 style="color: #ef4444; font-size: 1.25rem; font-weight: 800; margin-bottom: 0.5rem;">🚫 Revoke Session Token</h3>
+              <div class="form-group">
+                <label class="form-label">Session Token to Invalidate</label>
+                <textarea id="revokeTokenInput" class="form-textarea" rows="4" placeholder="Paste token to revoke..."></textarea>
+              </div>
+              <button class="btn-card-action btn-card-unban" style="margin-top: 1rem;" onclick="runRevokeToken()">
+                🚫 Invalidate Token
+              </button>
+            </div>
+
+            <!-- 10. PLAYER INFO -->
+            <div id="ttab-player" style="display: none;">
+              <h3 style="color: #38bdf8; font-size: 1.25rem; font-weight: 800; margin-bottom: 0.5rem;">👤 Player Profile Lookup</h3>
+              <div class="form-group">
+                <label class="form-label">Player UID</label>
+                <input type="text" id="playerUidInput" class="form-input" placeholder="e.g. 12345678">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Server Region</label>
+                <select id="playerRegionSelect" class="form-select">
+                  <option value="ind">India (ind)</option>
+                  <option value="bd">Bangladesh (bd)</option>
+                  <option value="pk">Pakistan (pk)</option>
+                  <option value="sg">Singapore (sg)</option>
+                  <option value="us">US / Latam (us)</option>
+                </select>
+              </div>
+              <button class="btn-card-action btn-card-tools" style="margin-top: 1rem;" onclick="runPlayerInfo()">
+                🔍 Fetch Player Profile
+              </button>
+            </div>
+
+            <!-- 11. BAN CHECK -->
+            <div id="ttab-bancheck" style="display: none;">
+              <h3 style="color: #ef4444; font-size: 1.25rem; font-weight: 800; margin-bottom: 0.5rem;">🛡️ Ban Status Checker</h3>
+              <div class="form-group">
+                <label class="form-label">Player UID</label>
+                <input type="text" id="banUidInput" class="form-input" placeholder="e.g. 12345678">
+              </div>
+              <button class="btn-card-action btn-card-unban" style="margin-top: 1rem;" onclick="runBanCheck()">
+                🛡️ Check Ban Status
+              </button>
+            </div>
+
+          </div>
+
+          <!-- Right: Output Inspector -->
+          <div class="tool-card">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;">
+              <h4 style="color: #fff; font-size: 1.05rem; font-weight: 700;">Response Inspector</h4>
+              <button class="admin-btn" onclick="copyResponse()">📋 Copy JSON</button>
+            </div>
+            <div class="code-viewer" id="outputViewer">Waiting for request execution...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </main>
 
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- MODAL 1: EXACT SERVICE 1 FORM (ACCOUNT UNSUBSCRIBE RECOVERY) -->
+  <div class="modal-overlay" id="modal-service-recovery">
+    <div class="modal-container">
+      <div class="modal-header">
+        <div class="modal-header-left">
+          <div class="modal-title">Account Unsubscribe Recovery</div>
+          <div class="modal-subtitle">Service 1 · 49 Credits Deduction</div>
+        </div>
+        <button class="btn-modal-close" onclick="closeModals()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <form id="form-recovery" onsubmit="submitRecoveryForm(event)">
+          
+          <!-- Account UID* 0 / 15 -->
+          <div class="form-group">
+            <div class="form-label-row">
+              <label class="form-label">Account UID*</label>
+              <span class="form-counter" id="uid1_count">0 / 15</span>
+            </div>
+            <input type="text" id="rec_uid" class="form-input" maxlength="15" required placeholder="Enter Ingame UID" oninput="updateCharCount(this, 'uid1_count', 15)">
+          </div>
+
+          <!-- Prime Level* 0 / 2 -->
+          <div class="form-group">
+            <div class="form-label-row">
+              <label class="form-label">Prime Level*</label>
+              <span class="form-counter" id="prime_count">0 / 2</span>
+            </div>
+            <input type="text" id="rec_prime" class="form-input" maxlength="2" required placeholder="e.g. 1" oninput="updateCharCount(this, 'prime_count', 2)">
+          </div>
+
+          <!-- Date of Unsubscribe* -->
+          <div class="form-group">
+            <label class="form-label">Date of Unsubscribe*</label>
+            <input type="date" id="rec_date" class="form-input" required>
+          </div>
+
+          <!-- Email Address* -->
+          <div class="form-group">
+            <label class="form-label">Email Address*</label>
+            <input type="email" id="rec_email" class="form-input" required placeholder="recovery_target@gmail.com">
+          </div>
+
+          <!-- Phone Linked to Email* -->
+          <div class="form-group">
+            <label class="form-label">Phone Linked to Email*</label>
+            <input type="tel" id="rec_phone" class="form-input" required placeholder="+91 9876543210">
+          </div>
+
+          <!-- Device Where Account Was Created* -->
+          <div class="form-group">
+            <label class="form-label">Device Where Account Was Created*</label>
+            <input type="text" id="rec_device" class="form-input" required placeholder="e.g. Redmi Note 8, OnePlus 9">
+          </div>
+
+          <!-- Year Account Was Created* -->
+          <div class="form-group">
+            <label class="form-label">Year Account Was Created*</label>
+            <select id="rec_year" class="form-select" required>
+              <option value="">Select...</option>
+              <option value="2017">2017</option>
+              <option value="2018">2018</option>
+              <option value="2019">2019</option>
+              <option value="2020">2020</option>
+              <option value="2021">2021</option>
+              <option value="2022">2022</option>
+              <option value="2023">2023</option>
+              <option value="2024">2024</option>
+              <option value="2025">2025</option>
+            </select>
+          </div>
+
+          <!-- Game* -->
+          <div class="form-group">
+            <label class="form-label">Game*</label>
+            <select id="rec_game" class="form-select" required>
+              <option value="">Select game</option>
+              <option value="Free Fire">Free Fire</option>
+              <option value="Free Fire MAX">Free Fire MAX</option>
+            </select>
+          </div>
+
+          <!-- Platform Before Unsubscribe* -->
+          <div class="form-group">
+            <label class="form-label">Platform Before Unsubscribe*</label>
+            <div class="platform-chips-grid" id="chips-recovery">
+              <div class="platform-chip selected" onclick="selectPlatformChip(this, 'chips-recovery', 'Google')">🇬 Google</div>
+              <div class="platform-chip" onclick="selectPlatformChip(this, 'chips-recovery', 'Facebook')">📘 Facebook</div>
+              <div class="platform-chip" onclick="selectPlatformChip(this, 'chips-recovery', 'Twitter / X')">🐦 Twitter / X</div>
+              <div class="platform-chip" onclick="selectPlatformChip(this, 'chips-recovery', 'Apple ID')">🍎 Apple ID</div>
+              <div class="platform-chip" onclick="selectPlatformChip(this, 'chips-recovery', 'VK')">📱 VK</div>
+            </div>
+            <input type="hidden" id="rec_platform" value="Google">
+          </div>
+
+          <!-- Notice -->
+          <div class="form-notice-box">
+            By submitting, you confirm all information is accurate. <strong>49 credits</strong> will be deducted. You have <strong id="noticeCredits1">20 credits</strong>.
+          </div>
+
+          <button type="submit" class="btn-submit-order btn-submit-recovery" id="btnRecSubmit">
+            Submit Request · 49 Credits
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: EXACT SERVICE 2 FORM (SPECIAL UNBAN) -->
+  <div class="modal-overlay" id="modal-service-unban">
+    <div class="modal-container">
+      <div class="modal-header">
+        <div class="modal-header-left">
+          <div class="modal-title">Special Unban service Freefire india server only</div>
+          <div class="modal-subtitle">⚡ 45 Credits · Trusted Appeal Workflow</div>
+        </div>
+        <button class="btn-modal-close" onclick="closeModals()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div style="background: rgba(245, 158, 11, 0.1); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: var(--radius-md); padding: 0.9rem 1.15rem; margin-bottom: 1.5rem; font-size: 0.88rem; color: #fde68a;">
+          Fill in all required fields accurately.<br>
+          ⚠️ This process is not 100% successful, but you can try! Trusted 👌
+        </div>
+
+        <form id="form-unban" onsubmit="submitUnbanForm(event)">
+          
+          <!-- Account uid* -->
+          <div class="form-group">
+            <label class="form-label">Account uid*</label>
+            <input type="text" id="unban_uid" class="form-input" required placeholder="Ingame uid">
+          </div>
+
+          <!-- Ingame name* -->
+          <div class="form-group">
+            <label class="form-label">Ingame name*</label>
+            <input type="text" id="unban_name" class="form-input" required placeholder="Name">
+          </div>
+
+          <!-- Platform* -->
+          <div class="form-group">
+            <label class="form-label">Platform*</label>
+            <div class="platform-chips-grid" id="chips-unban">
+              <div class="platform-chip selected" onclick="selectPlatformChip(this, 'chips-unban', 'Google')">🇬 Google</div>
+              <div class="platform-chip" onclick="selectPlatformChip(this, 'chips-unban', 'Facebook')">📘 Facebook</div>
+              <div class="platform-chip" onclick="selectPlatformChip(this, 'chips-unban', 'Twitter / X')">🐦 Twitter / X</div>
+              <div class="platform-chip" onclick="selectPlatformChip(this, 'chips-unban', 'Apple ID')">🍎 Apple ID</div>
+              <div class="platform-chip" onclick="selectPlatformChip(this, 'chips-unban', 'VK')">📱 VK</div>
+            </div>
+            <input type="hidden" id="unban_platform" value="Google">
+          </div>
+
+          <!-- Login type -->
+          <div class="form-group">
+            <label class="form-label">Login type</label>
+            <select id="unban_login_type" class="form-select">
+              <option value="Gmail">Gmail</option>
+              <option value="Facebook">Facebook</option>
+              <option value="Twitter / X">Twitter / X</option>
+              <option value="Apple ID">Apple ID</option>
+              <option value="VK">VK</option>
+              <option value="Guest">Guest</option>
+            </select>
+          </div>
+
+          <!-- Gmail* (Game account gamil - email only, never password) -->
+          <div class="form-group">
+            <label class="form-label">Gmail*</label>
+            <input type="email" id="unban_gmail" class="form-input" required placeholder="Game account gamil">
+          </div>
+
+          <!-- Account ban year* -->
+          <div class="form-group">
+            <label class="form-label">Account ban year*</label>
+            <input type="text" id="unban_year" class="form-input" required placeholder="Year">
+          </div>
+
+          <!-- Present device* -->
+          <div class="form-group">
+            <label class="form-label">Present device*</label>
+            <input type="text" id="unban_device" class="form-input" required placeholder="Login device">
+          </div>
+
+          <!-- Reason for ban* -->
+          <div class="form-group">
+            <label class="form-label">Reason for ban*</label>
+            <textarea id="unban_reason" class="form-textarea" rows="3" required placeholder="Enter correct reason"></textarea>
+          </div>
+
+          <!-- Account ban screenshot* -->
+          <div class="form-group">
+            <label class="form-label">Account ban screenshot*</label>
+            <div class="dropzone-box" id="unban-dropzone" onclick="document.getElementById('unban_file').click()">
+              <div class="dropzone-icon">📎</div>
+              <div class="dropzone-text">Click or drag file here</div>
+              <div class="dropzone-hint">JPG, PNG, WebP · Max 5MB</div>
+            </div>
+            <input type="file" id="unban_file" accept="image/jpeg,image/png,image/webp" style="display: none;" onchange="handleScreenshotUpload(this.files)">
+            <div id="screenshotPreviewContainer"></div>
+          </div>
+
+          <!-- Notice -->
+          <div class="form-notice-box">
+            By submitting, you confirm all information is accurate. <strong>45 credits</strong> will be deducted. You have <strong id="noticeCredits2">20 credits</strong>.
+          </div>
+
+          <button type="submit" class="btn-submit-order btn-submit-unban" id="btnUnbanSubmit">
+            Submit Request · 45 Credits
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: WALLET & CREDITS -->
+  <div class="modal-overlay" id="modal-wallet">
+    <div class="modal-container">
+      <div class="modal-header">
+        <div class="modal-header-left">
+          <div class="modal-title">💎 Diamond Credit Wallet</div>
+          <div class="modal-subtitle">Secure Balance & Transaction Log</div>
+        </div>
+        <button class="btn-modal-close" onclick="closeModals()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div style="background: linear-gradient(135deg, rgba(121, 40, 202, 0.3), rgba(181, 23, 158, 0.25)); border: 1px solid var(--border-violet); border-radius: var(--radius-lg); padding: 1.75rem; text-align: center; margin-bottom: 2rem;">
+          <div style="font-size: 2.8rem; margin-bottom: 0.35rem; filter: drop-shadow(0 0 10px var(--cyber-cyan));">💎</div>
+          <div style="font-size: 2.4rem; font-weight: 900; font-family: 'JetBrains Mono', monospace; color: #fff;" id="modalWalletBalance">20 Credits</div>
+          <div style="font-size: 0.85rem; color: var(--cyber-cyan); text-transform: uppercase; letter-spacing: 1px; font-weight: 700;">Active Account Balance</div>
+        </div>
+
+        <h4 style="font-size: 1.05rem; font-weight: 800; color: #fff; margin-bottom: 0.5rem;">Instant Top-Up Packages</h4>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">Select a credit voucher pack to instantly reload diamonds into your wallet.</p>
+
+        <div class="topup-grid">
+          <div class="topup-card" onclick="simulateTopUp(50)">
+            <div class="topup-amount">+50 💎</div>
+            <div class="topup-price">₹199</div>
+          </div>
+          <div class="topup-card" onclick="simulateTopUp(100)">
+            <div class="topup-amount">+100 💎</div>
+            <div class="topup-price">₹349</div>
+          </div>
+          <div class="topup-card" onclick="simulateTopUp(250)">
+            <div class="topup-amount">+250 💎</div>
+            <div class="topup-price">₹799</div>
+          </div>
+          <div class="topup-card" onclick="simulateTopUp(500)">
+            <div class="topup-amount">+500 💎</div>
+            <div class="topup-price">₹1,499</div>
+          </div>
+        </div>
+
+        <div style="text-align: center; margin-bottom: 2rem;">
+          <a href="https://t.me/nikhilh4xx" target="_blank" class="btn-hero-secondary" style="font-size: 0.9rem; text-decoration: none; width: 100%; justify-content: center;">
+            💬 Contact @nikhilh4xx on Telegram for Custom UPI / Crypto Top-Up
+          </a>
+        </div>
+
+        <h4 style="font-size: 1.05rem; font-weight: 800; color: #fff; margin-bottom: 0.5rem;">Transaction Ledger</h4>
+        <div style="overflow-x: auto; max-height: 250px;">
+          <table class="tx-table" id="txTable">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Tx ID</th>
+                <th>Amount</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody id="txTableBody">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: USER ORDERS TRACKER -->
+  <div class="modal-overlay" id="modal-orders">
+    <div class="modal-container large">
+      <div class="modal-header">
+        <div class="modal-header-left">
+          <div class="modal-title">📋 My Service Orders</div>
+          <div class="modal-subtitle">Live Status & Admin Verification Notes</div>
+        </div>
+        <button class="btn-modal-close" onclick="closeModals()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem;">
+          <div style="font-size: 0.9rem; color: var(--text-muted);">
+            Tracking requests submitted from your active session.
+          </div>
+          <button class="admin-btn" onclick="fetchOrders()">🔄 Refresh Status</button>
+        </div>
+
+        <div style="overflow-x: auto;">
+          <table class="orders-table">
+            <thead>
+              <tr>
+                <th>Order ID</th>
+                <th>Service Name</th>
+                <th>Target UID</th>
+                <th>Date</th>
+                <th>Credits</th>
+                <th>Status</th>
+                <th>Admin Remarks</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody">
+              <tr>
+                <td colspan="7" style="text-align: center; color: var(--text-dim); padding: 2rem;">Loading orders...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: ADMIN DASHBOARD (PIN PROTECTED) -->
+  <div class="modal-overlay" id="modal-admin">
+    <div class="modal-container large">
+      <div class="modal-header">
+        <div class="modal-header-left">
+          <div class="modal-title">🛡️ NIKHILH4X Admin Console</div>
+          <div class="modal-subtitle">Authorized Administration Only</div>
+        </div>
+        <button class="btn-modal-close" onclick="closeModals()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        
+        <!-- PIN Auth Screen -->
+        <div id="adminPinScreen" style="text-align: center; padding: 2rem 1rem;">
+          <div style="font-size: 3rem; margin-bottom: 1rem;">🔐</div>
+          <h3 style="color: #fff; font-size: 1.3rem; font-weight: 800; margin-bottom: 0.5rem;">Enter Admin Passcode</h3>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">
+            Please enter your security PIN to review orders and update service statuses.
+          </p>
+          <div style="max-width: 320px; margin: 0 auto 1.25rem auto;">
+            <input type="password" id="adminPinInput" class="form-input" style="text-align: center; letter-spacing: 4px; font-size: 1.1rem;" placeholder="••••••••••••">
+          </div>
+          <button class="btn-hero-primary" onclick="verifyAdminPin()">Unlock Console</button>
+        </div>
+
+        <!-- Admin Orders Management Screen (Visible after PIN verified) -->
+        <div id="adminDashboardScreen" style="display: none;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+              <span class="card-badge badge-purple" id="adminTotalCount">0 Orders</span>
+              <span class="card-badge badge-gold" id="adminPendingCount">0 Pending</span>
+            </div>
+            <div style="display: flex; gap: 0.5rem;">
+              <select id="adminStatusFilter" class="form-select" style="width: auto; padding: 0.45rem 0.8rem;" onchange="renderAdminOrders()">
+                <option value="ALL">All Statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="Processing">Processing</option>
+                <option value="Completed">Completed</option>
+                <option value="Rejected">Rejected</option>
+              </select>
+              <button class="admin-btn" onclick="fetchAdminOrders()">🔄 Refresh</button>
+            </div>
+          </div>
+
+          <div style="overflow-x: auto; max-height: 480px;">
+            <table class="orders-table">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Service</th>
+                  <th>UID / Details</th>
+                  <th>Screenshot</th>
+                  <th>Current Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="adminOrdersTableBody">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: SCREENSHOT VIEWER -->
+  <div class="modal-overlay" id="modal-screenshot-view" style="z-index: 2000;">
+    <div class="modal-container" style="max-width: 750px; text-align: center;">
+      <div class="modal-header">
+        <div class="modal-title">Ban Screenshot Inspector</div>
+        <button class="btn-modal-close" onclick="document.getElementById('modal-screenshot-view').classList.remove('active')">✕</button>
+      </div>
+      <div class="modal-body">
+        <img id="enlargedScreenshot" src="" alt="Screenshot" style="max-width: 100%; border-radius: var(--radius-md); border: 1px solid var(--border-cyan);">
+      </div>
+    </div>
+  </div>
+
+  <!-- 9. FOOTER -->
   <footer>
-    NIKHILH4X GARENA BIND TOOLS &bull; Contact Telegram @nikhilh4xx
+    <div class="footer-brand">NIKHILH4X</div>
+    <p class="footer-text">
+      The Premier AAA Free Fire Security, Bind Tools, & Recovery Hub &bull; All procedures strictly follow authorized account-support protocols.
+    </p>
+    <div class="footer-links">
+      <a href="https://t.me/nikhilh4xx" target="_blank">Telegram Official (@nikhilh4xx)</a>
+      <a onclick="openWalletModal()">Diamond Wallet</a>
+      <a onclick="openOrdersModal()">Track Orders</a>
+      <a onclick="switchMainView('tools')">Garena Bind Tools</a>
+      <a onclick="openAdminModal()">Admin Panel</a>
+    </div>
+    <div style="margin-top: 1.5rem; font-size: 0.75rem; color: #475569; font-family: 'JetBrains Mono', monospace;">
+      &copy; 2026 NIKHILH4X. Built for Free Fire players worldwide.
+    </div>
   </footer>
 
+  <!-- ==================== JAVASCRIPT ==================== -->
   <script>
-    const BASE_URL = window.location.origin.startsWith('http') ? window.location.origin + "/api/proxy" : "https://nikhilh4x-tools.onrender.com/api/proxy";
+    // --- GLOBAL STATE ---
+    let currentWallet = { credits: 20, transactions: [] };
+    let currentOrders = [];
+    let uploadedScreenshotBase64 = null;
+    let verifiedAdminPin = null;
+    let allAdminOrders = [];
 
-    function switchTab(tabName) {
-      const tabs = ['cancelbind', 'singleunsub', 'doubleunsub', 'changebind', 'unbind', 'addbind', 'bindinfo', 'platforms', 'revoke', 'player', 'bancheck'];
-      tabs.forEach(t => {
-        const el = document.getElementById('tab-' + t);
-        if (el) el.style.display = t === tabName ? 'block' : 'none';
+    const BASE_URL = window.location.origin.startsWith('http') 
+      ? window.location.origin 
+      : "https://nikhilh4x-tools.onrender.com";
+
+    // --- 1. INITIALIZATION & PRELOADER ---
+    window.addEventListener('DOMContentLoaded', () => {
+      initThreeJsHero();
+      initCardTiltEffects();
+      fetchWallet();
+      fetchOrders();
+
+      // Fade out preloader
+      setTimeout(() => {
+        const preloader = document.getElementById('preloader');
+        if (preloader) preloader.classList.add('fade-out');
+      }, 900);
+    });
+
+    // --- 2. THREE.JS 3D HERO SCENE ---
+    let scene, camera, renderer, diamondMesh, wireMesh, particlesMesh;
+    let mouseX = 0, mouseY = 0, targetMouseX = 0, targetMouseY = 0;
+
+    function initThreeJsHero() {
+      const container = document.getElementById('hero');
+      const canvas = document.getElementById('threejs-canvas');
+      if (!canvas || !window.THREE) return;
+
+      const width = container.clientWidth;
+      const height = container.clientHeight;
+
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
+      camera.position.z = 24;
+
+      renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
+      renderer.setSize(width, height);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+      // Lighting
+      const ambientLight = new THREE.AmbientLight(0x221133, 2.5);
+      scene.add(ambientLight);
+
+      const purpleLight = new THREE.PointLight(0xb5179e, 4, 50);
+      purpleLight.position.set(10, 10, 10);
+      scene.add(purpleLight);
+
+      const cyanLight = new THREE.PointLight(0x00f2fe, 3, 50);
+      cyanLight.position.set(-10, -10, 10);
+      scene.add(cyanLight);
+
+      // Central Diamond Geometry (Faceted Octahedron)
+      const diamondGeo = new THREE.OctahedronGeometry(4.8, 1);
+      const diamondMat = new THREE.MeshPhysicalMaterial({
+        color: 0x7928ca,
+        emissive: 0x1f0b38,
+        roughness: 0.1,
+        metalness: 0.85,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.1,
+        wireframe: false,
+        transparent: true,
+        opacity: 0.88
       });
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        btn.classList.toggle('active', btn.getAttribute('onclick').includes(tabName));
+      diamondMesh = new THREE.Mesh(diamondGeo, diamondMat);
+      diamondMesh.position.set(6, 0, 0); // Positioned slightly to the right of text
+      scene.add(diamondMesh);
+
+      // Outer Wireframe Shield
+      const wireGeo = new THREE.OctahedronGeometry(5.4, 1);
+      const wireMat = new THREE.MeshBasicMaterial({
+        color: 0x00f2fe,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.25
+      });
+      wireMesh = new THREE.Mesh(wireGeo, wireMat);
+      wireMesh.position.copy(diamondMesh.position);
+      scene.add(wireMesh);
+
+      // Particle Galaxy (1200 floating star particles)
+      const particleCount = window.innerWidth < 768 ? 400 : 1200;
+      const particleGeo = new THREE.BufferGeometry();
+      const positions = new Float32Array(particleCount * 3);
+      const colors = new Float32Array(particleCount * 3);
+
+      const color1 = new THREE.Color(0xb5179e); // neon violet
+      const color2 = new THREE.Color(0x00f2fe); // cyan
+      const color3 = new THREE.Color(0x7928ca); // purple
+
+      for (let i = 0; i < particleCount * 3; i += 3) {
+        positions[i] = (Math.random() - 0.5) * 60;
+        positions[i + 1] = (Math.random() - 0.5) * 45;
+        positions[i + 2] = (Math.random() - 0.5) * 40;
+
+        const mixedColor = Math.random() < 0.4 ? color1 : (Math.random() < 0.7 ? color2 : color3);
+        colors[i] = mixedColor.r;
+        colors[i + 1] = mixedColor.g;
+        colors[i + 2] = mixedColor.b;
+      }
+
+      particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      particleGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+      const particleMat = new THREE.PointsMaterial({
+        size: 0.18,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.75,
+        blending: THREE.AdditiveBlending
+      });
+
+      particlesMesh = new THREE.Points(particleGeo, particleMat);
+      scene.add(particlesMesh);
+
+      // Mouse Parallax Listener
+      window.addEventListener('mousemove', (e) => {
+        targetMouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+        targetMouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+      });
+
+      // Window Resize Listener
+      window.addEventListener('resize', () => {
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+      });
+
+      // 60FPS Animation Loop
+      animate3DScene();
+    }
+
+    function animate3DScene() {
+      requestAnimationFrame(animate3DScene);
+
+      // Inertial smoothing for mouse tracking
+      mouseX += (targetMouseX - mouseX) * 0.05;
+      mouseY += (targetMouseY - mouseY) * 0.05;
+
+      if (diamondMesh) {
+        diamondMesh.rotation.y += 0.008;
+        diamondMesh.rotation.x += 0.004;
+        diamondMesh.position.y = Math.sin(Date.now() * 0.0015) * 0.6;
+
+        wireMesh.rotation.y -= 0.005;
+        wireMesh.rotation.z += 0.003;
+        wireMesh.position.y = diamondMesh.position.y;
+      }
+
+      if (particlesMesh) {
+        particlesMesh.rotation.y += 0.0006;
+      }
+
+      // Parallax camera rotation
+      camera.position.x = mouseX * 2.5;
+      camera.position.y = -mouseY * 2;
+      camera.lookAt(0, 0, 0);
+
+      renderer.render(scene, camera);
+    }
+
+    // --- 3. 3D CARD TILT EFFECTS ---
+    function initCardTiltEffects() {
+      const cards = document.querySelectorAll('.service-card-3d');
+      cards.forEach(card => {
+        card.addEventListener('mousemove', (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          const y = e.clientY - rect.top;
+          
+          const centerX = rect.width / 2;
+          const centerY = rect.height / 2;
+          
+          const rotateX = ((y - centerY) / centerY) * -10;
+          const rotateY = ((x - centerX) / centerX) * 10;
+
+          card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateY(-8px) scale(1.02)`;
+          card.style.setProperty('--mouse-x', `${x}px`);
+          card.style.setProperty('--mouse-y', `${y}px`);
+        });
+
+        card.addEventListener('mouseleave', () => {
+          card.style.transform = `perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0) scale(1)`;
+        });
       });
     }
 
-    async function sendRequest(path, method = 'POST', body = null, params = {}, customApiKey = null) {
-      const viewer = document.getElementById('outputViewer');
-      viewer.textContent = '⏳ Executing API request...';
+    // --- 4. VIEW & TAB NAVIGATION ---
+    function switchMainView(view) {
+      const homeView = document.getElementById('view-home');
+      const toolsView = document.getElementById('view-tools');
+      const hero = document.getElementById('hero');
 
-      let requestUrl;
-      if (window.location.protocol.startsWith('http')) {
-        requestUrl = new URL(window.location.origin + '/api/proxy' + path);
+      if (view === 'tools') {
+        homeView.style.display = 'none';
+        toolsView.style.display = 'block';
+        window.scrollTo({ top: toolsView.offsetTop - 80, behavior: 'smooth' });
       } else {
-        requestUrl = new URL(BASE_URL + path);
+        homeView.style.display = 'block';
+        toolsView.style.display = 'none';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
       }
 
+      document.querySelectorAll('.nav-link').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('onclick')?.includes(view));
+      });
+    }
+
+    function scrollToSection(id) {
+      switchMainView('home');
+      const el = document.getElementById(id);
+      if (el) {
+        window.scrollTo({ top: el.offsetTop - 90, behavior: 'smooth' });
+      }
+    }
+
+    // --- 5. MODAL CONTROLS ---
+    function openServiceModal(type) {
+      closeModals();
+      if (type === 'recovery') {
+        document.getElementById('modal-service-recovery').classList.add('active');
+        document.getElementById('noticeCredits1').textContent = `${currentWallet.credits} credits`;
+      } else if (type === 'unban') {
+        document.getElementById('modal-service-unban').classList.add('active');
+        document.getElementById('noticeCredits2').textContent = `${currentWallet.credits} credits`;
+      }
+    }
+
+    function openWalletModal() {
+      closeModals();
+      document.getElementById('modal-wallet').classList.add('active');
+      renderWalletUI();
+    }
+
+    function openOrdersModal() {
+      closeModals();
+      document.getElementById('modal-orders').classList.add('active');
+      fetchOrders();
+    }
+
+    function openAdminModal() {
+      closeModals();
+      document.getElementById('modal-admin').classList.add('active');
+      if (verifiedAdminPin) {
+        document.getElementById('adminPinScreen').style.display = 'none';
+        document.getElementById('adminDashboardScreen').style.display = 'block';
+        fetchAdminOrders();
+      } else {
+        document.getElementById('adminPinScreen').style.display = 'block';
+        document.getElementById('adminDashboardScreen').style.display = 'none';
+      }
+    }
+
+    function closeModals() {
+      document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeModals();
+    });
+
+    // --- 6. PLATFORM CHIP SELECTION & CHAR COUNTER ---
+    function selectPlatformChip(element, containerId, val) {
+      document.querySelectorAll(`#${containerId} .platform-chip`).forEach(c => c.classList.remove('selected'));
+      element.classList.add('selected');
+      if (containerId === 'chips-recovery') {
+        document.getElementById('rec_platform').value = val;
+      } else {
+        document.getElementById('unban_platform').value = val;
+      }
+    }
+
+    function updateCharCount(input, counterId, max) {
+      const el = document.getElementById(counterId);
+      if (el) el.textContent = `${input.value.length} / ${max}`;
+    }
+
+    // --- 7. SCREENSHOT UPLOAD & PREVIEW ---
+    function handleScreenshotUpload(files) {
+      if (!files || files.length === 0) return;
+      const file = files[0];
+      if (file.size > 5 * 1024 * 1024) {
+        alert('File size exceeds 5MB limit. Please upload a smaller image.');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        uploadedScreenshotBase64 = e.target.result;
+        const container = document.getElementById('screenshotPreviewContainer');
+        container.innerHTML = `
+          <div class="screenshot-preview-box">
+            <img src="${uploadedScreenshotBase64}" alt="Ban Screenshot">
+            <button type="button" class="screenshot-remove-btn" onclick="removeScreenshot()">✕</button>
+          </div>
+        `;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeScreenshot() {
+      uploadedScreenshotBase64 = null;
+      document.getElementById('unban_file').value = '';
+      document.getElementById('screenshotPreviewContainer').innerHTML = '';
+    }
+
+    // --- 8. WALLET API & STATE ---
+    async function fetchWallet() {
+      try {
+        const res = await fetch(`${BASE_URL}/api/wallet`);
+        const json = await res.json();
+        if (json.success && json.wallet) {
+          currentWallet = json.wallet;
+          renderWalletUI();
+        }
+      } catch (err) {
+        console.warn('Wallet fetch fallback:', err);
+      }
+    }
+
+    function renderWalletUI() {
+      const balanceText = `${currentWallet.credits} Credits`;
+      document.getElementById('headerCreditsDisplay').textContent = balanceText;
+      document.getElementById('heroCreditsSpan').textContent = currentWallet.credits;
+      document.getElementById('modalWalletBalance').textContent = balanceText;
+      
+      const n1 = document.getElementById('noticeCredits1');
+      if (n1) n1.textContent = balanceText;
+      const n2 = document.getElementById('noticeCredits2');
+      if (n2) n2.textContent = balanceText;
+
+      const tbody = document.getElementById('txTableBody');
+      if (!tbody) return;
+
+      if (!currentWallet.transactions || currentWallet.transactions.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-dim); padding: 1.5rem;">No transaction history yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = currentWallet.transactions.map(tx => {
+        const isCredit = tx.amount > 0;
+        const color = isCredit ? 'var(--cyber-green)' : '#ef4444';
+        const sign = isCredit ? '+' : '';
+        return `
+          <tr>
+            <td style="font-size: 0.8rem; color: var(--text-muted);">${tx.timestamp}</td>
+            <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem;">${tx.id}</td>
+            <td style="font-weight: 800; color: ${color};">${sign}${tx.amount} 💎</td>
+            <td style="font-size: 0.85rem;">${tx.description}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function simulateTopUp(amount) {
+      try {
+        const res = await fetch(`${BASE_URL}/api/wallet/topup`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            amount: amount,
+            description: `Diamond Voucher Recharge (+${amount} Credits)`
+          })
+        });
+        const json = await res.json();
+        if (json.success && json.wallet) {
+          currentWallet = json.wallet;
+          renderWalletUI();
+          alert(`🎉 Successfully added ${amount} diamonds to your wallet!`);
+        } else {
+          alert(json.error || 'Top up failed');
+        }
+      } catch (err) {
+        alert('Top up error: ' + err.message);
+      }
+    }
+
+    // --- 9. ORDER SUBMISSION (SERVICE 1 & 2) ---
+    async function submitRecoveryForm(e) {
+      e.preventDefault();
+      const uid = document.getElementById('rec_uid').value.trim();
+      const prime = document.getElementById('rec_prime').value.trim();
+      const date = document.getElementById('rec_date').value;
+      const email = document.getElementById('rec_email').value.trim();
+      const phone = document.getElementById('rec_phone').value.trim();
+      const device = document.getElementById('rec_device').value.trim();
+      const year = document.getElementById('rec_year').value;
+      const game = document.getElementById('rec_game').value;
+      const platform = document.getElementById('rec_platform').value;
+
+      if (!uid || !prime || !date || !email || !phone || !device || !year || !game) {
+        alert('Please fill in all required fields accurately.');
+        return;
+      }
+
+      if (currentWallet.credits < 49) {
+        alert(`Insufficient credits! This service requires 49 credits, but you currently have ${currentWallet.credits} credits. Please top up your wallet.`);
+        openWalletModal();
+        return;
+      }
+
+      const btn = document.getElementById('btnRecSubmit');
+      btn.disabled = true;
+      btn.textContent = '⏳ Processing Request...';
+
+      const payload = {
+        service_id: 'recovery',
+        account_uid: uid,
+        details: {
+          prime_level: prime,
+          unsubscribe_date: date,
+          email: email,
+          phone: phone,
+          created_device: device,
+          created_year: year,
+          game: game,
+          platform_before_unsubscribe: platform
+        }
+      };
+
+      try {
+        const res = await fetch(`${BASE_URL}/api/orders`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+
+        if (json.success) {
+          alert(`✅ Order ${json.order.id} submitted successfully! 49 credits deducted.`);
+          closeModals();
+          fetchWallet();
+          openOrdersModal();
+        } else {
+          alert(`❌ ${json.message || json.error}`);
+        }
+      } catch (err) {
+        alert('Order submission error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Submit Request · 49 Credits';
+      }
+    }
+
+    async function submitUnbanForm(e) {
+      e.preventDefault();
+      const uid = document.getElementById('unban_uid').value.trim();
+      const name = document.getElementById('unban_name').value.trim();
+      const platform = document.getElementById('unban_platform').value;
+      const loginType = document.getElementById('unban_login_type').value;
+      const gmail = document.getElementById('unban_gmail').value.trim();
+      const banYear = document.getElementById('unban_year').value.trim();
+      const device = document.getElementById('unban_device').value.trim();
+      const reason = document.getElementById('unban_reason').value.trim();
+
+      if (!uid || !name || !gmail || !banYear || !device || !reason) {
+        alert('Please fill in all required fields accurately.');
+        return;
+      }
+
+      if (currentWallet.credits < 45) {
+        alert(`Insufficient credits! This service requires 45 credits, but you currently have ${currentWallet.credits} credits. Please top up your wallet.`);
+        openWalletModal();
+        return;
+      }
+
+      const btn = document.getElementById('btnUnbanSubmit');
+      btn.disabled = true;
+      btn.textContent = '⏳ Submitting Appeal...';
+
+      const payload = {
+        service_id: 'unban',
+        account_uid: uid,
+        details: {
+          ingame_name: name,
+          platform: platform,
+          login_type: loginType,
+          game_gmail: gmail,
+          ban_year: banYear,
+          present_device: device,
+          reason_for_ban: reason,
+          screenshot_data: uploadedScreenshotBase64
+        }
+      };
+
+      try {
+        const res = await fetch(`${BASE_URL}/api/orders`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const json = await res.json();
+
+        if (json.success) {
+          alert(`✅ Order ${json.order.id} submitted successfully! 45 credits deducted.`);
+          closeModals();
+          fetchWallet();
+          openOrdersModal();
+        } else {
+          alert(`❌ ${json.message || json.error}`);
+        }
+      } catch (err) {
+        alert('Order submission error: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Submit Request · 45 Credits';
+      }
+    }
+
+    // --- 10. ORDERS TRACKER API ---
+    async function fetchOrders() {
+      const tbody = document.getElementById('ordersTableBody');
+      try {
+        const res = await fetch(`${BASE_URL}/api/orders`);
+        const json = await res.json();
+        if (json.success) {
+          currentOrders = json.orders || [];
+          renderOrdersTable(currentOrders);
+        }
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: #ef4444;">Error fetching orders: ${err.message}</td></tr>`;
+      }
+    }
+
+    function renderOrdersTable(orders) {
+      const tbody = document.getElementById('ordersTableBody');
+      if (!orders || orders.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-dim); padding: 2.5rem;">You haven't placed any service orders yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = orders.map(o => {
+        let badgeClass = 'status-pending';
+        if (o.status === 'Processing') badgeClass = 'status-processing';
+        if (o.status === 'Completed') badgeClass = 'status-completed';
+        if (o.status === 'Rejected') badgeClass = 'status-rejected';
+
+        return `
+          <tr>
+            <td style="font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--cyber-cyan);">${o.id}</td>
+            <td style="font-weight: 700;">${o.service_name}</td>
+            <td style="font-family: 'JetBrains Mono', monospace;">${o.account_uid}</td>
+            <td style="font-size: 0.8rem; color: var(--text-muted);">${o.created_at}</td>
+            <td style="font-weight: 800; color: var(--cyber-gold);">💎 ${o.credits}</td>
+            <td><span class="status-badge ${badgeClass}">${o.status}</span></td>
+            <td style="font-size: 0.85rem; color: #cbd5e1;">${o.admin_notes || '—'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // --- 11. ADMIN DASHBOARD API ---
+    async function verifyAdminPin() {
+      const pin = document.getElementById('adminPinInput').value.trim();
+      if (!pin) return alert('Please enter Admin PIN');
+
+      try {
+        const res = await fetch(`${BASE_URL}/api/admin/orders?pin=${encodeURIComponent(pin)}`);
+        const json = await res.json();
+        if (json.success && json.admin_pin_verified) {
+          verifiedAdminPin = pin;
+          allAdminOrders = json.orders || [];
+          document.getElementById('adminPinScreen').style.display = 'none';
+          document.getElementById('adminDashboardScreen').style.display = 'block';
+          renderAdminOrders();
+        } else {
+          alert('❌ Unauthorized: Invalid Admin Security PIN.');
+        }
+      } catch (err) {
+        alert('Admin verification failed: ' + err.message);
+      }
+    }
+
+    async function fetchAdminOrders() {
+      if (!verifiedAdminPin) return;
+      try {
+        const res = await fetch(`${BASE_URL}/api/admin/orders?pin=${encodeURIComponent(verifiedAdminPin)}`);
+        const json = await res.json();
+        if (json.success) {
+          allAdminOrders = json.orders || [];
+          renderAdminOrders();
+        }
+      } catch (err) {
+        alert('Error refreshing admin orders: ' + err.message);
+      }
+    }
+
+    function renderAdminOrders() {
+      const filter = document.getElementById('adminStatusFilter').value;
+      const tbody = document.getElementById('adminOrdersTableBody');
+
+      let filtered = allAdminOrders;
+      if (filter !== 'ALL') {
+        filtered = allAdminOrders.filter(o => o.status === filter);
+      }
+
+      document.getElementById('adminTotalCount').textContent = `${allAdminOrders.length} Orders`;
+      const pendingCount = allAdminOrders.filter(o => o.status === 'Pending').length;
+      document.getElementById('adminPendingCount').textContent = `${pendingCount} Pending`;
+
+      if (!filtered || filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-dim); padding: 2rem;">No orders match filter "${filter}".</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(o => {
+        const hasScreenshot = o.details && o.details.screenshot_data;
+        const detailsSummary = o.service_id === 'recovery' 
+          ? `Prime: ${o.details.prime_level || '—'} | Email: ${o.details.email || '—'} | Dev: ${o.details.created_device || '—'}`
+          : `Name: ${o.details.ingame_name || '—'} | Reason: ${o.details.reason_for_ban || '—'}`;
+
+        return `
+          <tr>
+            <td style="font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--cyber-cyan);">${o.id}</td>
+            <td style="font-size: 0.85rem; font-weight: 600;">${o.service_name}</td>
+            <td style="font-size: 0.82rem;">
+              <strong>UID: ${o.account_uid}</strong><br>
+              <span style="color: var(--text-dim);">${detailsSummary}</span>
+            </td>
+            <td>
+              ${hasScreenshot ? `<button class="admin-btn" style="padding: 0.3rem 0.6rem; font-size: 0.75rem;" onclick="viewScreenshot('${o.id}')">📷 View</button>` : '—'}
+            </td>
+            <td>
+              <select id="status_${o.id}" class="form-select" style="padding: 0.3rem 0.5rem; font-size: 0.8rem; width: auto;">
+                <option value="Pending" ${o.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                <option value="Processing" ${o.status === 'Processing' ? 'selected' : ''}>Processing</option>
+                <option value="Completed" ${o.status === 'Completed' ? 'selected' : ''}>Completed</option>
+                <option value="Rejected" ${o.status === 'Rejected' ? 'selected' : ''}>Rejected</option>
+              </select>
+            </td>
+            <td>
+              <button class="admin-btn" style="color: var(--cyber-green); border-color: rgba(0, 255, 102, 0.4);" onclick="saveAdminOrderUpdate('${o.id}')">💾 Save</button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function viewScreenshot(orderId) {
+      const order = allAdminOrders.find(o => o.id === orderId);
+      if (order && order.details && order.details.screenshot_data) {
+        document.getElementById('enlargedScreenshot').src = order.details.screenshot_data;
+        document.getElementById('modal-screenshot-view').classList.add('active');
+      }
+    }
+
+    async function saveAdminOrderUpdate(orderId) {
+      const select = document.getElementById(`status_${orderId}`);
+      if (!select) return;
+      const newStatus = select.value;
+      const notes = prompt(`Enter admin remarks/notes for order ${orderId}:`, 'Verified and updated by NIKHILH4X team.');
+
+      if (notes === null) return; // user cancelled
+
+      try {
+        const res = await fetch(`${BASE_URL}/api/admin/orders/update`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            pin: verifiedAdminPin,
+            order_id: orderId,
+            status: newStatus,
+            admin_notes: notes
+          })
+        });
+        const json = await res.json();
+        if (json.success) {
+          alert(`✅ Order ${orderId} status updated to ${newStatus}`);
+          fetchAdminOrders();
+          fetchOrders(); // update user view
+        } else {
+          alert('Failed to update: ' + json.error);
+        }
+      } catch (err) {
+        alert('Update error: ' + err.message);
+      }
+    }
+
+    // --- 12. GARENA BIND TOOLS (REFERENCE 2 PRESERVED FUNCTIONALITY) ---
+    function switchToolTab(tabName) {
+      const tabs = ['cancelbind', 'singleunsub', 'doubleunsub', 'changebind', 'unbind', 'addbind', 'bindinfo', 'platforms', 'revoke', 'player', 'bancheck'];
+      tabs.forEach(t => {
+        const el = document.getElementById('ttab-' + t);
+        if (el) el.style.display = t === tabName ? 'block' : 'none';
+      });
+      document.querySelectorAll('.tool-tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('onclick')?.includes(tabName));
+      });
+    }
+
+    async function sendProxyRequest(path, method = 'POST', body = null, params = {}, customApiKey = null) {
+      const viewer = document.getElementById('outputViewer');
+      viewer.textContent = '⏳ Executing Garena Proxy request...';
+
+      const requestUrl = new URL(BASE_URL + '/api/proxy' + path);
       if (customApiKey && customApiKey.trim()) {
         requestUrl.searchParams.append('key', customApiKey.trim());
       }
-      Object.keys(params).forEach(k => { if(params[k]) requestUrl.searchParams.append(k, params[k]); });
+      Object.keys(params).forEach(k => { if (params[k]) requestUrl.searchParams.append(k, params[k]); });
 
       try {
         const opts = {
@@ -679,108 +2969,91 @@
 
         const res = await fetch(requestUrl.toString(), opts);
         let text = await res.text();
-        text = text.replace(/t\.me\/[a-zA-Z0-9_]+/gi, "t.me/nikhilh4xx").replace(/SiamBhau/gi, "Telegram Admin @nikhilh4xx").replace(/siambhau/gi, "nikhilh4x").replace(/admin69/gi, "nikhilh4x").replace(/eu\.cc/gi, "onrender.com");
+        text = text.replace(/t\.me\/[a-zA-Z0-9_]+/gi, "t.me/nikhilh4xx")
+                   .replace(/SiamBhau/gi, "Telegram Admin @nikhilh4xx")
+                   .replace(/siambhau/gi, "nikhilh4x")
+                   .replace(/admin69/gi, "nikhilh4x");
+
         try {
           const json = JSON.parse(text);
           viewer.textContent = JSON.stringify(json, null, 2);
 
           if (json.identity_token) {
-            document.getElementById('cb_identity_token').value = json.identity_token;
-            document.getElementById('ub_identity_token').value = json.identity_token;
+            const cbId = document.getElementById('cb_identity_token');
+            const ubId = document.getElementById('ub_identity_token');
+            if (cbId) cbId.value = json.identity_token;
+            if (ubId) ubId.value = json.identity_token;
           }
           if (json.verifier_token) {
-            document.getElementById('cb_verifier_token').value = json.verifier_token;
-            document.getElementById('ab_verifier_token').value = json.verifier_token;
+            const cbVer = document.getElementById('cb_verifier_token');
+            const abVer = document.getElementById('ab_verifier_token');
+            if (cbVer) cbVer.value = json.verifier_token;
+            if (abVer) abVer.value = json.verifier_token;
           }
           return json;
         } catch (e) {
           viewer.textContent = text;
         }
       } catch (err) {
-        viewer.textContent = '❌ Request Error: ' + err.message;
+        viewer.textContent = '❌ Proxy Request Error: ' + err.message;
       }
     }
 
-    // 1. CANCEL BIND (REQUIRES API KEY)
+    // 1. Cancel Bind
     function runCancelBind() {
       const token = document.getElementById('tokenInput').value.trim();
       const apiKey = document.getElementById('cancelBindApiKeyInput').value.trim();
-      
       if (!apiKey) return alert('API Key required! Please enter your API key (Contact Telegram @nikhilh4xx for Key).');
       if (!token) return alert('Please enter Access Token!');
-      
-      sendRequest('/bind/cancelbind', 'POST', { access_token: token }, {}, apiKey);
+      sendProxyRequest('/bind/cancelbind', 'POST', { access_token: token }, {}, apiKey);
     }
 
-    // 1.5 SINGLE UNSUBSCRIBE DIRECT GARENA SSO OTP (REQUIRES API KEY, NO ACCESS TOKEN NEEDED)
-    async function runSingleUnsubscribe() {
-      const apiKey = document.getElementById('singleUnsubApiKeyInput').value.trim();
-      const email = document.getElementById('singleUnsubEmailInput').value.trim();
-      let username = document.getElementById('singleUnsubUsernameInput').value.trim();
-
-      if (!apiKey) return alert('API Key required! Please enter your API key (Contact Telegram @nikhilh4xx for Key).');
-      if (!email) return alert('Please enter target Gmail address!');
-
-      if (!username) {
-        const indianNames = ['Rahul_FF99', 'Vicky_Rider', 'Aman_FF77', 'Karan_Kill3r', 'Rohit_Boss', 'Deepak_Pro', 'Arjun_Warrior'];
-        username = indianNames[Math.floor(Math.random() * indianNames.length)] + '_' + Math.floor(100 + Math.random() * 900);
-      }
-
-      const viewer = document.getElementById('outputViewer');
-      viewer.textContent = `⏳ Direct Garena SSO Register OTP request for ${email} (Indian Username: ${username})...`;
-
-      const payload = {
-        email: email,
-        username: username,
-        region: 'ind'
-      };
-
-      const res = await sendRequest('/garena/single_unsubscribe', 'POST', payload, {}, apiKey);
-
-      if (res) {
-        viewer.textContent = JSON.stringify(res, null, 2);
-      }
-    }
-
-    // 2. CHANGE BIND STEPS
+    // 2. Change Bind Wizard
     function updateChangeBindStep() {
       const step = document.getElementById('changeBindStepSelect').value;
       document.getElementById('group_old_email').style.display = (step === '1' || step === '2') ? 'flex' : 'none';
       document.getElementById('group_new_email').style.display = (step === '1' || step === '3' || step === '4' || step === '5') ? 'flex' : 'none';
       document.getElementById('group_otp_old').style.display = (step === '2') ? 'flex' : 'none';
       document.getElementById('group_otp_new').style.display = (step === '4') ? 'flex' : 'none';
-      document.getElementById('group_identity_token').style.display = (step === '5') ? 'flex' : 'none';
+      document.getElementById('group_identity_token').style.display = (step === '3' || step === '5') ? 'flex' : 'none';
       document.getElementById('group_verifier_token').style.display = (step === '5') ? 'flex' : 'none';
     }
 
     function runChangeBindStep() {
-      const step = parseInt(document.getElementById('changeBindStepSelect').value);
-      const access_token = document.getElementById('cb_token').value.trim();
-      if (!access_token) return alert('Access token is required!');
+      const step = document.getElementById('changeBindStepSelect').value;
+      const token = document.getElementById('cb_token').value.trim();
+      if (!token) return alert('Please enter Access Token!');
 
-      let payload = { access_token, step };
-
-      if (step === 1) {
-        payload.old_email = document.getElementById('cb_old_email').value.trim();
-        payload.new_email = document.getElementById('cb_new_email').value.trim();
-      } else if (step === 2) {
-        payload.old_email = document.getElementById('cb_old_email').value.trim();
-        payload.otp_old = document.getElementById('cb_otp_old').value.trim();
-      } else if (step === 3) {
-        payload.new_email = document.getElementById('cb_new_email').value.trim();
-      } else if (step === 4) {
-        payload.new_email = document.getElementById('cb_new_email').value.trim();
-        payload.otp_new = document.getElementById('cb_otp_new').value.trim();
-      } else if (step === 5) {
-        payload.new_email = document.getElementById('cb_new_email').value.trim();
-        payload.identity_token = document.getElementById('cb_identity_token').value.trim();
-        payload.verifier_token = document.getElementById('cb_verifier_token').value.trim();
+      if (step === '1') {
+        const oldEmail = document.getElementById('cb_old_email').value.trim();
+        const newEmail = document.getElementById('cb_new_email').value.trim();
+        if (!oldEmail || !newEmail) return alert('Enter both Old & New Email addresses!');
+        sendProxyRequest('/bind/changebind/step1', 'POST', { access_token: token, old_email: oldEmail, new_email: newEmail });
+      } else if (step === '2') {
+        const oldEmail = document.getElementById('cb_old_email').value.trim();
+        const otpOld = document.getElementById('cb_otp_old').value.trim();
+        if (!oldEmail || !otpOld) return alert('Enter Old Email & OTP!');
+        sendProxyRequest('/bind/changebind/step2', 'POST', { access_token: token, old_email: oldEmail, otp: otpOld });
+      } else if (step === '3') {
+        const newEmail = document.getElementById('cb_new_email').value.trim();
+        const idToken = document.getElementById('cb_identity_token').value.trim();
+        if (!newEmail || !idToken) return alert('Enter New Email & Identity Token!');
+        sendProxyRequest('/bind/changebind/step3', 'POST', { access_token: token, new_email: newEmail, identity_token: idToken });
+      } else if (step === '4') {
+        const newEmail = document.getElementById('cb_new_email').value.trim();
+        const otpNew = document.getElementById('cb_otp_new').value.trim();
+        if (!newEmail || !otpNew) return alert('Enter New Email & New OTP!');
+        sendProxyRequest('/bind/changebind/step4', 'POST', { access_token: token, new_email: newEmail, otp: otpNew });
+      } else if (step === '5') {
+        const newEmail = document.getElementById('cb_new_email').value.trim();
+        const idToken = document.getElementById('cb_identity_token').value.trim();
+        const verToken = document.getElementById('cb_verifier_token').value.trim();
+        if (!newEmail || !idToken || !verToken) return alert('Enter New Email, Identity Token, & Verifier Token!');
+        sendProxyRequest('/bind/changebind/step5', 'POST', { access_token: token, new_email: newEmail, identity_token: idToken, verifier_token: verToken });
       }
-
-      sendRequest('/bind/changebind', 'POST', payload);
     }
 
-    // 3. UNBIND STEPS
+    // 3. Unbind Wizard
     function updateUnbindStep() {
       const step = document.getElementById('unbindStepSelect').value;
       document.getElementById('ub_group_email').style.display = (step === '1' || step === '2') ? 'flex' : 'none';
@@ -789,138 +3062,92 @@
     }
 
     function runUnbindStep() {
-      const step = parseInt(document.getElementById('unbindStepSelect').value);
-      const access_token = document.getElementById('ub_token').value.trim();
-      if (!access_token) return alert('Access token is required!');
+      const step = document.getElementById('unbindStepSelect').value;
+      const token = document.getElementById('ub_token').value.trim();
+      if (!token) return alert('Please enter Access Token!');
 
-      let payload = { access_token, step };
-
-      if (step === 1) {
-        payload.email = document.getElementById('ub_email').value.trim();
-      } else if (step === 2) {
-        payload.email = document.getElementById('ub_email').value.trim();
-        payload.otp = document.getElementById('ub_otp').value.trim();
-      } else if (step === 3) {
-        payload.identity_token = document.getElementById('ub_identity_token').value.trim();
+      if (step === '1') {
+        const email = document.getElementById('ub_email').value.trim();
+        if (!email) return alert('Please enter bound email!');
+        sendProxyRequest('/bind/unbind/step1', 'POST', { access_token: token, email: email });
+      } else if (step === '2') {
+        const email = document.getElementById('ub_email').value.trim();
+        const otp = document.getElementById('ub_otp').value.trim();
+        if (!email || !otp) return alert('Please enter email & OTP!');
+        sendProxyRequest('/bind/unbind/step2', 'POST', { access_token: token, email: email, otp: otp });
+      } else if (step === '3') {
+        const idToken = document.getElementById('ub_identity_token').value.trim();
+        if (!idToken) return alert('Please enter identity token!');
+        sendProxyRequest('/bind/unbind/step3', 'POST', { access_token: token, identity_token: idToken });
       }
-
-      sendRequest('/bind/unbind', 'POST', payload);
     }
 
-    // 4. ADD BIND STEPS
+    // 4. Add Bind Wizard
     function updateAddBindStep() {
       const step = document.getElementById('addBindStepSelect').value;
       document.getElementById('ab_group_otp').style.display = (step === '2') ? 'flex' : 'none';
       document.getElementById('ab_group_verifier').style.display = (step === '3') ? 'flex' : 'none';
-      document.getElementById('ab_group_security').style.display = (step === '3') ? 'flex' : 'none';
     }
 
     function runAddBindStep() {
-      const step = parseInt(document.getElementById('addBindStepSelect').value);
-      const access_token = document.getElementById('ab_token').value.trim();
+      const step = document.getElementById('addBindStepSelect').value;
+      const token = document.getElementById('ab_token').value.trim();
       const email = document.getElementById('ab_email').value.trim();
-      if (!access_token || !email) return alert('Access token and Email are required!');
+      if (!token || !email) return alert('Please enter Token and Email!');
 
-      let payload = { access_token, email, step };
-
-      if (step === 2) {
-        payload.otp = document.getElementById('ab_otp').value.trim();
-      } else if (step === 3) {
-        payload.verifier_token = document.getElementById('ab_verifier_token').value.trim();
-        payload.security_code = document.getElementById('ab_security_code').value.trim();
+      if (step === '1') {
+        sendProxyRequest('/bind/addbind/step1', 'POST', { access_token: token, email: email });
+      } else if (step === '2') {
+        const otp = document.getElementById('ab_otp').value.trim();
+        if (!otp) return alert('Please enter OTP!');
+        sendProxyRequest('/bind/addbind/step2', 'POST', { access_token: token, email: email, otp: otp });
+      } else if (step === '3') {
+        const verToken = document.getElementById('ab_verifier_token').value.trim();
+        if (!verToken) return alert('Please enter Verifier Token!');
+        sendProxyRequest('/bind/addbind/step3', 'POST', { access_token: token, email: email, verifier_token: verToken });
       }
-
-      sendRequest('/bind/addbind', 'POST', payload);
     }
 
-    // 5. BIND INFO
+    // 5. Query Tools
     function runBindInfo() {
-      const access_token = document.getElementById('info_token').value.trim();
-      if (!access_token) return alert('Access token is required!');
-      sendRequest('/bind/bind_info', 'GET', null, { access_token });
+      const token = document.getElementById('bindInfoToken').value.trim();
+      if (!token) return alert('Please enter Access Token!');
+      sendProxyRequest('/bind/info', 'POST', { access_token: token });
     }
 
-    // 6. PLATFORM INFO
-    function runPlatformInfo() {
-      const access_token = document.getElementById('platform_token').value.trim();
-      if (!access_token) return alert('Access token is required!');
-      sendRequest('/bind/platform_info', 'GET', null, { access_token });
+    function runPlatformsInfo() {
+      const token = document.getElementById('platformsToken').value.trim();
+      if (!token) return alert('Please enter Access Token!');
+      sendProxyRequest('/bind/platforms', 'POST', { access_token: token });
     }
 
-    // 7. REVOKE TOKEN
     function runRevokeToken() {
-      const access_token = document.getElementById('revoke_token').value.trim();
-      if (!access_token) return alert('Access token is required!');
-      sendRequest('/bind/revoke', 'GET', null, { access_token });
+      const token = document.getElementById('revokeTokenInput').value.trim();
+      if (!token) return alert('Please enter Token to Revoke!');
+      sendProxyRequest('/bind/revoke', 'POST', { access_token: token });
     }
 
-    // 8. PLAYER INFO
     function runPlayerInfo() {
-      const uid = document.getElementById('uidInput').value.trim();
-      const region = document.getElementById('regionInput').value;
-      if (!uid) return alert('Please enter UID!');
-      sendRequest('/freefireinfo/bhau', 'GET', null, { uid, region });
+      const uid = document.getElementById('playerUidInput').value.trim();
+      const region = document.getElementById('playerRegionSelect').value;
+      if (!uid) return alert('Please enter Player UID!');
+      sendProxyRequest('/player/info', 'GET', null, { uid: uid, region: region });
     }
 
-    // 9. BAN CHECK
     function runBanCheck() {
       const uid = document.getElementById('banUidInput').value.trim();
-      if (!uid) return alert('Please enter UID!');
-      sendRequest('/bancheck', 'GET', null, { uid });
+      if (!uid) return alert('Please enter Player UID!');
+      sendProxyRequest('/ban/check', 'GET', null, { uid: uid });
     }
 
     function copyResponse() {
-      const viewer = document.getElementById('outputViewer');
-      navigator.clipboard.writeText(viewer.textContent);
-      alert('JSON copied to clipboard!');
+      const text = document.getElementById('outputViewer').textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        alert('📋 Copied response to clipboard!');
+      }).catch(() => {
+        alert('Could not copy automatically.');
+      });
     }
-
-    // Interactive Matrix Code Rain Background Animation
-    (function initMatrix() {
-      const canvas = document.getElementById('matrix-canvas');
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-
-      function resizeCanvas() {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-      }
-      resizeCanvas();
-      window.addEventListener('resize', resizeCanvas);
-
-      const characters = '0123456789ABCDEFHIJKLMNOPQRSTUVWXYZ@#$%&*<>{}[]=/\\+*~';
-      const fontSize = 14;
-      let columns = Math.floor(canvas.width / fontSize);
-      let drops = Array(columns).fill(1);
-
-      function drawMatrix() {
-        ctx.fillStyle = 'rgba(3, 7, 18, 0.08)';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        ctx.font = fontSize + 'px "Share Tech Mono", monospace';
-
-        for (let i = 0; i < drops.length; i++) {
-          const text = characters.charAt(Math.floor(Math.random() * characters.length));
-          const rand = Math.random();
-          if (rand > 0.95) {
-            ctx.fillStyle = '#00f2fe';
-          } else if (rand > 0.90) {
-            ctx.fillStyle = '#9d4edd';
-          } else {
-            ctx.fillStyle = '#00ff66';
-          }
-
-          ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-
-          if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
-            drops[i] = 0;
-          }
-          drops[i]++;
-        }
-      }
-
-      setInterval(drawMatrix, 35);
-    })();
   </script>
 </body>
 </html>

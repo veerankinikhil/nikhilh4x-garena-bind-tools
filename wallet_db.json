@@ -1,0 +1,12 @@
+{
+  "credits": 20,
+  "transactions": [
+    {
+      "id": "TX-INIT-001",
+      "type": "starter_bonus",
+      "amount": 20,
+      "description": "NIKHILH4X Starter Welcome Bonus",
+      "timestamp": "2026-11-27"
+    }
+  ]
+}

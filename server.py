@@ -10,12 +10,16 @@ from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 PORT = int(os.environ.get("PORT", 8080))
 TARGET_BASE = os.environ.get("TARGET_BASE", "https://siambhau69.eu.cc").rstrip("/")
 UPSTREAM_API_KEY = os.environ.get("UPSTREAM_API_KEY", "")
+ADMIN_PIN = os.environ.get("ADMIN_PIN", "nikhilh4x@admin2026")
 
-# Base Directory & Keys DB Path
+# Base Directory & DB Paths
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 KEYS_FILE = os.path.join(BASE_DIR, "keys_db.json")
+ORDERS_FILE = os.path.join(BASE_DIR, "orders.json")
+WALLET_FILE = os.path.join(BASE_DIR, "wallet_db.json")
 HTML_FILE = os.path.join(BASE_DIR, "standalone.html")
 
+# --- Keys Database Persistence ---
 def save_keys_db(db):
     try:
         with open(KEYS_FILE, "w", encoding="utf-8") as f:
@@ -45,6 +49,58 @@ def load_keys_db():
 
 API_KEYS_DB = load_keys_db()
 
+# --- Wallet & Orders Database Persistence ---
+def load_wallet():
+    if os.path.exists(WALLET_FILE):
+        try:
+            with open(WALLET_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                if isinstance(data, dict) and "credits" in data:
+                    return data
+        except Exception as e:
+            print(f"[WALLET DB] Warning reading {WALLET_FILE}: {e}")
+
+    # Default wallet seeded with starter credits (20 credits matching user reference prompt)
+    default_wallet = {
+        "credits": 20,
+        "transactions": [
+            {
+                "id": "TX-INIT-001",
+                "type": "starter_bonus",
+                "amount": 20,
+                "description": "NIKHILH4X Starter Welcome Bonus",
+                "timestamp": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
+            }
+        ]
+    }
+    save_wallet(default_wallet)
+    return default_wallet
+
+def save_wallet(wallet):
+    try:
+        with open(WALLET_FILE, "w", encoding="utf-8") as f:
+            json.dump(wallet, f, indent=2)
+    except Exception as e:
+        print(f"[WALLET DB] Error saving {WALLET_FILE}: {e}")
+
+def load_orders():
+    if os.path.exists(ORDERS_FILE):
+        try:
+            with open(ORDERS_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                if isinstance(data, list):
+                    return data
+        except Exception as e:
+            print(f"[ORDERS DB] Warning reading {ORDERS_FILE}: {e}")
+    return []
+
+def save_orders(orders):
+    try:
+        with open(ORDERS_FILE, "w", encoding="utf-8") as f:
+            json.dump(orders, f, indent=2)
+    except Exception as e:
+        print(f"[ORDERS DB] Error saving {ORDERS_FILE}: {e}")
+
 def sanitize_response(data_bytes):
     if not data_bytes:
         return data_bytes
@@ -69,13 +125,30 @@ def sanitize_response(data_bytes):
 
 class ProxyHandler(BaseHTTPRequestHandler):
     def address_string(self):
-        # Override to prevent slow macOS reverse DNS lookup on 127.0.0.1
+        # Prevent slow macOS reverse DNS lookup on 127.0.0.1
         return self.client_address[0]
 
     def _send_cors_headers(self):
         self.send_header("Access-Control-Allow-Origin", "*")
-        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS, PUT")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Admin-Pin")
+
+    def send_json(self, data, status=200):
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self._send_cors_headers()
+        self.end_headers()
+        self.wfile.write(json.dumps(data, indent=2).encode('utf-8'))
+
+    def _read_body_json(self):
+        content_length = int(self.headers.get("Content-Length", 0))
+        if content_length > 0:
+            body_bytes = self.rfile.read(content_length)
+            try:
+                return json.loads(body_bytes.decode('utf-8'))
+            except Exception:
+                return None
+        return {}
 
     def do_OPTIONS(self):
         self.send_response(200)
@@ -84,7 +157,8 @@ class ProxyHandler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         parsed = urllib.parse.urlparse(self.path)
-        
+        query_params = urllib.parse.parse_qs(parsed.query)
+
         if parsed.path == "/" or parsed.path == "/index.html":
             self.send_response(200)
             self.send_header("Content-Type", "text/html; charset=utf-8")
@@ -97,6 +171,29 @@ class ProxyHandler(BaseHTTPRequestHandler):
                 self.wfile.write(b"<h1>standalone.html not found</h1>")
             return
 
+        # Wallet API
+        if parsed.path == "/api/wallet":
+            wallet = load_wallet()
+            self.send_json({"success": True, "wallet": wallet})
+            return
+
+        # Orders API (User)
+        if parsed.path == "/api/orders":
+            orders = load_orders()
+            self.send_json({"success": True, "orders": orders})
+            return
+
+        # Admin Orders API (Protected)
+        if parsed.path == "/api/admin/orders":
+            req_pin = self.headers.get("X-Admin-Pin") or query_params.get("pin", [""])[0]
+            if req_pin != ADMIN_PIN:
+                self.send_json({"success": False, "error": "UNAUTHORIZED", "message": "Invalid Admin Security PIN"}, status=401)
+                return
+            orders = load_orders()
+            self.send_json({"success": True, "orders": orders, "admin_pin_verified": True})
+            return
+
+        # Upstream proxy endpoint
         if parsed.path.startswith("/api/proxy"):
             self.handle_proxy("GET")
             return
@@ -106,6 +203,157 @@ class ProxyHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
+
+        # Wallet Top-up API
+        if parsed.path == "/api/wallet/topup":
+            data = self._read_body_json()
+            if not isinstance(data, dict):
+                self.send_json({"success": False, "error": "Invalid request payload"}, status=400)
+                return
+
+            try:
+                amount = int(data.get("amount", 0))
+            except (ValueError, TypeError):
+                amount = 0
+
+            if amount <= 0:
+                self.send_json({"success": False, "error": "Top-up amount must be greater than 0"}, status=400)
+                return
+
+            description = data.get("description") or f"Account Credit Top-up (+{amount} Credits)"
+            wallet = load_wallet()
+            wallet["credits"] += amount
+            tx_record = {
+                "id": f"TX-DEP-{int(time.time())}-{random.randint(100, 999)}",
+                "type": "credit",
+                "amount": amount,
+                "description": description,
+                "timestamp": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
+            }
+            wallet["transactions"].insert(0, tx_record)
+            save_wallet(wallet)
+            self.send_json({"success": True, "wallet": wallet, "message": f"Successfully credited {amount} diamonds!"})
+            return
+
+        # Create Order API
+        if parsed.path == "/api/orders":
+            data = self._read_body_json()
+            if not isinstance(data, dict):
+                self.send_json({"success": False, "error": "Invalid order payload"}, status=400)
+                return
+
+            service_id = data.get("service_id", "").strip().lower()
+            account_uid = str(data.get("account_uid", "")).strip()
+            details = data.get("details", {})
+
+            if not account_uid:
+                self.send_json({"success": False, "error": "Account UID is required"}, status=400)
+                return
+
+            # Determine cost and service name exactly as specified
+            if service_id in ["recovery", "account_unsubscribe_recovery", "unsubscribe_recovery"]:
+                price = 49
+                service_name = "Account Unsubscribe Recovery"
+            elif service_id in ["unban", "special_unban", "special_unban_service"]:
+                price = 45
+                service_name = "Special Unban service Freefire india server only"
+            else:
+                price = int(data.get("price", 45))
+                service_name = data.get("service_name", "Free Fire VIP Security Service")
+
+            # Validate Wallet Balance Server-Side
+            wallet = load_wallet()
+            if wallet["credits"] < price:
+                self.send_json({
+                    "success": False,
+                    "error": "INSUFFICIENT_CREDITS",
+                    "required_credits": price,
+                    "available_credits": wallet["credits"],
+                    "message": f"Insufficient credits! This service requires {price} credits, but you only have {wallet['credits']} credits. Please top up your wallet."
+                }, status=400)
+                return
+
+            # Atomically Deduct Credits
+            wallet["credits"] -= price
+            tx_record = {
+                "id": f"TX-DED-{int(time.time())}-{random.randint(100, 999)}",
+                "type": "debit",
+                "amount": -price,
+                "description": f"Deduction for {service_name} (UID: {account_uid})",
+                "timestamp": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
+            }
+            wallet["transactions"].insert(0, tx_record)
+            save_wallet(wallet)
+
+            # Create New Order Record
+            order_id = f"NKH-{random.randint(100000, 999999)}"
+            new_order = {
+                "id": order_id,
+                "service_id": service_id,
+                "service_name": service_name,
+                "credits": price,
+                "account_uid": account_uid,
+                "details": details,
+                "status": "Pending",  # Pending, Processing, Completed, Rejected
+                "admin_notes": "Order placed successfully. In queue for automated and manual verification.",
+                "created_at": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()),
+                "updated_at": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
+            }
+
+            orders = load_orders()
+            orders.insert(0, new_order)
+            save_orders(orders)
+
+            self.send_json({
+                "success": True,
+                "order": new_order,
+                "remaining_credits": wallet["credits"],
+                "message": f"Order {order_id} submitted successfully! {price} credits deducted."
+            })
+            return
+
+        # Admin Update Order Status API
+        if parsed.path == "/api/admin/orders/update":
+            data = self._read_body_json()
+            if not isinstance(data, dict):
+                self.send_json({"success": False, "error": "Invalid admin update payload"}, status=400)
+                return
+
+            req_pin = self.headers.get("X-Admin-Pin") or data.get("pin", "")
+            if req_pin != ADMIN_PIN:
+                self.send_json({"success": False, "error": "UNAUTHORIZED", "message": "Invalid Admin Security PIN"}, status=401)
+                return
+
+            order_id = data.get("order_id", "").strip()
+            new_status = data.get("status", "").strip()
+            admin_notes = data.get("admin_notes", "").strip()
+
+            valid_statuses = ["Pending", "Processing", "Completed", "Rejected"]
+            if new_status and new_status not in valid_statuses:
+                self.send_json({"success": False, "error": f"Invalid status. Must be one of {valid_statuses}"}, status=400)
+                return
+
+            orders = load_orders()
+            updated_order = None
+            for o in orders:
+                if o.get("id") == order_id:
+                    if new_status:
+                        o["status"] = new_status
+                    if admin_notes:
+                        o["admin_notes"] = admin_notes
+                    o["updated_at"] = time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
+                    updated_order = o
+                    break
+
+            if not updated_order:
+                self.send_json({"success": False, "error": f"Order {order_id} not found"}, status=404)
+                return
+
+            save_orders(orders)
+            self.send_json({"success": True, "order": updated_order, "message": f"Order {order_id} updated successfully."})
+            return
+
+        # Upstream proxy endpoint
         if parsed.path.startswith("/api/proxy"):
             self.handle_proxy("POST")
             return
@@ -216,11 +464,7 @@ class ProxyHandler(BaseHTTPRequestHandler):
                 "garena_sso_response": sso_response,
                 "message": "Single Unsubscribe OTP verification code sent successfully to target email."
             }
-            self.send_response(200)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self._send_cors_headers()
-            self.end_headers()
-            self.wfile.write(json.dumps(response_obj, indent=2).encode('utf-8'))
+            self.send_json(response_obj)
             return
 
         # Upstream proxy request uses the real key silently
@@ -309,8 +553,10 @@ class ProxyHandler(BaseHTTPRequestHandler):
 def run_server():
     server_address = ('0.0.0.0', PORT)
     httpd = ThreadingHTTPServer(server_address, ProxyHandler)
-    print(f"🚀 BindTools High-Speed Proxy Server running on port {PORT}", flush=True)
-    print("🔑 Clean Native Host Header Routing Active", flush=True)
+    print(f"🚀 NIKHILH4X AAA Gaming Platform Server running on port {PORT}", flush=True)
+    print(f"💎 Wallet DB: {WALLET_FILE}", flush=True)
+    print(f"📋 Orders DB: {ORDERS_FILE}", flush=True)
+    print(f"🔑 Keys DB: {KEYS_FILE}", flush=True)
     httpd.serve_forever()
 
 if __name__ == "__main__":
