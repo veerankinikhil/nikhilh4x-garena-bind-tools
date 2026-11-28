@@ -638,6 +638,30 @@
       box-shadow: 0 8px 24px rgba(245, 158, 11, 0.45);
     }
 
+    .btn-cyber-cyan {
+      background: linear-gradient(135deg, #0284c7, #06b6d4);
+      color: #fff;
+      font-size: 0.92rem;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      padding: 0.85rem 1.6rem;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      box-shadow: 0 4px 16px rgba(6, 182, 212, 0.35);
+      transition: all 0.2s ease;
+    }
+
+    .btn-cyber-cyan:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(6, 182, 212, 0.5);
+    }
+
     .hero-telemetry-banner {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -1838,7 +1862,7 @@
         gap: 0.5rem;
         width: 100%;
       }
-      .btn-cyber-primary, .btn-cyber-secondary, .btn-cyber-purple, .btn-cyber-amber {
+      .btn-cyber-primary, .btn-cyber-secondary, .btn-cyber-purple, .btn-cyber-amber, .btn-cyber-cyan {
         padding: 0.75rem 0.5rem;
         font-size: 0.78rem;
         justify-content: center;
@@ -1996,7 +2020,7 @@
       <div class="nav-actions">
         <!-- Auth Login / Register Button (Guest) -->
         <button class="admin-btn" id="btnHeaderLogin" style="color: var(--cyber-cyan); border-color: rgba(0, 242, 254, 0.45); background: rgba(0, 242, 254, 0.1);" onclick="openAuthModal('login')">
-          🔑 <span class="hide-mobile">Login / Register</span><span class="show-mobile-inline">Login</span>
+          🔑 <span class="hide-mobile">Login / Register (10 Credits Free)</span><span class="show-mobile-inline">Login (10 Credits Free)</span>
         </button>
 
         <!-- Logged-in User Chip -->
@@ -2034,6 +2058,9 @@
     <div class="hero-content">
       <div class="hero-left">
         <div class="telemetry-row">
+          <div class="telemetry-tag" style="border-color: rgba(16, 185, 129, 0.6); background: rgba(16, 185, 129, 0.15); color: #34d399; font-weight: 800;">
+            <span class="live-dot" style="background: #34d399;"></span> 🎁 10 CREDITS FREE IF LOGIN
+          </div>
           <div class="telemetry-tag"><span class="live-dot"></span> Official Garena Services Portal</div>
           <div class="telemetry-tag">⚡ Fast Verification & Turnaround</div>
           <div class="telemetry-tag">🔒 100% Encrypted & Safe</div>
@@ -2041,7 +2068,7 @@
 
         <h1 class="hero-heading">Free Fire <span class="gradient-text">Account Services</span></h1>
         <h2 class="hero-subtitle">
-          <span>⚡</span> Fast, Secure & Verified Garena Solutions
+          <span>⚡</span> Fast, Secure & Verified Garena Solutions &bull; <strong style="color: #34d399;">🎁 10 Credits Free If Login</strong>
         </h2>
         <p class="hero-desc">
           Professional Free Fire Double Unsubscribe cancellation, dedicated India server unban appeals with proof inspection, and direct Garena SSO Bind tools.
@@ -2050,19 +2077,19 @@
         <!-- Direct Instant-Action Security Buttons (No scroll needed) -->
         <div class="hero-buttons">
           <button class="btn-cyber-purple" onclick="openServiceModal('recovery')">
-            🛡️ Double Unsubscribe · 35c
+            🛡️ Double Unsubscribe · 35 Credits
           </button>
-          <a href="https://t.me/nikhilh4xx?text=Hello%20NIKHILH4X%2C%20I%20want%20to%20order%20Single%20Unsubscribe%20service." target="_blank" class="btn-cyber-cyan" style="text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem;">
+          <button class="btn-cyber-cyan" onclick="openServiceModal('single')">
             💬 Single Unsubscribe · Telegram
-          </a>
+          </button>
           <button class="btn-cyber-amber" onclick="openServiceModal('unban')">
-            ⚡ Unban Services · 45c
+            ⚡ Unban Services · 45 Credits
           </button>
           <button class="btn-cyber-secondary" onclick="switchMainView('tools')">
             🛠️ Bind Tools Engine
           </button>
           <button class="btn-cyber-secondary" onclick="openWalletModal()">
-            💎 Diamond Wallet · <span id="heroCreditsSpan">10</span>c
+            💎 Diamond Wallet · <span id="heroCreditsSpan">10</span> Credits
           </button>
         </div>
 
@@ -2130,7 +2157,7 @@
         </div>
 
         <!-- MODULE 2: SINGLE UNSUBSCRIBE -->
-        <div class="cyber-card-3d" style="border-color: rgba(0, 242, 254, 0.4);" onclick="window.open('https://t.me/nikhilh4xx?text=Hello%20NIKHILH4X%2C%20I%20want%20to%20order%20Single%20Unsubscribe%20service.', '_blank')">
+        <div class="cyber-card-3d" style="border-color: rgba(0, 242, 254, 0.4);" onclick="openServiceModal('single')">
           <div class="card-top">
             <div class="card-telemetry-tag">
               <span>SINGLE METHOD</span>
@@ -2149,9 +2176,9 @@
             </ul>
           </div>
           <div class="card-bottom">
-            <a href="https://t.me/nikhilh4xx?text=Hello%20NIKHILH4X%2C%20I%20want%20to%20order%20Single%20Unsubscribe%20service." target="_blank" class="btn-card-action btn-card-cyan" style="text-decoration: none; justify-content: center; gap: 0.5rem;" onclick="event.stopPropagation()">
-              💬 Contact @nikhilh4xx in Telegram for Single Unsubscribe
-            </a>
+            <button class="btn-card-action btn-card-cyan">
+              Submit Single Unsubscribe · Telegram
+            </button>
           </div>
         </div>
 
@@ -2982,6 +3009,77 @@
 
           <button type="submit" class="btn-submit-order btn-submit-unban" id="btnUnbanSubmit">
             Submit Request · 45 Credits
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EXACT SERVICE FORM (SINGLE UNSUBSCRIBE) -->
+  <div class="modal-overlay" id="modal-service-single">
+    <div class="modal-container">
+      <div class="modal-header">
+        <div class="modal-header-left">
+          <div class="modal-title">SINGLE UNSUBSCRIBE</div>
+          <div class="modal-subtitle">Single-Platform Unlink Concierge Protocol · Telegram Direct</div>
+        </div>
+        <button class="btn-modal-close" onclick="closeModals()">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div style="background: rgba(0, 242, 254, 0.08); border: 1px solid rgba(0, 242, 254, 0.35); border-radius: var(--radius-sm); padding: 0.95rem 1.15rem; margin-bottom: 1.5rem; font-size: 0.88rem; color: #bae6fd; line-height: 1.5;">
+          ⚡ <strong>Single Unsubscribe Concierge:</strong> Single method unlinking is handled directly with Admin <strong>@nikhilh4xx</strong> on Telegram for manual verification & safe unlink execution. Fill out your details below to open Telegram with pre-filled details!
+        </div>
+
+        <form id="form-single" onsubmit="submitSingleUnsubscribeForm(event)">
+          
+          <!-- Account UID* 0 / 15 -->
+          <div class="form-group">
+            <div class="form-label-row">
+              <label class="form-label">Account UID*</label>
+              <span class="form-counter" id="uid_single_count">0 / 15</span>
+            </div>
+            <input type="text" id="single_uid" class="form-input" maxlength="15" required placeholder="Enter Ingame UID" oninput="updateCharCount(this, 'uid_single_count', 15)">
+          </div>
+
+          <!-- In-Game Name* -->
+          <div class="form-group">
+            <label class="form-label">In-Game Name*</label>
+            <input type="text" id="single_name" class="form-input" required placeholder="e.g. Robin FF">
+          </div>
+
+          <!-- Platform to Unlink* -->
+          <div class="form-group">
+            <label class="form-label">Platform to Unlink*</label>
+            <div class="platform-chips-grid" id="chips-single">
+              <div class="platform-chip selected" onclick="selectPlatformChip(this, 'chips-single', 'Google')">🇬 Google</div>
+              <div class="platform-chip" onclick="selectPlatformChip(this, 'chips-single', 'Facebook')">📘 Facebook</div>
+              <div class="platform-chip" onclick="selectPlatformChip(this, 'chips-single', 'Twitter / X')">🐦 Twitter / X</div>
+              <div class="platform-chip" onclick="selectPlatformChip(this, 'chips-single', 'Apple ID')">🍎 Apple ID</div>
+              <div class="platform-chip" onclick="selectPlatformChip(this, 'chips-single', 'VK')">📱 VK</div>
+            </div>
+            <input type="hidden" id="single_platform" value="Google">
+          </div>
+
+          <!-- Contact Telegram Handle or WhatsApp Phone* -->
+          <div class="form-group">
+            <label class="form-label">Your Telegram Username or Phone*</label>
+            <input type="text" id="single_contact" class="form-input" required placeholder="@yourhandle or +91 9876543210">
+          </div>
+
+          <!-- Additional Notes (Optional) -->
+          <div class="form-group">
+            <label class="form-label">Additional Issue Notes (Optional)</label>
+            <textarea id="single_notes" class="form-textarea" rows="2" placeholder="e.g. Lost access to Google account, need urgent single platform unlink."></textarea>
+          </div>
+
+          <!-- Notice -->
+          <div class="form-notice-box">
+            Clicking below will connect you directly with <strong>@nikhilh4xx</strong> on Telegram with all your entered account parameters pre-filled.
+          </div>
+
+          <button type="submit" class="btn-submit-order" id="btnSingleSubmit" style="background: linear-gradient(135deg, #0284c7, #06b6d4); color: #fff; box-shadow: 0 4px 16px rgba(6, 182, 212, 0.4);">
+            💬 Contact @nikhilh4xx in Telegram for Single Unsubscribe
           </button>
         </form>
       </div>
@@ -4013,7 +4111,30 @@
       } else if (type === 'unban') {
         document.getElementById('modal-service-unban').classList.add('active');
         document.getElementById('noticeCredits2').textContent = `${currentWallet.credits} credits`;
+      } else if (type === 'single' || type === 'single_unsubscribe') {
+        document.getElementById('modal-service-single').classList.add('active');
       }
+    }
+
+    function submitSingleUnsubscribeForm(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      const uid = document.getElementById('single_uid').value.trim();
+      const name = document.getElementById('single_name').value.trim();
+      const platform = document.getElementById('single_platform').value.trim();
+      const contact = document.getElementById('single_contact').value.trim();
+      const notes = document.getElementById('single_notes').value.trim();
+
+      if (!uid || !name || !platform || !contact) {
+        showCyberToast('Incomplete Fields', 'Please fill in all required fields.', 'warning');
+        return;
+      }
+
+      const noteText = notes ? `\n• Notes: ${notes}` : '';
+      const text = `Hello NIKHILH4X (@nikhilh4xx), I want to order Single Unsubscribe service.\n\n• Account UID: ${uid}\n• In-Game Name: ${name}\n• Platform to Unlink: ${platform}\n• Contact: ${contact}${noteText}`;
+      const url = `https://t.me/nikhilh4xx?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank');
+      showCyberToast('Opening Telegram Concierge', 'Redirecting to @nikhilh4xx on Telegram with your order details.', 'success');
+      closeModals();
     }
 
     function openWalletModal() {
