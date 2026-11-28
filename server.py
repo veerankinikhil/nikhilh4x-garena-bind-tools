@@ -311,6 +311,166 @@ def execute_bind_mail_change_step(step, access_token, old_email="", new_email=""
 
     return {"error": f"Invalid step {step}", "step": step}
 
+def bind_changer_auto_start(access_token, new_email=""):
+    """
+    Stage 1: Automatic Start for Bind Changer.
+    1. Queries current bound email via get_bind_info.
+    2. Verifies account has bound email.
+    3. Sends OTP to Old Email automatically.
+    """
+    access_token = str(access_token or "").strip()
+    new_email = str(new_email or "").strip()
+    if not access_token:
+        return {"error": "access_token required", "success": False}
+
+    info = fetch_bind_info(access_token)
+    old_email = str(info.get("email", "") or "").strip()
+    if not old_email:
+        err_msg = "No currently bound email found! You cannot use Bind Changer without an existing email."
+        print(f" {Colors.RED}⚠️ Error: {err_msg}{Colors.END}")
+        return {"error": err_msg, "code": "NO_BOUND_EMAIL", "success": False}
+
+    print(f"\n{Colors.MAGENTA}●{'═' * 48}●{Colors.END}")
+    print(f" {Colors.CYAN}🔄 BIND CHANGER // STAGE 1: INITIATING{Colors.END}")
+    print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}")
+    print(f" {Colors.WHITE}Bound Email Detected : {Colors.GREEN}{old_email}{Colors.END}")
+    if new_email:
+        print(f" {Colors.WHITE}Target New Email     : {Colors.CYAN}{new_email}{Colors.END}")
+    print(f" {Colors.WHITE}Sending OTP to Old Email -> {old_email}...{Colors.END}")
+    
+    res = bind_send_otp(access_token, old_email)
+    err = res.get("error") if isinstance(res, dict) else None
+    if err:
+        print(f" {Colors.RED}[!] Send OTP Error: {err}{Colors.END}")
+        print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}\n")
+        return {"error": f"Garena Error: {err}", "success": False, "old_email": old_email}
+
+    print(f" {Colors.GREEN}[✓] OTP Sent to Old Email Successfully!{Colors.END}")
+    print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}\n")
+    return {
+        "success": True,
+        "stage": 1,
+        "old_email": old_email,
+        "new_email": new_email,
+        "result": res.get("result", 0) if isinstance(res, dict) else 0,
+        "message": f"OTP sent to {old_email}. Please enter the OTP code to proceed."
+    }
+
+def bind_changer_auto_verify_old(access_token, old_email, otp, new_email):
+    """
+    Stage 2: Automatic Verify Old OTP & Send New OTP.
+    1. Verifies Old Email OTP -> extracts identity_token.
+    2. Automatically sends OTP to New Email.
+    """
+    access_token = str(access_token or "").strip()
+    old_email = str(old_email or "").strip()
+    otp = str(otp or "").strip()
+    new_email = str(new_email or "").strip()
+
+    if not access_token or not old_email or not otp:
+        return {"error": "access_token, old_email, and otp required", "success": False}
+    if not new_email:
+        return {"error": "new_email is required to send the new verification code", "success": False}
+
+    print(f"\n{Colors.MAGENTA}●{'═' * 48}●{Colors.END}")
+    print(f" {Colors.CYAN}🔄 BIND CHANGER // STAGE 2: VERIFY OLD & SEND NEW OTP{Colors.END}")
+    print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}")
+    print(f" {Colors.WHITE}Verifying Old Email Identity ({old_email})...{Colors.END}")
+
+    res_identity = bind_verify_identity(access_token, old_email, otp)
+    identity_token = res_identity.get("identity_token") if isinstance(res_identity, dict) else None
+    
+    if not identity_token:
+        err = res_identity.get("error", "Verification failed or invalid OTP") if isinstance(res_identity, dict) else "Verification failed"
+        print(f" {Colors.RED}[!] Old Email Verification Failed: {err}{Colors.END}")
+        print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}\n")
+        return {"error": f"Old Email Verification Failed: {err}", "success": False, "raw": res_identity}
+
+    print(f" {Colors.GREEN}[✓] Old Email Identity Verified!{Colors.END}")
+    print(f"    {Colors.CYAN}Identity Token Extracted!{Colors.END}")
+    print(f" {Colors.WHITE}Automatically sending OTP to New Email -> {new_email}...{Colors.END}")
+
+    res_new_otp = bind_send_otp(access_token, new_email)
+    err_new = res_new_otp.get("error") if isinstance(res_new_otp, dict) else None
+    if err_new:
+        print(f" {Colors.RED}[!] Failed to send OTP to new email: {err_new}{Colors.END}")
+        print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}\n")
+        return {
+            "error": f"Failed to send OTP to new email: {err_new}",
+            "success": False,
+            "identity_token": identity_token,
+            "new_email": new_email
+        }
+
+    print(f" {Colors.GREEN}[✓] OTP Sent to New Email Successfully!{Colors.END}")
+    print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}\n")
+    return {
+        "success": True,
+        "stage": 2,
+        "identity_token": identity_token,
+        "old_email": old_email,
+        "new_email": new_email,
+        "message": f"Old email verified. OTP sent to {new_email}. Please enter the OTP received on {new_email}."
+    }
+
+def bind_changer_auto_finalize(access_token, new_email, otp, identity_token):
+    """
+    Stage 3: Automatic Verify New OTP & Execute Rebind Request.
+    1. Verifies New Email OTP -> extracts verifier_token.
+    2. Automatically executes bind:create_rebind_request with identity_token & verifier_token.
+    """
+    access_token = str(access_token or "").strip()
+    new_email = str(new_email or "").strip()
+    otp = str(otp or "").strip()
+    identity_token = str(identity_token or "").strip()
+
+    if not access_token or not new_email or not otp or not identity_token:
+        return {"error": "access_token, new_email, otp, and identity_token required", "success": False}
+
+    print(f"\n{Colors.MAGENTA}●{'═' * 48}●{Colors.END}")
+    print(f" {Colors.CYAN}🔄 BIND CHANGER // STAGE 3: FINALIZE REBIND{Colors.END}")
+    print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}")
+    print(f" {Colors.WHITE}Verifying New Email OTP ({new_email})...{Colors.END}")
+
+    res_otp = bind_verify_otp(access_token, new_email, otp)
+    verifier_token = res_otp.get("verifier_token") if isinstance(res_otp, dict) else None
+
+    if not verifier_token:
+        err = res_otp.get("error", "Invalid OTP for new email") if isinstance(res_otp, dict) else "Verification failed"
+        print(f" {Colors.RED}[!] New Email OTP Verification Failed: {err}{Colors.END}")
+        print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}\n")
+        return {"error": f"New Email OTP Verification Failed: {err}", "success": False, "raw": res_otp}
+
+    print(f" {Colors.GREEN}[✓] New Email OTP Verified!{Colors.END}")
+    print(f"    {Colors.CYAN}Verifier Token Extracted!{Colors.END}")
+    print(f" {Colors.WHITE}Executing Final Rebind Request -> {new_email}...{Colors.END}")
+
+    res_rebind = bind_create_rebind_request(access_token, new_email, identity_token, verifier_token)
+    result_code = res_rebind.get("result", -1) if isinstance(res_rebind, dict) else -1
+
+    if result_code == 0:
+        print(f" {Colors.GREEN}🎉 [✓] REBIND REQUEST CREATED SUCCESSFULLY!{Colors.END}")
+        print(f"    {Colors.WHITE}New Bound Email: {Colors.GREEN}{new_email}{Colors.END}")
+        print(f"    {Colors.CYAN}Result Code: 0{Colors.END}")
+        print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}\n")
+        return {
+            "success": True,
+            "stage": 3,
+            "result": 0,
+            "new_email": new_email,
+            "message": f"Bind change request created successfully for {new_email}!"
+        }
+    else:
+        err = res_rebind.get("error", f"Rebind returned code {result_code}") if isinstance(res_rebind, dict) else "Rebind failed"
+        print(f" {Colors.YELLOW}[!] Rebind Result: {err} (code: {result_code}){Colors.END}")
+        print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}\n")
+        return {
+            "success": False,
+            "error": str(err),
+            "result": result_code,
+            "raw": res_rebind
+        }
+
 def extract_changebind_params(data, query_params):
     token = ""
     if isinstance(data, dict):
@@ -929,6 +1089,20 @@ class ProxyHandler(BaseHTTPRequestHandler):
             if not token:
                 self.send_json({"error": "access_token required"}, status=400)
                 return
+
+            if "start" in parsed.path:
+                result = bind_changer_auto_start(token, new_email)
+                self.send_json(result)
+                return
+            elif "verify_old" in parsed.path:
+                result = bind_changer_auto_verify_old(token, old_email, otp, new_email)
+                self.send_json(result)
+                return
+            elif "finalize" in parsed.path:
+                result = bind_changer_auto_finalize(token, new_email, otp, identity_token)
+                self.send_json(result)
+                return
+
             if "/step1" in parsed.path: step = 1
             elif "/step2" in parsed.path or "verify_identity" in parsed.path: step = 2
             elif "/step3" in parsed.path: step = 3
@@ -1024,6 +1198,20 @@ class ProxyHandler(BaseHTTPRequestHandler):
             if not token:
                 self.send_json({"error": "access_token required"}, status=400)
                 return
+
+            if "start" in parsed.path:
+                result = bind_changer_auto_start(token, new_email)
+                self.send_json(result)
+                return
+            elif "verify_old" in parsed.path:
+                result = bind_changer_auto_verify_old(token, old_email, otp, new_email)
+                self.send_json(result)
+                return
+            elif "finalize" in parsed.path:
+                result = bind_changer_auto_finalize(token, new_email, otp, identity_token)
+                self.send_json(result)
+                return
+
             if "/step1" in parsed.path: step = 1
             elif "/step2" in parsed.path or "verify_identity" in parsed.path: step = 2
             elif "/step3" in parsed.path: step = 3
@@ -1496,6 +1684,20 @@ class ProxyHandler(BaseHTTPRequestHandler):
             if not token:
                 self.send_json({"error": "access_token required"}, status=400)
                 return
+
+            if "start" in endpoint:
+                result = bind_changer_auto_start(token, new_email)
+                self.send_json(result)
+                return
+            elif "verify_old" in endpoint:
+                result = bind_changer_auto_verify_old(token, old_email, otp, new_email)
+                self.send_json(result)
+                return
+            elif "finalize" in endpoint:
+                result = bind_changer_auto_finalize(token, new_email, otp, identity_token)
+                self.send_json(result)
+                return
+
             if "/step1" in endpoint: step = 1
             elif "/step2" in endpoint or "verify_identity" in endpoint: step = 2
             elif "/step3" in endpoint: step = 3
