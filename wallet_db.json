@@ -1,6 +1,13 @@
 {
-  "credits": 70,
+  "credits": 100000000000070,
   "transactions": [
+    {
+      "id": "TX-DEP-1795844475-393",
+      "type": "credit",
+      "amount": 100000000000000,
+      "description": "Admin manual verified top-up (+100000000000000 credits)",
+      "timestamp": "2026-11-28 05:41:15 UTC"
+    },
     {
       "id": "TX-DEP-1795844184-914",
       "type": "credit",
