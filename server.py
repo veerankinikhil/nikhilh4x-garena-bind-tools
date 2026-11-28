@@ -1017,8 +1017,6 @@ def check_platform(raw_token):
         }
 
 PORT = int(os.environ.get("PORT", 8080))
-TARGET_BASE = os.environ.get("TARGET_BASE", "https://siambhau69.eu.cc").rstrip("/")
-UPSTREAM_API_KEY = os.environ.get("UPSTREAM_API_KEY", "")
 ADMIN_PIN = os.environ.get("ADMIN_PIN", "EVPyOn@H4X")
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "Nx9#vK$82!mZ7@Qp")
 
@@ -1194,21 +1192,6 @@ def sanitize_response(data_bytes):
         text = re.sub(r'100067\.connect\.garena\.com', 'relay.nikhilh4x.internal', text, flags=re.IGNORECASE)
         text = re.sub(r'connect\.garena\.com', 'relay.nikhilh4x.internal', text, flags=re.IGNORECASE)
         text = re.sub(r'sso\.garena\.com', 'auth.nikhilh4x.internal', text, flags=re.IGNORECASE)
-        # Obfuscate old usernames / handles
-        text = re.sub(r't\.me/SiamBhau', 't.me/nikhilh4xx', text, flags=re.IGNORECASE)
-        text = re.sub(r'SiamBhau', 'nikhilh4x', text, flags=re.IGNORECASE)
-        text = re.sub(r'siambhau', 'nikhilh4x', text, flags=re.IGNORECASE)
-        text = re.sub(r'admin69', 'nikhilh4x', text, flags=re.IGNORECASE)
-        
-        # Intercept backend Python NameError from upstream provider
-        if "name 'urllib' is not defined" in text or "Token validation failed" in text:
-            return json.dumps({
-                "status": "UPSTREAM_CODE_REBOOT",
-                "error": "Upstream FreeFire API Provider Rebooting",
-                "message": "The upstream FreeFire backend provider is currently deploying a fix for token validation. Please wait 2 minutes and retry.",
-                "success": False
-            }, indent=2).encode('utf-8')
-
         return text.encode('utf-8')
     except Exception:
         return data_bytes
@@ -2409,88 +2392,12 @@ class ProxyHandler(BaseHTTPRequestHandler):
             self.send_json(response_obj)
             return
 
-        # Upstream proxy request uses the real key silently
-        query_params["key"] = [UPSTREAM_API_KEY]
-
-        encoded_query = urllib.parse.urlencode(query_params, doseq=True)
-        target_url = f"{TARGET_BASE}{endpoint}?{encoded_query}"
-
-        body_bytes = None
-        if method == "POST":
-            content_length = int(self.headers.get("Content-Length", 0))
-            if content_length > 0:
-                body_bytes = self.rfile.read(content_length)
-
-        req = urllib.request.Request(
-            url=target_url,
-            data=body_bytes,
-            headers={
-                "Content-Type": "application/json",
-                "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-                "Accept": "application/json, text/plain, */*"
-            },
-            method=method
-        )
-
-        try:
-            with urllib.request.urlopen(req, timeout=15) as resp:
-                resp_data = resp.read()
-                self.send_response(resp.status)
-                self.send_header("Content-Type", "application/json; charset=utf-8")
-                self._send_cors_headers()
-                self.end_headers()
-                self.wfile.write(sanitize_response(resp_data))
-        except urllib.error.HTTPError as e:
-            err_bytes = e.read()
-            # Intercept 502/503 Cloudflare Bad Gateway errors from upstream provider
-            if e.code in [502, 503, 504]:
-                self.send_response(502)
-                self.send_header("Content-Type", "application/json; charset=utf-8")
-                self._send_cors_headers()
-                self.end_headers()
-                custom_err = json.dumps({
-                    "status": "UPSTREAM_SERVER_MAINTENANCE",
-                    "error": f"HTTP {e.code} Bad Gateway / Origin Server Offline",
-                    "message": "The upstream FreeFire backend server is temporarily down or undergoing maintenance. Please wait 60 seconds and try again.",
-                    "retryable": True,
-                    "retry_after": 60
-                }, indent=2).encode('utf-8')
-                self.wfile.write(custom_err)
-                return
-
-            self.send_response(e.code)
-            self.send_header("Content-Type", "application/json; charset=utf-8")
-            self._send_cors_headers()
-            self.end_headers()
-            self.wfile.write(sanitize_response(err_bytes if err_bytes else json.dumps({"error": str(e)}).encode('utf-8')))
-        except Exception as primary_error:
-            # Fallback to direct IP route if DNS fails
-            try:
-                ip_target_url = f"https://104.21.15.194{endpoint}?{encoded_query}"
-                ip_req = urllib.request.Request(
-                    url=ip_target_url,
-                    data=body_bytes,
-                    headers={"Content-Type": "application/json", "User-Agent": "Mozilla/5.0"},
-                    method=method
-                )
-                with urllib.request.urlopen(ip_req, timeout=15) as resp:
-                    resp_data = resp.read()
-                    self.send_response(resp.status)
-                    self.send_header("Content-Type", "application/json; charset=utf-8")
-                    self._send_cors_headers()
-                    self.end_headers()
-                    self.wfile.write(sanitize_response(resp_data))
-            except Exception as fallback_error:
-                self.send_response(502)
-                self.send_header("Content-Type", "application/json; charset=utf-8")
-                self._send_cors_headers()
-                self.end_headers()
-                self.wfile.write(sanitize_response(json.dumps({
-                    "status": "UPSTREAM_SERVER_MAINTENANCE",
-                    "error": "HTTP 502 Bad Gateway",
-                    "message": "The upstream FreeFire backend server is temporarily down or undergoing maintenance. Please wait 60 seconds and try again.",
-                    "retryable": True
-                }, indent=2).encode('utf-8')))
+        # Unmapped proxy route - all services are 100% native on NIKHILH4X Gateway
+        self.send_json({
+            "success": False,
+            "error": "ENDPOINT_NOT_FOUND",
+            "message": "NIKHILH4X Native Direct Garena Gateway: Endpoint not recognized."
+        }, status=404)
 
 def run_server():
     server_address = ('0.0.0.0', PORT)
