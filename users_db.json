@@ -3,10 +3,12 @@
     "id": "USR-ADMIN01",
     "email": "admin@nikhilh4x.com",
     "name": "Nikhilh4x Commander",
-    "password_hash": "ba13164de669042938142f5d9940aa6e9dc4f917b060482a8c3cac0f3fafcbbe",
+    "password_hash": "39458c5576d6b3cdb43b847b58710ea35fb883e3614d861aef70a7d197d24065",
     "salt": "master_admin_salt_88",
     "credits": 100000,
-    "tokens": [],
+    "tokens": [
+      "TK-9cb9668ac98264b2e97ef8ad97675e0f90127720"
+    ],
     "transactions": [
       {
         "id": "TX-INIT-ADMIN",
@@ -17,7 +19,7 @@
       }
     ],
     "created_at": "2026-11-28 06:37:15 UTC",
-    "last_login": "Never"
+    "last_login": "2026-11-28 10:42:24 UTC"
   },
   {
     "id": "USR-D33E6BE2",

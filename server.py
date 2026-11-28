@@ -1018,7 +1018,8 @@ def check_platform(raw_token):
 PORT = int(os.environ.get("PORT", 8080))
 TARGET_BASE = os.environ.get("TARGET_BASE", "https://siambhau69.eu.cc").rstrip("/")
 UPSTREAM_API_KEY = os.environ.get("UPSTREAM_API_KEY", "")
-ADMIN_PIN = os.environ.get("ADMIN_PIN", "nikhilh4x@admin2026")
+ADMIN_PIN = os.environ.get("ADMIN_PIN", "EVPyOn@H4X")
+ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "Nx9#vK$82!mZ7@Qp")
 
 # Base Directory & DB Paths
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -1131,7 +1132,7 @@ def load_users():
             "id": "USR-ADMIN01",
             "email": "admin@nikhilh4x.com",
             "name": "Nikhilh4x Commander",
-            "password_hash": hashlib.sha256(("admin2026" + "master_admin_salt_88").encode("utf-8")).hexdigest(),
+            "password_hash": hashlib.sha256((ADMIN_PASSWORD + "master_admin_salt_88").encode("utf-8")).hexdigest(),
             "salt": "master_admin_salt_88",
             "credits": 100000,
             "tokens": [],
@@ -1771,7 +1772,16 @@ class ProxyHandler(BaseHTTPRequestHandler):
                 save_users(users)
             else:
                 calc_hash = hashlib.sha256((password + target_user["salt"]).encode("utf-8")).hexdigest()
-                if target_user.get("salt") == "82level44_salt_2026":
+                if target_user.get("email", "").lower() == "admin@nikhilh4x.com" or target_user.get("id") == "USR-ADMIN01":
+                    # Secure unguessable admin password verification
+                    expected_hash = hashlib.sha256((ADMIN_PASSWORD + target_user["salt"]).encode("utf-8")).hexdigest()
+                    if password != ADMIN_PASSWORD and calc_hash != target_user["password_hash"] and calc_hash != expected_hash:
+                        self.send_json({"success": False, "error": "Incorrect administrative credentials. Access denied."}, status=401)
+                        return
+                    if target_user["password_hash"] != expected_hash:
+                        target_user["password_hash"] = expected_hash
+                        save_users(users)
+                elif target_user.get("salt") == "82level44_salt_2026":
                     # Sync password for seeded account
                     target_user["password_hash"] = calc_hash
                     save_users(users)

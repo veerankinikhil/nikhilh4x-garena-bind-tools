@@ -3573,10 +3573,12 @@
       const footerAdmin = document.getElementById('footerAdminLink');
 
       // Admin panel visibility: hidden from general public visitors.
-      // Accessible via: admin email login, active admin PIN session, ?admin=1 URL flag, or Ctrl+Shift+A hotkey.
+      // Accessible exclusively via:
+      // 1. Secret hotkey: Ctrl+Shift+A (or Cmd+Shift+A)
+      // 2. Verified Admin PIN: EVPyOn@H4X
+      // 3. Admin Account login: admin@nikhilh4x.com
       const isAdmin = (currentUser && (currentUser.email === 'admin@nikhilh4x.com' || currentUser.email === 'admin')) ||
-                      Boolean(sessionStorage.getItem('nikhilh4x_admin_pin')) ||
-                      window.location.search.includes('admin=1');
+                      Boolean(sessionStorage.getItem('nikhilh4x_admin_pin'));
       if (adminBtn) adminBtn.style.display = isAdmin ? 'inline-flex' : 'none';
       if (footerAdmin) footerAdmin.style.display = isAdmin ? 'inline-block' : 'none';
 
