@@ -2331,34 +2331,106 @@
 
             <!-- 5. UNBIND EMAIL -->
             <div id="ttab-unbind" style="display: none;">
-              <h3 style="color: #ef4444; font-size: 1.25rem; font-weight: 800; font-family: 'Chakra Petch', sans-serif; margin-bottom: 0.5rem;">❌ Unbind Email (3 Steps)</h3>
-              <div class="form-group">
-                <label class="form-label">Select Step</label>
-                <select id="unbindStepSelect" class="form-select" onchange="updateUnbindStep()">
-                  <option value="1">Step 1: Send OTP to Bound Email</option>
-                  <option value="2">Step 2: Verify OTP (Get Identity Token)</option>
-                  <option value="3">Step 3: Finalize Unbind</option>
-                </select>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <h3 style="color: #ef4444; font-size: 1.25rem; font-weight: 800; font-family: 'Plus Jakarta Sans', sans-serif; margin: 0;">❌ Unbind Email Module</h3>
+                <span style="font-size: 0.75rem; background: rgba(239, 68, 68, 0.12); color: #ef4444; padding: 3px 8px; border-radius: 999px; font-weight: 700; border: 1px solid rgba(239, 68, 68, 0.25);">ZERO API KEYS</span>
               </div>
-              <div class="form-group">
-                <label class="form-label">Garena Access Token</label>
-                <input type="text" id="ub_token" class="form-input" placeholder="Paste Access Token">
+              <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+                Create unbind request on Garena connect server. Auto-sends OTP to bound email, extracts identity token, and executes unbind request.
+              </p>
+
+              <!-- Mode Toggle Tabs -->
+              <div style="display: flex; gap: 8px; margin-bottom: 1.25rem;">
+                <button type="button" id="ub_mode_btn_auto" onclick="switchUnbindMode('auto')" style="flex: 1; padding: 8px; font-size: 0.8rem; font-weight: 700; border-radius: 8px; border: 1px solid #ef4444; background: rgba(239, 68, 68, 0.15); color: #ef4444; cursor: pointer;">
+                  ⚡ Auto Unbind (via OTP)
+                </button>
+                <button type="button" id="ub_mode_btn_direct" onclick="switchUnbindMode('direct')" style="flex: 1; padding: 8px; font-size: 0.8rem; font-weight: 700; border-radius: 8px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-muted); cursor: pointer;">
+                  🔑 Direct (Identity Token)
+                </button>
               </div>
-              <div class="form-group" id="ub_group_email">
-                <label class="form-label">Bound Email</label>
-                <input type="email" id="ub_email" class="form-input" placeholder="bound_email@gmail.com">
+
+              <!-- MODE A: AUTOMATIC UNBIND VIA OTP -->
+              <div id="ub_auto_container">
+                <!-- Progress Pills -->
+                <div style="display: flex; gap: 8px; margin-bottom: 1.25rem;">
+                  <div id="ub_step_pill_1" style="flex: 1; text-align: center; padding: 6px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #ef4444;">
+                    1. Send OTP
+                  </div>
+                  <div id="ub_step_pill_2" style="flex: 1; text-align: center; padding: 6px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-muted);">
+                    2. Verify OTP
+                  </div>
+                  <div id="ub_step_pill_3" style="flex: 1; text-align: center; padding: 6px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-muted);">
+                    3. Unbound ✓
+                  </div>
+                </div>
+
+                <!-- STAGE 1: ACCESS TOKEN -->
+                <div id="ub_stage_1">
+                  <div class="form-group">
+                    <label class="form-label">Garena Access Token*</label>
+                    <textarea id="ub_token" class="form-textarea" rows="3" placeholder="Paste your Garena access_token here"></textarea>
+                  </div>
+                  <button type="button" class="btn-card-action btn-card-cyan" style="margin-top: 0.5rem;" onclick="startAutoUnbind()">
+                    ⚡ Detect Bound Email & Send OTP
+                  </button>
+                </div>
+
+                <!-- STAGE 2: OTP VERIFICATION -->
+                <div id="ub_stage_2" style="display: none;">
+                  <div style="background: rgba(239, 68, 68, 0.08); border: 1px solid rgba(239, 68, 68, 0.25); border-radius: 8px; padding: 12px; margin-bottom: 1.25rem;">
+                    <div style="font-size: 0.85rem; color: #ef4444; font-weight: 700; margin-bottom: 4px;">📧 Bound Email to be Unbound:</div>
+                    <div id="ub_display_bound_email" style="font-size: 1rem; color: #f59e0b; font-weight: 800; font-family: monospace;">—</div>
+                    <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 4px;">A 6-digit Garena security OTP was sent to this email address.</div>
+                  </div>
+
+                  <div class="form-group">
+                    <label class="form-label">Enter 6-Digit OTP received on Bound Email*</label>
+                    <input type="text" id="ub_otp" class="form-input" placeholder="e.g. 839201" style="font-size: 1.15rem; letter-spacing: 4px; font-weight: 700; text-align: center;">
+                  </div>
+
+                  <button type="button" class="btn-card-action" style="background: #ef4444; color: #fff; margin-top: 0.75rem;" onclick="verifyOtpAndUnbind()">
+                    ❌ Verify OTP & Execute Unbind Request Now
+                  </button>
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.75rem;">
+                    <button type="button" onclick="resendUnbindOtp()" style="background:none; border:none; color:var(--cyber-cyan); font-size:0.8rem; cursor:pointer; text-decoration:underline;">↺ Resend OTP</button>
+                    <button type="button" onclick="resetUnbindFlow()" style="background:none; border:none; color:var(--text-muted); font-size:0.8rem; cursor:pointer;">Cancel / Restart</button>
+                  </div>
+                </div>
+
+                <!-- STAGE 3: SUCCESS -->
+                <div id="ub_stage_3" style="display: none;">
+                  <div style="background: rgba(34, 197, 94, 0.1); border: 1px solid #22c55e; border-radius: 8px; padding: 20px; text-align: center; margin-bottom: 1.25rem;">
+                    <div style="font-size: 2.2rem; margin-bottom: 8px;">🎉</div>
+                    <h4 style="color: #22c55e; font-size: 1.2rem; font-weight: 800; margin-bottom: 6px;">UNBIND REQUEST CREATED!</h4>
+                    <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 12px;">
+                      Your Garena account email unbind request was submitted successfully.
+                    </p>
+                    <div style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 6px; padding: 10px; font-size: 0.85rem; font-family: monospace; display: inline-block; text-align: left;">
+                      <div><span style="color:var(--text-muted);">Unbound Email:</span> <strong id="ub_final_email" style="color:#ef4444;">—</strong></div>
+                      <div><span style="color:var(--text-muted);">Result Code:</span> <strong style="color:#22c55e;">0 (Success)</strong></div>
+                    </div>
+                  </div>
+                  <button type="button" class="btn-card-action btn-card-cyan" onclick="resetUnbindFlow()">
+                    🔄 Unbind Another Account
+                  </button>
+                </div>
               </div>
-              <div class="form-group" id="ub_group_otp" style="display: none;">
-                <label class="form-label">OTP Code</label>
-                <input type="text" id="ub_otp" class="form-input" placeholder="6-digit OTP code">
+
+              <!-- MODE B: DIRECT UNBIND WITH IDENTITY TOKEN -->
+              <div id="ub_direct_container" style="display: none;">
+                <div class="form-group">
+                  <label class="form-label">Garena Access Token*</label>
+                  <textarea id="ub_direct_token" class="form-textarea" rows="3" placeholder="Paste access_token here"></textarea>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Identity Token* (from verify_identity)</label>
+                  <input type="text" id="ub_direct_identity" class="form-input" placeholder="Paste identity_token here">
+                </div>
+                <button type="button" class="btn-card-action" style="background: #ef4444; color: #fff; margin-top: 1rem;" onclick="runDirectUnbind()">
+                  ❌ Execute Direct Unbind Request
+                </button>
               </div>
-              <div class="form-group" id="ub_group_identity" style="display: none;">
-                <label class="form-label">Identity Token</label>
-                <input type="text" id="ub_identity_token" class="form-input" placeholder="Identity Token">
-              </div>
-              <button class="btn-card-action btn-card-amber" style="margin-top: 1rem;" onclick="runUnbindStep()">
-                ⚡ Execute Unbind Step
-              </button>
+
             </div>
 
             <!-- 6. ADD BIND -->
@@ -5357,32 +5429,283 @@
       }
     }
 
-    // 3. Unbind Wizard
-    function updateUnbindStep() {
-      const step = document.getElementById('unbindStepSelect').value;
-      document.getElementById('ub_group_email').style.display = (step === '1' || step === '2') ? 'flex' : 'none';
-      document.getElementById('ub_group_otp').style.display = (step === '2') ? 'flex' : 'none';
-      document.getElementById('ub_group_identity').style.display = (step === '3') ? 'flex' : 'none';
+    // 3. Unbind Email Module (Zero API Keys)
+    let ubState = {
+      mode: 'auto',
+      stage: 1,
+      token: '',
+      boundEmail: ''
+    };
+
+    function switchUnbindMode(mode) {
+      ubState.mode = mode;
+      const btnAuto = document.getElementById('ub_mode_btn_auto');
+      const btnDirect = document.getElementById('ub_mode_btn_direct');
+      const autoContainer = document.getElementById('ub_auto_container');
+      const directContainer = document.getElementById('ub_direct_container');
+
+      if (mode === 'auto') {
+        if (btnAuto) {
+          btnAuto.style.borderColor = '#ef4444';
+          btnAuto.style.background = 'rgba(239, 68, 68, 0.15)';
+          btnAuto.style.color = '#ef4444';
+        }
+        if (btnDirect) {
+          btnDirect.style.borderColor = 'var(--border-color)';
+          btnDirect.style.background = 'var(--bg-card)';
+          btnDirect.style.color = 'var(--text-muted)';
+        }
+        if (autoContainer) autoContainer.style.display = 'block';
+        if (directContainer) directContainer.style.display = 'none';
+      } else {
+        if (btnDirect) {
+          btnDirect.style.borderColor = '#ef4444';
+          btnDirect.style.background = 'rgba(239, 68, 68, 0.15)';
+          btnDirect.style.color = '#ef4444';
+        }
+        if (btnAuto) {
+          btnAuto.style.borderColor = 'var(--border-color)';
+          btnAuto.style.background = 'var(--bg-card)';
+          btnAuto.style.color = 'var(--text-muted)';
+        }
+        if (autoContainer) autoContainer.style.display = 'none';
+        if (directContainer) directContainer.style.display = 'block';
+      }
     }
 
-    function runUnbindStep() {
-      const step = document.getElementById('unbindStepSelect').value;
-      const token = document.getElementById('ub_token').value.trim();
-      if (!token) return showCyberToast('Token Required', 'Enter Access Token.', 'warning');
+    function setUnbindStage(stage) {
+      ubState.stage = stage;
+      const s1 = document.getElementById('ub_stage_1');
+      const s2 = document.getElementById('ub_stage_2');
+      const s3 = document.getElementById('ub_stage_3');
 
-      if (step === '1') {
-        const email = document.getElementById('ub_email').value.trim();
-        if (!email) return showCyberToast('Email Required', 'Enter bound email address.', 'warning');
-        sendProxyRequest('/bind/unbind/step1', 'POST', { access_token: token, email: email });
-      } else if (step === '2') {
-        const email = document.getElementById('ub_email').value.trim();
-        const otp = document.getElementById('ub_otp').value.trim();
-        if (!email || !otp) return showCyberToast('Missing Data', 'Enter email & OTP code.', 'warning');
-        sendProxyRequest('/bind/unbind/step2', 'POST', { access_token: token, email: email, otp: otp });
-      } else if (step === '3') {
-        const idToken = document.getElementById('ub_identity_token').value.trim();
-        if (!idToken) return showCyberToast('Missing Data', 'Enter Identity Token.', 'warning');
-        sendProxyRequest('/bind/unbind/step3', 'POST', { access_token: token, identity_token: idToken });
+      const p1 = document.getElementById('ub_step_pill_1');
+      const p2 = document.getElementById('ub_step_pill_2');
+      const p3 = document.getElementById('ub_step_pill_3');
+
+      if (s1) s1.style.display = stage === 1 ? 'block' : 'none';
+      if (s2) s2.style.display = stage === 2 ? 'block' : 'none';
+      if (s3) s3.style.display = stage === 3 ? 'block' : 'none';
+
+      const activeStyle = 'flex: 1; text-align: center; padding: 6px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; color: #ef4444;';
+      const inactiveStyle = 'flex: 1; text-align: center; padding: 6px; border-radius: 6px; font-size: 0.75rem; font-weight: 700; background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-muted);';
+
+      if (p1) p1.style.cssText = stage >= 1 ? activeStyle : inactiveStyle;
+      if (p2) p2.style.cssText = stage >= 2 ? activeStyle : inactiveStyle;
+      if (p3) p3.style.cssText = stage >= 3 ? activeStyle : inactiveStyle;
+    }
+
+    function resetUnbindFlow() {
+      ubState.token = '';
+      ubState.boundEmail = '';
+      const tokenInput = document.getElementById('ub_token');
+      const otpInput = document.getElementById('ub_otp');
+      const boundDisplay = document.getElementById('ub_display_bound_email');
+      if (tokenInput) tokenInput.value = '';
+      if (otpInput) otpInput.value = '';
+      if (boundDisplay) boundDisplay.innerText = '—';
+      setUnbindStage(1);
+    }
+
+    async function startAutoUnbind() {
+      const token = (document.getElementById('ub_token')?.value || '').trim();
+      if (!token) return showCyberToast('Token Required', 'Enter Garena Access Token.', 'warning');
+      ubState.token = token;
+
+      const viewer = document.getElementById('outputViewer');
+      const timestamp = new Date().toLocaleTimeString();
+
+      showCyberToast('Detecting Bound Email...', 'Querying Garena and sending OTP...', 'info');
+      try {
+        const res = await fetch(BASE_URL + '/api/bind/unbind/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ access_token: token })
+        });
+        const data = await res.json();
+
+        if (data.error) {
+          showCyberToast('Unbind Error', data.error, 'error');
+          if (viewer) {
+            let out = `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+            out += ` <span style="color:#38bdf8; font-weight:800;">❌ UNBIND EMAIL // STAGE 1 ERROR</span>\n`;
+            out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+            out += ` <span style="color:#ef4444; font-weight:700;">⚠️ ${data.error}</span>\n`;
+            out += ` <span style="color:#e2e8f0;">⏱ Timestamp :</span> <span style="color:#94a3b8;">${timestamp}</span>\n`;
+            out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>`;
+            viewer.innerHTML = out;
+          }
+          return;
+        }
+
+        ubState.boundEmail = data.bound_email || '';
+        const boundDisplay = document.getElementById('ub_display_bound_email');
+        if (boundDisplay) boundDisplay.innerText = ubState.boundEmail;
+
+        if (viewer) {
+          let out = `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+          out += ` <span style="color:#38bdf8; font-weight:800;">❌ UNBIND EMAIL // STAGE 1: INITIATING</span>\n`;
+          out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+          out += ` <span style="color:#e2e8f0;">📧 Bound Email Detected :</span> <span style="color:#22c55e; font-weight:700;">${ubState.boundEmail}</span>\n`;
+          out += ` <span style="color:#e2e8f0;">📨 OTP Dispatch Status   :</span> <span style="color:#22c55e; font-weight:700;">Sent Successfully</span>\n`;
+          out += ` <span style="color:#e2e8f0;">📊 Result Code           :</span> <span style="color:#38bdf8; font-weight:700;">${data.result ?? 0}</span>\n`;
+          out += ` <span style="color:#f59e0b; font-weight:700;">👉 Please check ${ubState.boundEmail} for your 6-digit OTP.</span>\n`;
+          out += ` <span style="color:#e2e8f0;">⏱ Timestamp              :</span> <span style="color:#94a3b8;">${timestamp}</span>\n`;
+          out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>`;
+          viewer.innerHTML = out;
+        }
+
+        showCyberToast('OTP Sent', `Security OTP sent to ${ubState.boundEmail}`, 'success');
+        setUnbindStage(2);
+      } catch (e) {
+        showCyberToast('Request Failed', e.message, 'error');
+      }
+    }
+
+    async function verifyOtpAndUnbind() {
+      const otp = (document.getElementById('ub_otp')?.value || '').trim();
+      if (!otp) return showCyberToast('OTP Required', 'Enter the 6-digit OTP code received on bound email.', 'warning');
+      if (!ubState.token || !ubState.boundEmail) {
+        return showCyberToast('Session Lost', 'Please restart unbind flow.', 'error');
+      }
+
+      const viewer = document.getElementById('outputViewer');
+      const timestamp = new Date().toLocaleTimeString();
+
+      showCyberToast('Verifying & Unbinding...', 'Verifying OTP identity and executing unbind request...', 'info');
+      try {
+        const res = await fetch(BASE_URL + '/api/bind/unbind/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            access_token: ubState.token,
+            bound_email: ubState.boundEmail,
+            otp: otp
+          })
+        });
+        const data = await res.json();
+
+        if (data.error || (data.result !== undefined && data.result !== 0)) {
+          const errMsg = data.error || `Unbind returned code ${data.result}`;
+          showCyberToast('Unbind Failed', errMsg, 'error');
+          if (viewer) {
+            let out = `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+            out += ` <span style="color:#38bdf8; font-weight:800;">❌ UNBIND EMAIL // STAGE 2 ERROR</span>\n`;
+            out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+            out += ` <span style="color:#ef4444; font-weight:700;">⚠️ ${errMsg}</span>\n`;
+            out += ` <span style="color:#e2e8f0;">👉 Check OTP received on ${ubState.boundEmail} and try again.</span>\n`;
+            out += ` <span style="color:#e2e8f0;">⏱ Timestamp :</span> <span style="color:#94a3b8;">${timestamp}</span>\n`;
+            out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>`;
+            viewer.innerHTML = out;
+          }
+          return;
+        }
+
+        const finalEmailEl = document.getElementById('ub_final_email');
+        if (finalEmailEl) finalEmailEl.innerText = ubState.boundEmail;
+
+        if (viewer) {
+          let out = `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+          out += ` <span style="color:#38bdf8; font-weight:800;">❌ UNBIND EMAIL // UNBIND FINALIZED</span>\n`;
+          out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+          out += ` <span style="color:#22c55e; font-weight:700;">[✓] Identity OTP Verified!</span>\n`;
+          out += ` <span style="color:#38bdf8; font-weight:700;">[✓] Identity Token Extracted!</span>\n`;
+          out += ` <span style="color:#22c55e; font-weight:800;">🎉 [✓] UNBIND REQUEST CREATED SUCCESSFULLY!</span>\n`;
+          out += ` <span style="color:#e2e8f0;">📧 Unbound Target Email :</span> <span style="color:#ef4444; font-weight:700;">${ubState.boundEmail}</span>\n`;
+          out += ` <span style="color:#e2e8f0;">📊 Result Code          :</span> <span style="color:#22c55e; font-weight:700;">0 (Success)</span>\n`;
+          out += ` <span style="color:#e2e8f0;">⏱ Timestamp            :</span> <span style="color:#94a3b8;">${timestamp}</span>\n`;
+          out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>`;
+          viewer.innerHTML = out;
+        }
+
+        showCyberToast('Unbind Succeeded!', 'Unbind request created successfully!', 'success');
+        setUnbindStage(3);
+      } catch (e) {
+        showCyberToast('Request Failed', e.message, 'error');
+      }
+    }
+
+    async function resendUnbindOtp() {
+      if (!ubState.token || !ubState.boundEmail) return showCyberToast('Error', 'Missing session information.', 'error');
+      showCyberToast('Resending OTP...', `Sending fresh OTP to ${ubState.boundEmail}`, 'info');
+      try {
+        const res = await fetch(BASE_URL + '/api/bind/unbind/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ access_token: ubState.token })
+        });
+        const data = await res.json();
+        if (data.error) showCyberToast('Resend Failed', data.error, 'error');
+        else showCyberToast('OTP Resent', `Fresh OTP sent to ${ubState.boundEmail}`, 'success');
+      } catch (e) {
+        showCyberToast('Resend Error', e.message, 'error');
+      }
+    }
+
+    async function runDirectUnbind() {
+      const token = (document.getElementById('ub_direct_token')?.value || '').trim();
+      const identityToken = (document.getElementById('ub_direct_identity')?.value || '').trim();
+      if (!token) return showCyberToast('Token Required', 'Enter Garena Access Token.', 'warning');
+      if (!identityToken) return showCyberToast('Identity Token Required', 'Enter identity_token from verify_identity.', 'warning');
+
+      const viewer = document.getElementById('outputViewer');
+      const timestamp = new Date().toLocaleTimeString();
+
+      showCyberToast('Executing Unbind...', 'Sending unbind request to Garena connect...', 'info');
+      try {
+        const res = await fetch(BASE_URL + '/api/bind:create_unbind_request', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            access_token: token,
+            identity_token: identityToken
+          })
+        });
+        const data = await res.json();
+
+        if (data.error) {
+          showCyberToast('Unbind Error', data.error, 'error');
+          if (viewer) {
+            let out = `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+            out += ` <span style="color:#38bdf8; font-weight:800;">❌ DIRECT UNBIND EMAIL // ERROR</span>\n`;
+            out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+            out += ` <span style="color:#ef4444; font-weight:700;">⚠️ ${data.error}</span>\n`;
+            out += ` <span style="color:#e2e8f0;">Raw:</span> <span style="color:#94a3b8;">${JSON.stringify(data)}</span>\n`;
+            out += ` <span style="color:#e2e8f0;">⏱ Timestamp :</span> <span style="color:#94a3b8;">${timestamp}</span>\n`;
+            out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>`;
+            viewer.innerHTML = out;
+          }
+          return;
+        }
+
+        const resCode = data.result ?? -1;
+        if (resCode === 0) {
+          showCyberToast('Unbind Success', 'Direct unbind request executed successfully!', 'success');
+          if (viewer) {
+            let out = `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+            out += ` <span style="color:#38bdf8; font-weight:800;">❌ DIRECT UNBIND EMAIL // RESULT</span>\n`;
+            out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+            out += ` <span style="color:#22c55e; font-weight:800;">🎉 [✓] UNBIND REQUEST ACCEPTED BY GARENA!</span>\n`;
+            out += ` <span style="color:#e2e8f0;">📊 Result Code :</span> <span style="color:#22c55e; font-weight:700;">0 (Success)</span>\n`;
+            out += ` <span style="color:#e2e8f0;">⏱ Timestamp   :</span> <span style="color:#94a3b8;">${timestamp}</span>\n`;
+            out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>`;
+            viewer.innerHTML = out;
+          }
+        } else {
+          showCyberToast('Unbind Result', `Result Code: ${resCode}`, 'warning');
+          if (viewer) {
+            let out = `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+            out += ` <span style="color:#38bdf8; font-weight:800;">❌ DIRECT UNBIND EMAIL // RESULT</span>\n`;
+            out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+            out += ` <span style="color:#e2e8f0;">📊 Result Code :</span> <span style="color:#f59e0b; font-weight:700;">${resCode}</span>\n`;
+            out += ` <span style="color:#e2e8f0;">Raw:</span> <span style="color:#94a3b8;">${JSON.stringify(data)}</span>\n`;
+            out += ` <span style="color:#e2e8f0;">⏱ Timestamp   :</span> <span style="color:#94a3b8;">${timestamp}</span>\n`;
+            out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>`;
+            viewer.innerHTML = out;
+          }
+        }
+      } catch (e) {
+        showCyberToast('Request Failed', e.message, 'error');
       }
     }
 

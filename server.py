@@ -86,6 +86,141 @@ def cancel_bind_request(access_token):
         print("Error:", e)
         return {"error": str(e)}
 
+def unbind_email(access_token, identity_token):
+    """
+    Execute Unbind Email request directly on Garena connect server.
+    """
+    access_token = str(access_token or "").strip()
+    identity_token = str(identity_token or "").strip()
+    if not access_token:
+        return {"error": "access_token required"}
+    if not identity_token:
+        return {"error": "identity_token required"}
+
+    url = "https://100067.connect.garena.com/game/account_security/bind:create_unbind_request"
+    data = {
+        "app_id": "100067",
+        "access_token": access_token,
+        "identity_token": identity_token
+    }
+    headers = {
+        "User-Agent": "GarenaMSDK/4.0.30"
+    }
+
+    try:
+        response = requests.post(
+            url,
+            data=data,
+            headers=headers,
+            timeout=10
+        )
+        res_json = response.json()
+        print(f"\n{Colors.MAGENTA}●{'═' * 48}●{Colors.END}")
+        print(f" {Colors.CYAN}❌ UNBIND EMAIL MODULE{Colors.END}")
+        print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}")
+        print(f" {Colors.GREEN}[✓] Garena Response:{Colors.END} {res_json}")
+        res_code = res_json.get("result", -1)
+        err = res_json.get("error", "")
+        if res_code == 0:
+            print(f"    {Colors.GREEN}Result Code : 0 (Success / Unbind Requested){Colors.END}")
+        elif err:
+            print(f"    {Colors.RED}Error       : {err}{Colors.END}")
+        print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}\n")
+        return res_json
+    except Exception as e:
+        print("Error:", e)
+        return {"error": str(e)}
+
+def unbind_auto_start(access_token):
+    """
+    Stage 1: Auto Start for Unbind.
+    1. Checks bound email via get_bind_info.
+    2. Sends OTP to the bound email.
+    """
+    access_token = str(access_token or "").strip()
+    if not access_token:
+        return {"error": "access_token required", "success": False}
+
+    info = fetch_bind_info(access_token)
+    bound_email = str(info.get("email", "") or "").strip()
+    if not bound_email:
+        err_msg = "No currently bound email found! You cannot unbind an account without an existing bound email."
+        print(f" {Colors.RED}⚠️ Error: {err_msg}{Colors.END}")
+        return {"error": err_msg, "code": "NO_BOUND_EMAIL", "success": False}
+
+    print(f"\n{Colors.MAGENTA}●{'═' * 48}●{Colors.END}")
+    print(f" {Colors.CYAN}❌ UNBIND EMAIL // STAGE 1: INITIATING{Colors.END}")
+    print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}")
+    print(f" {Colors.WHITE}Bound Email Detected : {Colors.GREEN}{bound_email}{Colors.END}")
+    print(f" {Colors.WHITE}Sending OTP to Bound Email -> {bound_email}...{Colors.END}")
+
+    res = bind_send_otp(access_token, bound_email)
+    err = res.get("error") if isinstance(res, dict) else None
+    if err:
+        print(f" {Colors.RED}[!] Send OTP Error: {err}{Colors.END}")
+        print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}\n")
+        return {"error": f"Garena Error: {err}", "success": False, "bound_email": bound_email}
+
+    print(f" {Colors.GREEN}[✓] OTP Sent to Bound Email Successfully!{Colors.END}")
+    print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}\n")
+    return {
+        "success": True,
+        "stage": 1,
+        "bound_email": bound_email,
+        "result": res.get("result", 0) if isinstance(res, dict) else 0,
+        "message": f"OTP sent to {bound_email}. Please enter the OTP code to confirm unbinding."
+    }
+
+def unbind_auto_verify_and_execute(access_token, bound_email, otp):
+    """
+    Stage 2: Verify Identity OTP and immediately execute unbind request.
+    """
+    access_token = str(access_token or "").strip()
+    bound_email = str(bound_email or "").strip()
+    otp = str(otp or "").strip()
+
+    if not access_token or not bound_email or not otp:
+        return {"error": "access_token, bound_email, and otp required", "success": False}
+
+    print(f"\n{Colors.MAGENTA}●{'═' * 48}●{Colors.END}")
+    print(f" {Colors.CYAN}❌ UNBIND EMAIL // STAGE 2: VERIFY & UNBIND{Colors.END}")
+    print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}")
+    print(f" {Colors.WHITE}Verifying Identity OTP for ({bound_email})...{Colors.END}")
+
+    res_identity = bind_verify_identity(access_token, bound_email, otp)
+    identity_token = res_identity.get("identity_token") if isinstance(res_identity, dict) else None
+
+    if not identity_token:
+        err = res_identity.get("error", "Verification failed or invalid OTP") if isinstance(res_identity, dict) else "Verification failed"
+        print(f" {Colors.RED}[!] Identity Verification Failed: {err}{Colors.END}")
+        print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}\n")
+        return {"error": f"Identity Verification Failed: {err}", "success": False, "raw": res_identity}
+
+    print(f" {Colors.GREEN}[✓] Identity Token Extracted!{Colors.END}")
+    print(f" {Colors.WHITE}Executing create_unbind_request...{Colors.END}")
+
+    res_unbind = unbind_email(access_token, identity_token)
+    res_code = res_unbind.get("result", -1) if isinstance(res_unbind, dict) else -1
+
+    if res_code == 0:
+        return {
+            "success": True,
+            "stage": 2,
+            "result": 0,
+            "identity_token": identity_token,
+            "bound_email": bound_email,
+            "message": "Unbind request created successfully! Email unbind initiated."
+        }
+    else:
+        err = res_unbind.get("error", f"Unbind returned code {res_code}") if isinstance(res_unbind, dict) else "Unbind request failed"
+        return {
+            "success": False,
+            "error": str(err),
+            "result": res_code,
+            "identity_token": identity_token,
+            "raw": res_unbind
+        }
+
 def bind_send_otp(access_token, email, locale="en_PK", region="PK"):
     """Send OTP to email via Garena connect server."""
     access_token = str(access_token or "").strip()
@@ -1121,6 +1256,34 @@ class ProxyHandler(BaseHTTPRequestHandler):
             self.send_json(result)
             return
 
+        # Direct Garena Unbind Email Endpoints (No API Key Required)
+        if (
+            parsed.path.startswith("/api/bind/unbind") or
+            parsed.path.startswith("/api/proxy/bind/unbind") or
+            parsed.path in [
+                "/api/bind:create_unbind_request",
+                "/api/proxy/bind:create_unbind_request",
+                "/game/account_security/bind:create_unbind_request"
+            ]
+        ):
+            token, bound_email, new_email, otp, identity_token, verifier_token, step = extract_changebind_params({}, query_params)
+            if not token:
+                self.send_json({"error": "access_token required"}, status=400)
+                return
+
+            if "verify" in parsed.path or (otp and not identity_token):
+                result = unbind_auto_verify_and_execute(token, bound_email, otp)
+                self.send_json(result)
+                return
+            elif "start" in parsed.path or (not otp and not identity_token):
+                result = unbind_auto_start(token)
+                self.send_json(result)
+                return
+            else:
+                result = unbind_email(token, identity_token)
+                self.send_json(result)
+                return
+
         # Upstream proxy endpoint
         if parsed.path.startswith("/api/proxy"):
             self.handle_proxy("GET")
@@ -1229,6 +1392,36 @@ class ProxyHandler(BaseHTTPRequestHandler):
             )
             self.send_json(result)
             return
+
+        # Direct Garena Unbind Email Endpoints (No API Key Required)
+        if (
+            parsed.path.startswith("/api/bind/unbind") or
+            parsed.path.startswith("/api/proxy/bind/unbind") or
+            parsed.path in [
+                "/api/bind:create_unbind_request",
+                "/api/proxy/bind:create_unbind_request",
+                "/game/account_security/bind:create_unbind_request"
+            ]
+        ):
+            data = self._read_body_json()
+            query_params = urllib.parse.parse_qs(parsed.query)
+            token, bound_email, new_email, otp, identity_token, verifier_token, step = extract_changebind_params(data, query_params)
+            if not token:
+                self.send_json({"error": "access_token required"}, status=400)
+                return
+
+            if "verify" in parsed.path or (otp and not identity_token):
+                result = unbind_auto_verify_and_execute(token, bound_email, otp)
+                self.send_json(result)
+                return
+            elif "start" in parsed.path or (not otp and not identity_token):
+                result = unbind_auto_start(token)
+                self.send_json(result)
+                return
+            else:
+                result = unbind_email(token, identity_token)
+                self.send_json(result)
+                return
 
         # 1. USER AUTHENTICATION: REGISTER
         if parsed.path == "/api/auth/register":
@@ -1715,6 +1908,40 @@ class ProxyHandler(BaseHTTPRequestHandler):
             )
             self.send_json(result)
             return
+
+        # Direct Garena Unbind Execution (Zero API Key Requirement)
+        if (
+            endpoint.startswith("/bind/unbind") or
+            endpoint in [
+                "/bind:create_unbind_request",
+                "/game/account_security/bind:create_unbind_request"
+            ]
+        ):
+            bdata = {}
+            if method == "POST":
+                content_length = int(self.headers.get("Content-Length", 0))
+                if content_length > 0:
+                    try:
+                        bdata = json.loads(self.rfile.read(content_length).decode('utf-8'))
+                    except Exception:
+                        pass
+            token, bound_email, new_email, otp, identity_token, verifier_token, step = extract_changebind_params(bdata, query_params)
+            if not token:
+                self.send_json({"error": "access_token required"}, status=400)
+                return
+
+            if "verify" in endpoint or (otp and not identity_token):
+                result = unbind_auto_verify_and_execute(token, bound_email, otp)
+                self.send_json(result)
+                return
+            elif "start" in endpoint or (not otp and not identity_token):
+                result = unbind_auto_start(token)
+                self.send_json(result)
+                return
+            else:
+                result = unbind_email(token, identity_token)
+                self.send_json(result)
+                return
 
         # Security check for endpoints requiring API Key
         if endpoint in ["/garena/single_unsubscribe", "/bind/single_unsubscribe"]:
