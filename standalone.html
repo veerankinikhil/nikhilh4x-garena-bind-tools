@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <title>NIKHILH4X — Elite Free Fire Cyber Defense & Security Command Center</title>
   
   <!-- Fonts -->
@@ -68,13 +68,24 @@
       -webkit-font-smoothing: antialiased;
     }
 
+    html {
+      width: 100%;
+      max-width: 100vw;
+      overflow-x: hidden;
+      -webkit-text-size-adjust: 100%;
+    }
+
     body {
       background-color: var(--bg-void);
       color: var(--text-main);
       font-family: 'Outfit', sans-serif;
       min-height: 100vh;
+      width: 100%;
+      max-width: 100vw;
       overflow-x: hidden;
       position: relative;
+      touch-action: pan-y;
+      -webkit-font-smoothing: antialiased;
     }
 
     /* Tactical Scanlines & Cyber Matrix Overlay */
@@ -417,23 +428,28 @@
     }
 
     .hero-content {
-      position: static;
-      max-width: 1400px;
+      position: relative;
+      z-index: 2;
+      max-width: 960px;
       margin: 0 auto;
-      padding: 3.5rem 2rem;
-      display: grid;
-      grid-template-columns: 1.15fr 0.85fr;
+      padding: 3.5rem 1.5rem;
+      display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 2.5rem;
+      text-align: center;
       width: 100%;
-      pointer-events: none;
     }
 
     .hero-left {
       position: relative;
       z-index: 2;
-      pointer-events: auto;
-      max-width: 680px;
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
     }
 
     .hero-3d-hint {
@@ -673,136 +689,97 @@
       letter-spacing: 1px;
     }
 
-    /* --- TACTICAL CYBER WAR-ROOM TERMINAL & HACKER HUD STYLES --- */
-    .hero-right {
-      position: relative;
-      z-index: 2;
-      pointer-events: auto;
-      display: flex;
-      justify-content: flex-end;
+    /* --- TRANSACTION LEDGER & ORDER TELEMETRY STYLES --- */
+    .tx-cards-mobile, .orders-cards-mobile {
+      display: none;
+      flex-direction: column;
+      gap: 0.75rem;
       width: 100%;
-    }
-
-    .cyber-terminal-card {
-      width: 100%;
-      max-width: 480px;
-      background: rgba(3, 7, 16, 0.88);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border: 1px solid rgba(0, 242, 254, 0.35);
-      border-radius: var(--radius-md);
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(0, 242, 254, 0.2);
-      overflow: hidden;
-      position: relative;
-    }
-
-    .cyber-terminal-card::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; right: 0; height: 1px;
-      background: linear-gradient(90deg, transparent, var(--cyber-cyan), #00ff66, transparent);
-    }
-
-    .terminal-header {
-      background: rgba(5, 12, 28, 0.95);
-      padding: 0.65rem 1rem;
-      border-bottom: 1px solid rgba(0, 242, 254, 0.2);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem;
-    }
-
-    .terminal-dots {
-      display: flex;
-      gap: 6px;
-    }
-
-    .dot-red, .dot-yellow, .dot-green {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-    }
-    .dot-red { background: #ef4444; box-shadow: 0 0 6px rgba(239, 68, 68, 0.6); }
-    .dot-yellow { background: #f59e0b; box-shadow: 0 0 6px rgba(245, 158, 11, 0.6); }
-    .dot-green { background: #10b981; box-shadow: 0 0 6px rgba(16, 185, 129, 0.6); }
-
-    .terminal-title {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--cyber-cyan);
-      letter-spacing: 1px;
-    }
-
-    .terminal-status {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.68rem;
-      color: var(--cyber-green);
-      display: flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .terminal-body {
-      padding: 1rem 1.1rem;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.76rem;
-      line-height: 1.6;
-      color: #94a3b8;
-      height: 185px;
+      max-height: 280px;
       overflow-y: auto;
-      background: rgba(2, 5, 12, 0.94);
-      position: relative;
+      box-sizing: border-box;
     }
 
-    .t-line {
-      margin-bottom: 0.35rem;
-      word-break: break-all;
+    .orders-cards-mobile {
+      max-height: 380px;
     }
 
-    .t-prompt {
-      color: var(--cyber-green);
-      font-weight: 700;
-      margin-right: 6px;
-    }
-
-    .t-info { color: var(--cyber-cyan); }
-    .t-success { color: var(--cyber-green); }
-    .t-warn { color: var(--cyber-amber); }
-    .t-stream {
-      color: #fff;
-      font-weight: 700;
-      animation: pulseText 1.5s infinite;
-    }
-
-    .terminal-actions {
-      padding: 0.65rem 0.85rem;
-      background: rgba(5, 12, 28, 0.95);
-      border-top: 1px solid rgba(0, 242, 254, 0.15);
-      display: flex;
-      gap: 0.5rem;
-      flex-wrap: wrap;
-    }
-
-    .t-btn {
-      background: rgba(0, 242, 254, 0.08);
-      border: 1px solid rgba(0, 242, 254, 0.3);
-      color: var(--cyber-cyan);
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.68rem;
-      font-weight: 700;
-      padding: 0.35rem 0.65rem;
+    .tx-card {
+      background: rgba(3, 7, 16, 0.94);
+      border: 1px solid rgba(0, 242, 254, 0.28);
       border-radius: var(--radius-sm);
-      cursor: pointer;
+      padding: 0.85rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      width: 100%;
+      box-sizing: border-box;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.6);
       transition: all 0.2s ease;
     }
 
-    .t-btn:hover {
-      background: rgba(0, 242, 254, 0.22);
+    .tx-card:hover {
       border-color: var(--cyber-cyan);
-      box-shadow: 0 0 10px rgba(0, 242, 254, 0.4);
-      color: #fff;
+      box-shadow: 0 0 15px rgba(0, 242, 254, 0.2);
+    }
+
+    .tx-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 0.5rem;
+    }
+
+    .tx-card-id {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--cyber-cyan);
+      background: rgba(0, 242, 254, 0.1);
+      padding: 0.15rem 0.45rem;
+      border-radius: 3px;
+      border: 1px solid rgba(0, 242, 254, 0.25);
+    }
+
+    .tx-card-amount {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+    }
+
+    .tx-card-desc {
+      font-size: 0.86rem;
+      color: #e2e8f0;
+      line-height: 1.4;
+      word-break: break-word;
+    }
+
+    .tx-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      font-family: 'JetBrains Mono', monospace;
+      padding-top: 0.35rem;
+      border-top: 1px dashed rgba(255, 255, 255, 0.08);
+    }
+
+    .tx-table-container, .orders-table-container {
+      width: 100%;
+      overflow-x: auto;
+      max-height: 260px;
+      border: 1px solid rgba(0, 242, 254, 0.2);
+      border-radius: var(--radius-sm);
+      background: rgba(3, 7, 16, 0.7);
+      -webkit-overflow-scrolling: touch;
+      box-sizing: border-box;
+    }
+
+    .orders-table-container {
+      max-height: 380px;
     }
 
     /* Terminal Tool Card & Code Viewer */
@@ -1763,38 +1740,78 @@
         box-shadow: 0 0 10px var(--cyber-cyan);
       }
 
-      /* Header */
+      /* Header on Mobile (Strict No-Overflow Compact Fit) */
       header {
         top: 6px;
         padding: 0 0.5rem;
+        width: 100%;
+        max-width: 100vw;
+        box-sizing: border-box;
       }
       .header-inner {
-        padding: 0.45rem 0.75rem;
+        padding: 0.38rem 0.55rem;
+        gap: 0.35rem;
+        justify-content: space-between;
+        max-width: 100%;
+        box-sizing: border-box;
+      }
+      .brand {
+        gap: 0.45rem;
+        flex-shrink: 0;
       }
       .brand-shield {
-        width: 34px;
-        height: 34px;
-        font-size: 1.05rem;
+        width: 28px;
+        height: 28px;
+        font-size: 0.95rem;
+        flex-shrink: 0;
       }
       .brand-text h1 {
-        font-size: 1.05rem;
+        font-size: 0.95rem;
+        letter-spacing: 0.5px;
+      }
+      .brand-text h1 span.tag {
+        font-size: 0.55rem;
+        padding: 0.1rem 0.3rem;
       }
       .brand-text span.sub {
-        font-size: 0.6rem;
+        display: none !important;
       }
       nav.main-nav {
-        display: none;
+        display: none !important;
+      }
+      .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        flex-shrink: 0;
       }
       .wallet-chip {
-        padding: 0.35rem 0.65rem;
-        gap: 0.4rem;
+        padding: 0.32rem 0.55rem;
+        gap: 0.35rem;
+        flex-shrink: 0;
+      }
+      .wallet-chip-icon {
+        font-size: 0.95rem;
       }
       .wallet-chip-balance {
-        font-size: 0.82rem;
+        font-size: 0.8rem;
+        font-weight: 800;
+      }
+      .wallet-chip-label {
+        display: none !important;
       }
       .admin-btn {
-        padding: 0.35rem 0.65rem;
+        padding: 0.32rem 0.55rem;
         font-size: 0.75rem;
+        flex-shrink: 0;
+      }
+
+      /* Responsive Transaction & Orders Views */
+      .tx-cards-mobile, .orders-cards-mobile {
+        display: flex !important;
+      }
+      .tx-table-container, .orders-table-container {
+        display: none !important;
       }
 
       /* Hero Section */
@@ -1823,7 +1840,7 @@
         padding: 0.2rem 0.45rem;
       }
       .hero-left > .hero-heading {
-        font-size: 2.2rem !important;
+        font-size: 2.1rem !important;
         letter-spacing: 1.5px;
         line-height: 1.1;
         margin-bottom: 0.35rem;
@@ -1835,7 +1852,7 @@
         margin-bottom: 0.65rem;
       }
       .hero-left > .hero-desc {
-        font-size: 0.86rem !important;
+        font-size: 0.85rem !important;
         line-height: 1.5;
         margin-bottom: 0.75rem;
         padding: 0 0.35rem;
@@ -1869,28 +1886,6 @@
       }
       .telemetry-lbl {
         font-size: 0.62rem;
-      }
-
-      /* Hero Right Terminal Card on Mobile */
-      .hero-right {
-        margin-top: 0.5rem;
-      }
-      .cyber-terminal-card {
-        max-width: 100%;
-      }
-      .terminal-body {
-        height: 130px;
-        padding: 0.6rem 0.75rem;
-        font-size: 0.72rem;
-      }
-      .terminal-actions {
-        padding: 0.4rem 0.5rem;
-        gap: 0.3rem;
-        justify-content: center;
-      }
-      .t-btn {
-        font-size: 0.62rem;
-        padding: 0.28rem 0.45rem;
       }
 
       /* Main & Services */
@@ -2050,7 +2045,7 @@
       <div class="hero-left">
         <div class="telemetry-row">
           <div class="telemetry-tag"><span class="live-dot"></span> SYSTEM: OPERATIONAL</div>
-          <div class="telemetry-tag">DEFCON 1</div>
+          <div class="telemetry-tag">ENCRYPTION: ACTIVE</div>
           <div class="telemetry-tag">CIPHER: AES-256-GCM</div>
         </div>
 
@@ -2094,35 +2089,6 @@
           <div class="telemetry-item">
             <div class="telemetry-val">100%</div>
             <div class="telemetry-lbl">SSL Encrypted</div>
-          </div>
-        </div>
-      </div>
-
-      <!-- TACTICAL CYBER HACKING WAR-ROOM TERMINAL (HERO RIGHT) -->
-      <div class="hero-right">
-        <div class="cyber-terminal-card">
-          <div class="terminal-header">
-            <div class="terminal-dots">
-              <span class="dot-red"></span>
-              <span class="dot-yellow"></span>
-              <span class="dot-green"></span>
-            </div>
-            <div class="terminal-title">NIKHILH4X WAR-ROOM // DEFCON-1</div>
-            <div class="terminal-status"><span class="live-dot"></span> PROBE ACTIVE</div>
-          </div>
-          <div class="terminal-body" id="heroLiveTerminal">
-            <div class="t-line"><span class="t-prompt">root@nikhilh4x:~#</span> ./start_defense_mesh.sh --stealth</div>
-            <div class="t-line t-info">[+] RESOLVING GARENA RECON MESH (ASIA-PACIFIC)...</div>
-            <div class="t-line t-success">[✓] NODE [FF-IND-MUMBAI] 103.255.45.19:443 — LATENCY: 12ms</div>
-            <div class="t-line t-success">[✓] NODE [GARENA-SG-GATEWAY] 128.199.112.4:443 — CONNECTED</div>
-            <div class="t-line t-warn">[!] 1,420 ACCOUNT RECOVERY REQUESTS IN FLIGHT</div>
-            <div class="t-line t-info">[+] CIPHER: AES-256-GCM / CURVE25519 ROTATING HOURLY</div>
-            <div class="t-line t-stream" id="heroStreamLine">> AWAITING COMMAND INJECTION...</div>
-          </div>
-          <div class="terminal-actions">
-            <button class="t-btn" onclick="runHeroPing()">⚡ PING NODES</button>
-            <button class="t-btn" onclick="runHeroCipherCheck()">🔒 VERIFY CIPHER</button>
-            <button class="t-btn" onclick="triggerCyberEmpBurst()">💥 EXPLOIT PULSE</button>
           </div>
         </div>
       </div>
@@ -2771,8 +2737,18 @@
           </a>
         </div>
 
-        <h4 style="font-size: 1.05rem; font-weight: 800; color: #fff; font-family: 'Chakra Petch', sans-serif; margin-bottom: 0.5rem; letter-spacing: 0.5px;">TRANSACTION LEDGER</h4>
-        <div style="overflow-x: auto; max-height: 250px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
+          <h4 style="font-size: 1.05rem; font-weight: 800; color: #fff; font-family: 'Chakra Petch', sans-serif; letter-spacing: 0.5px; margin: 0;">TRANSACTION LEDGER</h4>
+          <span style="font-size: 0.72rem; color: var(--cyber-cyan); font-family: 'JetBrains Mono', monospace; font-weight: 700;">● REALTIME LEDGER</span>
+        </div>
+
+        <!-- Mobile Card Ledger (100% Covered Right Side, Zero Overflow) -->
+        <div class="tx-cards-mobile" id="txCardsMobile">
+          <!-- Rendered via JS -->
+        </div>
+
+        <!-- Desktop Table Ledger -->
+        <div class="tx-table-container">
           <table class="tx-table" id="txTable">
             <thead>
               <tr>
@@ -2810,7 +2786,13 @@
           <button class="admin-btn" onclick="fetchOrders()">🔄 Refresh Telemetry</button>
         </div>
 
-        <div style="overflow-x: auto;">
+        <!-- Mobile Orders Cards (100% Covered Right Side, No Cutoff) -->
+        <div class="orders-cards-mobile" id="ordersCardsMobile">
+          <div style="text-align: center; color: var(--text-dim); padding: 1.5rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;">Loading telemetry...</div>
+        </div>
+
+        <!-- Desktop Orders Table -->
+        <div class="orders-table-container">
           <table class="orders-table">
             <thead>
               <tr>
@@ -2901,7 +2883,7 @@
             </div>
           </div>
 
-          <div style="overflow-x: auto; max-height: 480px;">
+          <div class="orders-table-container" style="max-height: 480px;">
             <table class="orders-table">
               <thead>
                 <tr>
@@ -3237,40 +3219,7 @@
 
       dragVelocity.x += (Math.random() - 0.5) * 0.18;
       dragVelocity.y += 0.12;
-
-      addHeroTerminalLine('[!] EXPLOIT INJECTION VECTOR DISCHARGED (SIGNAL BURST 100%)', 't-warn');
-      showCyberToast('Exploit Pulse Injected', 'Garena SSO auth mesh intercepted.', 'success');
-    }
-
-    // Live War-Room Terminal Helpers
-    function addHeroTerminalLine(text, cssClass = 't-info') {
-      const term = document.getElementById('heroLiveTerminal');
-      if (!term) return;
-      const line = document.createElement('div');
-      line.className = `t-line ${cssClass}`;
-      line.textContent = text;
-      term.appendChild(line);
-      term.scrollTop = term.scrollHeight;
-    }
-
-    function runHeroPing() {
-      addHeroTerminalLine('[>] DISPATCHING ICMP PROBE TO GARENA TARGET NODES...', 't-info');
-      setTimeout(() => {
-        addHeroTerminalLine('[✓] FF-INDIA (MUMBAI) 103.255.45.19:443 — 11ms [0% LOSS]', 't-success');
-        addHeroTerminalLine('[✓] GARENA-SG (HQ) 128.199.112.4:443 — 24ms [0% LOSS]', 't-success');
-        addHeroTerminalLine('[✓] TOKYO-EAST 139.162.88.2:443 — 48ms [0% LOSS]', 't-success');
-        showCyberToast('Ping Complete', 'All 6 Garena target nodes operating at 0% packet loss.', 'success');
-      }, 350);
-    }
-
-    function runHeroCipherCheck() {
-      addHeroTerminalLine('[>] VERIFYING TLS-1.3 SESSION INTEGRITY MATRIX...', 't-info');
-      setTimeout(() => {
-        addHeroTerminalLine('[✓] CIPHER: ECDHE-RSA-AES256-GCM-SHA384 ACTIVE', 't-success');
-        addHeroTerminalLine('[✓] HARDWARE FINGERPRINT SPOOF: DALVIK/2.1.0 (ANDROID 14)', 't-success');
-        addHeroTerminalLine('[✓] GARENA RATE-LIMIT BYPASS: READY FOR BIND EXPLOITS', 't-success');
-        showCyberToast('Cipher Verified', 'Cryptographic tunnel secured with zero leaks.', 'success');
-      }, 350);
+      showCyberToast('Cyber Core Pulsed', '3D Cryptographic matrix energized.', 'success');
     }
 
     function renderCyberUniverseLoop() {
@@ -3520,9 +3469,12 @@
 
     function renderWalletUI() {
       const balanceText = `${currentWallet.credits} Credits`;
-      document.getElementById('headerCreditsDisplay').textContent = balanceText;
-      document.getElementById('heroCreditsSpan').textContent = currentWallet.credits;
-      document.getElementById('modalWalletBalance').textContent = balanceText;
+      const headerBal = document.getElementById('headerCreditsDisplay');
+      if (headerBal) headerBal.textContent = balanceText;
+      const heroSpan = document.getElementById('heroCreditsSpan');
+      if (heroSpan) heroSpan.textContent = currentWallet.credits;
+      const modalBal = document.getElementById('modalWalletBalance');
+      if (modalBal) modalBal.textContent = balanceText;
       
       const n1 = document.getElementById('noticeCredits1');
       if (n1) n1.textContent = balanceText;
@@ -3532,26 +3484,50 @@
       if (adminBal) adminBal.textContent = currentWallet.credits;
 
       const tbody = document.getElementById('txTableBody');
-      if (!tbody) return;
+      const cardsContainer = document.getElementById('txCardsMobile');
 
       if (!currentWallet.transactions || currentWallet.transactions.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-dim); padding: 1.5rem; font-family: 'JetBrains Mono', monospace;">No transaction history recorded.</td></tr>`;
+        if (tbody) tbody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-dim); padding: 1.5rem; font-family: 'JetBrains Mono', monospace;">No transaction history recorded.</td></tr>`;
+        if (cardsContainer) cardsContainer.innerHTML = `<div style="text-align: center; color: var(--text-dim); padding: 1.5rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;">No transaction history recorded.</div>`;
         return;
       }
 
-      tbody.innerHTML = currentWallet.transactions.map(tx => {
-        const isCredit = tx.amount > 0;
-        const color = isCredit ? 'var(--cyber-green)' : '#ef4444';
-        const sign = isCredit ? '+' : '';
-        return `
-          <tr>
-            <td style="font-size: 0.8rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace;">${tx.timestamp}</td>
-            <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--cyber-cyan);">${tx.id}</td>
-            <td style="font-weight: 800; color: ${color}; font-family: 'JetBrains Mono', monospace;">${sign}${tx.amount} 💎</td>
-            <td style="font-size: 0.85rem;">${tx.description}</td>
-          </tr>
-        `;
-      }).join('');
+      if (tbody) {
+        tbody.innerHTML = currentWallet.transactions.map(tx => {
+          const isCredit = tx.amount > 0;
+          const color = isCredit ? 'var(--cyber-green)' : '#ef4444';
+          const sign = isCredit ? '+' : '';
+          return `
+            <tr>
+              <td style="font-size: 0.8rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace;">${tx.timestamp}</td>
+              <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: var(--cyber-cyan);">${tx.id}</td>
+              <td style="font-weight: 800; color: ${color}; font-family: 'JetBrains Mono', monospace;">${sign}${tx.amount} 💎</td>
+              <td style="font-size: 0.85rem;">${tx.description}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      if (cardsContainer) {
+        cardsContainer.innerHTML = currentWallet.transactions.map(tx => {
+          const isCredit = tx.amount > 0;
+          const color = isCredit ? 'var(--cyber-green)' : '#ef4444';
+          const sign = isCredit ? '+' : '';
+          return `
+            <div class="tx-card">
+              <div class="tx-card-header">
+                <span class="tx-card-id">${tx.id}</span>
+                <span class="tx-card-amount" style="color: ${color};">${sign}${tx.amount} 💎</span>
+              </div>
+              <div class="tx-card-desc">${tx.description}</div>
+              <div class="tx-card-footer">
+                <span>🕒 ${tx.timestamp}</span>
+                <span style="color: var(--cyber-cyan); font-weight: 700;">● RECORDED</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
     }
 
     // --- PURCHASE DIAMONDS VIA TELEGRAM ---
@@ -3737,6 +3713,7 @@
     // --- 11. ORDERS TRACKER API ---
     async function fetchOrders() {
       const tbody = document.getElementById('ordersTableBody');
+      const cardsContainer = document.getElementById('ordersCardsMobile');
       try {
         const res = await fetch(`${BASE_URL}/api/orders`);
         const json = await res.json();
@@ -3745,35 +3722,72 @@
           renderOrdersTable(currentOrders);
         }
       } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: #ef4444; font-family: 'JetBrains Mono', monospace;">Telemetry error: ${err.message}</td></tr>`;
+        if (tbody) tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: #ef4444; font-family: 'JetBrains Mono', monospace;">Telemetry error: ${err.message}</td></tr>`;
+        if (cardsContainer) cardsContainer.innerHTML = `<div style="text-align: center; color: #ef4444; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; padding: 1.5rem;">Telemetry error: ${err.message}</div>`;
       }
     }
 
     function renderOrdersTable(orders) {
       const tbody = document.getElementById('ordersTableBody');
+      const cardsContainer = document.getElementById('ordersCardsMobile');
+
       if (!orders || orders.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-dim); padding: 2.5rem; font-family: 'JetBrains Mono', monospace;">No active security requests found in session queue.</td></tr>`;
+        if (tbody) tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-dim); padding: 2.5rem; font-family: 'JetBrains Mono', monospace;">No active security requests found in session queue.</td></tr>`;
+        if (cardsContainer) cardsContainer.innerHTML = `<div style="text-align: center; color: var(--text-dim); padding: 2rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;">No active security requests found in session queue.</div>`;
         return;
       }
 
-      tbody.innerHTML = orders.map(o => {
-        let badgeClass = 'status-pending';
-        if (o.status === 'Processing') badgeClass = 'status-processing';
-        if (o.status === 'Completed') badgeClass = 'status-completed';
-        if (o.status === 'Rejected') badgeClass = 'status-rejected';
+      // Desktop Table Render
+      if (tbody) {
+        tbody.innerHTML = orders.map(o => {
+          let badgeClass = 'status-pending';
+          if (o.status === 'Processing') badgeClass = 'status-processing';
+          if (o.status === 'Completed') badgeClass = 'status-completed';
+          if (o.status === 'Rejected') badgeClass = 'status-rejected';
 
-        return `
-          <tr>
-            <td style="font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--cyber-cyan);">${o.id}</td>
-            <td style="font-weight: 700; font-family: 'Chakra Petch', sans-serif;">${o.service_name}</td>
-            <td style="font-family: 'JetBrains Mono', monospace;">${o.account_uid}</td>
-            <td style="font-size: 0.8rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace;">${o.created_at}</td>
-            <td style="font-weight: 800; color: var(--cyber-cyan); font-family: 'JetBrains Mono', monospace;">💎 ${o.credits}</td>
-            <td><span class="status-badge ${badgeClass}">${o.status}</span></td>
-            <td style="font-size: 0.85rem; color: #cbd5e1;">${o.admin_notes || '—'}</td>
-          </tr>
-        `;
-      }).join('');
+          return `
+            <tr>
+              <td style="font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--cyber-cyan);">${o.id}</td>
+              <td style="font-weight: 700; font-family: 'Chakra Petch', sans-serif;">${o.service_name}</td>
+              <td style="font-family: 'JetBrains Mono', monospace;">${o.account_uid}</td>
+              <td style="font-size: 0.8rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace;">${o.created_at}</td>
+              <td style="font-weight: 800; color: var(--cyber-cyan); font-family: 'JetBrains Mono', monospace;">💎 ${o.credits}</td>
+              <td><span class="status-badge ${badgeClass}">${o.status}</span></td>
+              <td style="font-size: 0.85rem; color: #cbd5e1;">${o.admin_notes || '—'}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // Mobile Card Render (Full Width, 100% Covered Right Side, No Cutoff)
+      if (cardsContainer) {
+        cardsContainer.innerHTML = orders.map(o => {
+          let badgeClass = 'status-pending';
+          if (o.status === 'Processing') badgeClass = 'status-processing';
+          if (o.status === 'Completed') badgeClass = 'status-completed';
+          if (o.status === 'Rejected') badgeClass = 'status-rejected';
+
+          return `
+            <div class="tx-card">
+              <div class="tx-card-header">
+                <span class="tx-card-id">${o.id}</span>
+                <span class="status-badge ${badgeClass}">${o.status}</span>
+              </div>
+              <div style="font-size: 0.95rem; font-weight: 800; font-family: 'Chakra Petch', sans-serif; color: #fff; margin-top: 0.2rem;">
+                ${o.service_name}
+              </div>
+              <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; color: var(--cyber-cyan);">
+                Target UID: ${o.account_uid}
+              </div>
+              <div class="tx-card-footer">
+                <span>🕒 ${o.created_at}</span>
+                <span style="font-weight: 800; color: var(--cyber-cyan);">💎 ${o.credits} CREDITS</span>
+              </div>
+              ${o.admin_notes ? `<div style="font-size: 0.78rem; color: #facc15; font-family: 'JetBrains Mono', monospace; background: rgba(245, 158, 11, 0.1); padding: 0.35rem 0.6rem; border-radius: 3px; border: 1px solid rgba(245, 158, 11, 0.3);">Remarks: ${o.admin_notes}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
     }
 
     // --- 12. ADMIN DASHBOARD API ---
