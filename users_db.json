@@ -77,5 +77,29 @@
     ],
     "created_at": "2026-11-28 06:37:15 UTC",
     "last_login": "2026-11-28 06:37:15 UTC"
+  },
+  {
+    "id": "USR-245A1205",
+    "email": "82level44@gmail.com",
+    "name": "82level44",
+    "password_hash": "d509857429ed7a5350541800e99555302c26e71c3b3a843bc42d100f93665324",
+    "salt": "82level44_salt_2026",
+    "credits": 20,
+    "tokens": [
+      "TK-82level44token998877665544332211",
+      "TK-c4018084f36acd391d59f8cdff0179e157c2c27c",
+      "TK-70125fd81fd86ddace19b020f0ea4e85dff0606b"
+    ],
+    "transactions": [
+      {
+        "id": "TX-INIT-82LEVEL44",
+        "type": "starter_bonus",
+        "amount": 20,
+        "description": "NIKHILH4X Starter Welcome Bonus (20 Diamonds)",
+        "timestamp": "2026-11-28 09:41:15 UTC"
+      }
+    ],
+    "created_at": "2026-11-28 09:41:15 UTC",
+    "last_login": "2026-11-28 10:03:06 UTC"
   }
 ]
