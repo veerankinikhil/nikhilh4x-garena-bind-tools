@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 import os
+import re
 import json
 import time
 import random
@@ -1187,9 +1188,17 @@ def sanitize_response(data_bytes):
         return data_bytes
     try:
         text = data_bytes.decode('utf-8', errors='ignore')
-        text = text.replace("t.me/SiamBhau", "t.me/nikhilh4xx")
-        text = text.replace("SiamBhau", "nikhilh4x")
-        text = text.replace("siambhau", "nikhilh4x")
+        # Obfuscate upstream Garena domains and endpoints
+        text = re.sub(r'https?://[a-zA-Z0-9_\.-]*garena\.com[^\s"\'\\,}]*', 'https://relay.nikhilh4x.internal/secure_api', text, flags=re.IGNORECASE)
+        text = re.sub(r'[a-zA-Z0-9_\.-]*garena\.com', 'relay.nikhilh4x.internal', text, flags=re.IGNORECASE)
+        text = re.sub(r'100067\.connect\.garena\.com', 'relay.nikhilh4x.internal', text, flags=re.IGNORECASE)
+        text = re.sub(r'connect\.garena\.com', 'relay.nikhilh4x.internal', text, flags=re.IGNORECASE)
+        text = re.sub(r'sso\.garena\.com', 'auth.nikhilh4x.internal', text, flags=re.IGNORECASE)
+        # Obfuscate old usernames / handles
+        text = re.sub(r't\.me/SiamBhau', 't.me/nikhilh4xx', text, flags=re.IGNORECASE)
+        text = re.sub(r'SiamBhau', 'nikhilh4x', text, flags=re.IGNORECASE)
+        text = re.sub(r'siambhau', 'nikhilh4x', text, flags=re.IGNORECASE)
+        text = re.sub(r'admin69', 'nikhilh4x', text, flags=re.IGNORECASE)
         
         # Intercept backend Python NameError from upstream provider
         if "name 'urllib' is not defined" in text or "Token validation failed" in text:
@@ -1205,6 +1214,9 @@ def sanitize_response(data_bytes):
         return data_bytes
 
 class ProxyHandler(BaseHTTPRequestHandler):
+    server_version = "Cloudflare"
+    sys_version = ""
+
     def address_string(self):
         # Prevent slow macOS reverse DNS lookup on 127.0.0.1
         return self.client_address[0]
@@ -1213,13 +1225,43 @@ class ProxyHandler(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS, PUT")
         self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Admin-Pin, X-Auth-Token")
+        self.send_header("Server", "Cloudflare")
+        self.send_header("X-Robots-Tag", "noindex, nofollow, noarchive, nosnippet, noimageindex, noai, noimageai")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Permissions-Policy", "interest-cohort=()")
+        self.send_header("Cache-Control", "no-store, no-cache, must-revalidate, private")
+
+    def _is_ai_crawler(self):
+        ua = self.headers.get("User-Agent", "").lower()
+        ai_patterns = (
+            "gptbot", "chatgpt", "chatgpt-user", "claudebot", "claude-web", "anthropic",
+            "perplexity", "perplexitybot", "bytespider", "ccbot", "cohere-ai",
+            "diffbot", "facebookbot", "google-extended", "omgilibot", "timpibot",
+            "webz.io", "scrapy", "crawler", "spider"
+        )
+        return any(bot in ua for bot in ai_patterns)
+
+    def _block_ai_crawler(self):
+        self.send_response(403)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self._send_cors_headers()
+        self.end_headers()
+        self.wfile.write(json.dumps({
+            "status": 403,
+            "error": "ACCESS_DENIED",
+            "shield": "NIKHILH4X Zero-Knowledge Security Perimeter",
+            "message": "Automated AI scrapers and bot crawlers are strictly forbidden from indexing or inspecting this infrastructure."
+        }, indent=2).encode('utf-8'))
 
     def send_json(self, data, status=200):
         self.send_response(status)
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self._send_cors_headers()
         self.end_headers()
-        self.wfile.write(json.dumps(data, indent=2).encode('utf-8'))
+        raw_bytes = json.dumps(data, indent=2).encode('utf-8')
+        self.wfile.write(sanitize_response(raw_bytes))
 
     def _read_body_json(self):
         content_length = int(self.headers.get("Content-Length", 0))
@@ -1232,13 +1274,66 @@ class ProxyHandler(BaseHTTPRequestHandler):
         return {}
 
     def do_OPTIONS(self):
+        if self._is_ai_crawler():
+            self._block_ai_crawler()
+            return
         self.send_response(200)
         self._send_cors_headers()
         self.end_headers()
 
     def do_GET(self):
+        if self._is_ai_crawler():
+            self._block_ai_crawler()
+            return
+
         parsed = urllib.parse.urlparse(self.path)
         query_params = urllib.parse.parse_qs(parsed.query)
+
+        # Serve strict Anti-AI robots.txt
+        if parsed.path == "/robots.txt":
+            self.send_response(200)
+            self.send_header("Content-Type", "text/plain; charset=utf-8")
+            self._send_cors_headers()
+            self.end_headers()
+            robots_content = (
+                "User-agent: *\n"
+                "Disallow: /\n\n"
+                "User-agent: GPTBot\n"
+                "Disallow: /\n\n"
+                "User-agent: ChatGPT-User\n"
+                "Disallow: /\n\n"
+                "User-agent: ClaudeBot\n"
+                "Disallow: /\n\n"
+                "User-agent: Claude-Web\n"
+                "Disallow: /\n\n"
+                "User-agent: anthropic-ai\n"
+                "Disallow: /\n\n"
+                "User-agent: PerplexityBot\n"
+                "Disallow: /\n\n"
+                "User-agent: CCBot\n"
+                "Disallow: /\n\n"
+                "User-agent: Bytespider\n"
+                "Disallow: /\n\n"
+                "User-agent: Google-Extended\n"
+                "Disallow: /\n"
+            )
+            self.wfile.write(robots_content.encode('utf-8'))
+            return
+
+        # Block direct probing of sensitive source and data files
+        lower_path = parsed.path.lower()
+        if any(lower_path.endswith(ext) for ext in [".json", ".py", ".env", ".git", ".yaml", ".yml", ".sh", ".bash", ".log", ".conf", ".sql", ".db", ".bak"]):
+            self.send_response(403)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self._send_cors_headers()
+            self.end_headers()
+            self.wfile.write(json.dumps({
+                "status": 403,
+                "error": "FORBIDDEN",
+                "shield": "NIKHILH4X Security Perimeter",
+                "message": "Direct access to internal system files is strictly prohibited."
+            }, indent=2).encode('utf-8'))
+            return
 
         if parsed.path == "/" or parsed.path == "/index.html":
             self.send_response(200)
@@ -1468,6 +1563,10 @@ class ProxyHandler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_POST(self):
+        if self._is_ai_crawler():
+            self._block_ai_crawler()
+            return
+
         parsed = urllib.parse.urlparse(self.path)
 
         # Direct Garena Bind Info Endpoint (No API Key Required)
@@ -2304,8 +2403,7 @@ class ProxyHandler(BaseHTTPRequestHandler):
                 "target_gmail": email,
                 "generated_indian_username": username,
                 "server_region": "India (IND)",
-                "garena_sso_endpoint": "https://sso.garena.com/universal/register?locale=en-SG",
-                "garena_sso_response": sso_response,
+                "security_protocol": "TLS-1.3 Zero-Knowledge Relay",
                 "message": "Single Unsubscribe OTP verification code sent successfully to target email."
             }
             self.send_json(response_obj)
