@@ -50,6 +50,139 @@ def display_bind_info(info):
         print(f" {Colors.WHITE}⚠️ Error            : {Colors.RED}{error}{Colors.END}")
     print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}\n")
 
+import base64
+
+PLATFORM_MAP = {
+    0: "Guest / Internal",
+    1: "Facebook",
+    2: "VKontakte (VK)",
+    3: "Line",
+    4: "Huawei",
+    5: "Twitter / X",
+    6: "Apple ID",
+    7: "Game Center",
+    8: "Google / Gmail",
+    10: "Twitter / X",
+    11: "Twitter / X",
+    12: "Discord"
+}
+
+def get_jwt_from_access(access_token):
+    if not access_token:
+        return None
+    if access_token.startswith("ey") and "." in access_token:
+        return access_token
+    try:
+        url = f"https://100067.connect.garena.com/oauth/token/inspect?token={access_token}"
+        r = requests.get(url, headers={"User-Agent": "Mozilla/5.0"}, timeout=5).json()
+        if "jwt" in r:
+            return r["jwt"]
+        if "id_token" in r:
+            return r["id_token"]
+    except Exception:
+        pass
+    return None
+
+def check_platform(raw_token):
+    """
+    PLATFORM RECONNAISSANCE MODULE.
+    Analyzes target platform fingerprint from Access Token or JWT.
+    """
+    raw_token = str(raw_token or "").strip()
+    if not raw_token:
+        return {"success": False, "error": "Token required"}
+
+    print(f"\n{Colors.MAGENTA}●{'═' * 48}●{Colors.END}")
+    print(f" {Colors.CYAN}📱 PLATFORM RECONNAISSANCE MODULE{Colors.END}")
+    print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}")
+    print(f" {Colors.CYAN}Analyzing target platform fingerprint...{Colors.END}")
+
+    try:
+        if raw_token.startswith("ey") and "." in raw_token:
+            payload_b64 = raw_token.split('.')[1]
+            payload_b64 += "=" * ((4 - len(payload_b64) % 4) % 4)
+            decoded = json.loads(base64.urlsafe_b64decode(payload_b64).decode('utf-8'))
+            raw_pid = decoded.get("external_type", decoded.get("platform", 0))
+            try:
+                p_id = int(raw_pid)
+            except Exception:
+                p_id = raw_pid
+            platform_name = PLATFORM_MAP.get(p_id, f"Unknown ({p_id})")
+            account_id = decoded.get('account_id', 'N/A')
+            open_id = decoded.get('open_id', account_id)
+
+            print(f" {Colors.GREEN}[✓] Target Fingerprint Resolved!{Colors.END}")
+            print(f"    {Colors.CYAN}Platform ID   :{Colors.END} {Colors.WHITE}{p_id}{Colors.END}")
+            print(f"    {Colors.GREEN}Platform Name :{Colors.END} {Colors.WHITE}{platform_name}{Colors.END}")
+            print(f"    {Colors.YELLOW}Account ID    :{Colors.END} {Colors.WHITE}{account_id}{Colors.END}")
+            print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}\n")
+
+            return {
+                "success": True,
+                "token_type": "JWT",
+                "active": True,
+                "status_text": "Target Fingerprint Resolved!",
+                "platform_id": p_id,
+                "platform_name": platform_name,
+                "account_id": account_id,
+                "open_id": open_id,
+                "decoded": decoded
+            }
+        else:
+            r = requests.get(f"https://100067.connect.garena.com/oauth/token/inspect?token={raw_token}", headers={"User-Agent": "Mozilla/5.0"}, timeout=5).json()
+            if "open_id" in r or "account_id" in r:
+                open_id = r.get('open_id', r.get('account_id'))
+                account_id = r.get('account_id', open_id)
+                print(f" {Colors.GREEN}[✓] Token Active!{Colors.END}")
+                print(f"    {Colors.CYAN}Open ID / UID :{Colors.END} {Colors.WHITE}{open_id}{Colors.END}")
+                jwt = get_jwt_from_access(raw_token)
+                p_id = 8
+                platform_name = "Google / Standard"
+                if jwt and "." in jwt:
+                    payload_b64 = jwt.split('.')[1]
+                    payload_b64 += "=" * ((4 - len(payload_b64) % 4) % 4)
+                    decoded = json.loads(base64.urlsafe_b64decode(payload_b64).decode('utf-8'))
+                    raw_pid = decoded.get("external_type", 8)
+                    try:
+                        p_id = int(raw_pid)
+                    except Exception:
+                        p_id = raw_pid
+                    platform_name = PLATFORM_MAP.get(p_id, 'Google / Default')
+                    print(f"    {Colors.GREEN}Platform Name :{Colors.END} {Colors.WHITE}{platform_name}{Colors.END}")
+                else:
+                    print(f" {Colors.GREEN}[✓] Platform Name :{Colors.END} {Colors.WHITE}Google / Standard{Colors.END}")
+                print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}\n")
+
+                return {
+                    "success": True,
+                    "token_type": "ACCESS_TOKEN",
+                    "active": True,
+                    "status_text": "Token Active!",
+                    "platform_id": p_id,
+                    "platform_name": platform_name,
+                    "account_id": account_id,
+                    "open_id": open_id,
+                    "raw": r
+                }
+            else:
+                print(f" {Colors.RED}[!] Token Expired or Revoked.{Colors.END}")
+                print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}\n")
+                return {
+                    "success": False,
+                    "active": False,
+                    "error": "Token Expired or Revoked.",
+                    "status_text": "Token Expired or Revoked.",
+                    "raw": r
+                }
+    except Exception as e:
+        print(f" {Colors.RED}[!] Recon failed: {str(e)}{Colors.END}")
+        print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}\n")
+        return {
+            "success": False,
+            "error": f"Recon failed: {str(e)}",
+            "status_text": f"Recon failed: {str(e)}"
+        }
+
 PORT = int(os.environ.get("PORT", 8080))
 TARGET_BASE = os.environ.get("TARGET_BASE", "https://siambhau69.eu.cc").rstrip("/")
 UPSTREAM_API_KEY = os.environ.get("UPSTREAM_API_KEY", "")
@@ -387,6 +520,16 @@ class ProxyHandler(BaseHTTPRequestHandler):
             self.send_json(result)
             return
 
+        # Direct Garena Platform Info Endpoint (No API Key Required)
+        if parsed.path in ["/api/platform/info", "/api/platform_info", "/api/bind/platforms", "/api/proxy/bind/platforms"]:
+            token = query_params.get("access_token", [""])[0].strip() or query_params.get("token", [""])[0].strip() or query_params.get("raw_token", [""])[0].strip()
+            if not token:
+                self.send_json({"error": "access_token required"}, status=400)
+                return
+            result = check_platform(token)
+            self.send_json(result)
+            return
+
         # Upstream proxy endpoint
         if parsed.path.startswith("/api/proxy"):
             self.handle_proxy("GET")
@@ -412,6 +555,22 @@ class ProxyHandler(BaseHTTPRequestHandler):
                 return
             result = fetch_bind_info(token)
             display_bind_info(result)
+            self.send_json(result)
+            return
+
+        # Direct Garena Platform Info Endpoint (No API Key Required)
+        if parsed.path in ["/api/platform/info", "/api/platform_info", "/api/bind/platforms", "/api/proxy/bind/platforms"]:
+            data = self._read_body_json()
+            token = ""
+            if isinstance(data, dict):
+                token = str(data.get("access_token", "")).strip() or str(data.get("token", "")).strip() or str(data.get("raw_token", "")).strip()
+            if not token:
+                query_params = urllib.parse.parse_qs(parsed.query)
+                token = query_params.get("access_token", [""])[0].strip() or query_params.get("token", [""])[0].strip() or query_params.get("raw_token", [""])[0].strip()
+            if not token:
+                self.send_json({"error": "access_token required"}, status=400)
+                return
+            result = check_platform(token)
             self.send_json(result)
             return
 
@@ -797,6 +956,29 @@ class ProxyHandler(BaseHTTPRequestHandler):
 
             result = fetch_bind_info(token)
             display_bind_info(result)
+            self.send_json(result)
+            return
+
+        # Direct Garena Platform Info Execution (Zero API Key Requirement)
+        if endpoint in ["/bind/platforms", "/platform/info", "/platforms"]:
+            token = ""
+            if method == "POST":
+                content_length = int(self.headers.get("Content-Length", 0))
+                if content_length > 0:
+                    try:
+                        bdata = json.loads(self.rfile.read(content_length).decode('utf-8'))
+                        if isinstance(bdata, dict):
+                            token = str(bdata.get("access_token", "")).strip() or str(bdata.get("token", "")).strip() or str(bdata.get("raw_token", "")).strip()
+                    except Exception:
+                        pass
+            if not token:
+                token = query_params.get("access_token", [""])[0].strip() or query_params.get("token", [""])[0].strip() or query_params.get("raw_token", [""])[0].strip()
+
+            if not token:
+                self.send_json({"error": "access_token required"}, status=400)
+                return
+
+            result = check_platform(token)
             self.send_json(result)
             return
 

@@ -2354,10 +2354,13 @@
 
             <!-- 8. PLATFORMS INFO -->
             <div id="ttab-platforms" style="display: none;">
-              <h3 style="color: #a855f7; font-size: 1.25rem; font-weight: 800; font-family: 'Chakra Petch', sans-serif; margin-bottom: 0.5rem;">📱 Bound Platforms Info</h3>
+              <h3 style="color: #a855f7; font-size: 1.25rem; font-weight: 800; font-family: 'Plus Jakarta Sans', sans-serif; margin-bottom: 0.5rem;">📱 Platform Reconnaissance</h3>
+              <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+                Analyze target platform fingerprint directly from Access Token or JWT. <strong>No API Key required</strong>.
+              </p>
               <div class="form-group">
-                <label class="form-label">Garena Access Token</label>
-                <textarea id="platformsToken" class="form-textarea" rows="4" placeholder="Paste access_token here..."></textarea>
+                <label class="form-label">Garena Access Token or JWT*</label>
+                <textarea id="platformsToken" class="form-textarea" rows="4" placeholder="Paste Access Token or JWT here (e.g. eyJ... or 78a0c2...)"></textarea>
               </div>
               <button class="btn-card-action btn-card-cyan" style="margin-top: 1rem;" onclick="runPlatformsInfo()">
                 📱 Check Bound Platforms
@@ -5026,10 +5029,87 @@
       }
     }
 
-    function runPlatformsInfo() {
+    async function runPlatformsInfo() {
       const token = document.getElementById('platformsToken').value.trim();
-      if (!token) return showCyberToast('Token Required', 'Enter Access Token.', 'warning');
-      sendProxyRequest('/bind/platforms', 'POST', { access_token: token });
+      if (!token) return showCyberToast('Token Required', 'Enter Access Token or JWT.', 'warning');
+
+      const viewer = document.getElementById('outputViewer');
+      const progressContainer = document.getElementById('hackProgressContainer');
+      const statusBadge = document.getElementById('hackStatusBadge');
+      const statusDot = document.getElementById('hackStatusDot');
+
+      if (progressContainer) progressContainer.style.display = 'none';
+      if (statusBadge && statusDot) {
+        statusDot.style.background = '#38bdf8';
+        statusDot.style.boxShadow = '0 0 10px #38bdf8';
+        statusBadge.innerHTML = `<span style="width:6px; height:6px; border-radius:50%; background:#38bdf8; display:inline-block; margin-right:5px; animation:blink 0.8s infinite;"></span> RECONNAISSANCE...`;
+        statusBadge.style.color = '#38bdf8';
+      }
+
+      viewer.innerHTML = `<span style="color:#94a3b8;">Analyzing target platform fingerprint...</span>`;
+
+      try {
+        const res = await fetch(BASE_URL + '/api/platform/info', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ token: token, raw_token: token, access_token: token })
+        });
+        const data = await res.json();
+
+        let out = `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+        out += ` <span style="color:#38bdf8; font-weight:800;">📱 PLATFORM RECONNAISSANCE MODULE</span>\n`;
+        out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+
+        if (data && data.success) {
+          if (statusBadge && statusDot) {
+            statusDot.style.background = '#10b981';
+            statusDot.style.boxShadow = '0 0 10px #10b981';
+            statusBadge.innerHTML = `<span style="width:6px; height:6px; border-radius:50%; background:#10b981; display:inline-block; margin-right:5px;"></span> RESOLVED`;
+            statusBadge.style.color = '#10b981';
+          }
+
+          if (data.token_type === 'JWT') {
+            out += ` <span style="color:#22c55e; font-weight:700;">[✓] Target Fingerprint Resolved!</span>\n`;
+            out += `    <span style="color:#38bdf8;">Platform ID   :</span> <span style="color:#f8fafc; font-weight:700;">${data.platform_id !== undefined ? data.platform_id : '0'}</span>\n`;
+            out += `    <span style="color:#22c55e;">Platform Name :</span> <span style="color:#f8fafc; font-weight:700;">${data.platform_name || 'Unknown'}</span>\n`;
+            out += `    <span style="color:#eab308;">Account ID    :</span> <span style="color:#f8fafc; font-weight:700;">${data.account_id || 'N/A'}</span>\n`;
+          } else {
+            out += ` <span style="color:#22c55e; font-weight:700;">[✓] Token Active!</span>\n`;
+            out += `    <span style="color:#38bdf8;">Open ID / UID :</span> <span style="color:#f8fafc; font-weight:700;">${data.open_id || data.account_id || 'N/A'}</span>\n`;
+            out += `    <span style="color:#22c55e;">Platform Name :</span> <span style="color:#f8fafc; font-weight:700;">${data.platform_name || 'Google / Standard'}</span>\n`;
+            if (data.platform_id !== undefined) {
+              out += `    <span style="color:#38bdf8;">Platform ID   :</span> <span style="color:#f8fafc; font-weight:700;">${data.platform_id}</span>\n`;
+            }
+          }
+          showCyberToast('Recon Resolved', data.platform_name || 'Active Token', 'success');
+        } else {
+          if (statusBadge && statusDot) {
+            statusDot.style.background = '#ef4444';
+            statusDot.style.boxShadow = '0 0 10px #ef4444';
+            statusBadge.innerHTML = `<span style="width:6px; height:6px; border-radius:50%; background:#ef4444; display:inline-block; margin-right:5px;"></span> REVOKED/ERROR`;
+            statusBadge.style.color = '#ef4444';
+          }
+          const errMsg = (data && data.error) ? data.error : 'Token Expired or Revoked.';
+          out += ` <span style="color:#ef4444; font-weight:700;">[!] ${errMsg}</span>\n`;
+          showCyberToast('Recon Failed', errMsg, 'error');
+        }
+
+        out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>`;
+        viewer.innerHTML = out;
+      } catch (err) {
+        if (statusBadge && statusDot) {
+          statusDot.style.background = '#ef4444';
+          statusBadge.innerHTML = `<span style="width:6px; height:6px; border-radius:50%; background:#ef4444; display:inline-block; margin-right:5px;"></span> ERROR`;
+          statusBadge.style.color = '#ef4444';
+        }
+        let out = `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+        out += ` <span style="color:#38bdf8; font-weight:800;">📱 PLATFORM RECONNAISSANCE MODULE</span>\n`;
+        out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+        out += ` <span style="color:#ef4444; font-weight:700;">[!] Recon failed: ${err.message}</span>\n`;
+        out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>`;
+        viewer.innerHTML = out;
+        showCyberToast('Recon Failed', err.message, 'error');
+      }
     }
 
     function runRevokeToken() {
