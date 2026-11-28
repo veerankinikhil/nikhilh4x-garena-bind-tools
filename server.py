@@ -1069,15 +1069,15 @@ def load_wallet():
         except Exception as e:
             print(f"[WALLET DB] Warning reading {WALLET_FILE}: {e}")
 
-    # Default wallet seeded with starter credits (20 credits matching user reference prompt)
+    # Default wallet seeded with starter credits (10 credits matching user request)
     default_wallet = {
-        "credits": 20,
+        "credits": 10,
         "transactions": [
             {
                 "id": "TX-INIT-001",
                 "type": "starter_bonus",
-                "amount": 20,
-                "description": "NIKHILH4X Starter Welcome Bonus",
+                "amount": 10,
+                "description": "NIKHILH4X Starter Welcome Bonus (10 Diamonds)",
                 "timestamp": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
             }
         ]
@@ -1688,14 +1688,14 @@ class ProxyHandler(BaseHTTPRequestHandler):
                 "name": name,
                 "password_hash": password_hash,
                 "salt": salt,
-                "credits": 20,  # Each user gets 20 starter bonus diamonds!
+                "credits": 10,  # Each user gets 10 starter bonus diamonds!
                 "tokens": [token],
                 "transactions": [
                     {
                         "id": f"TX-INIT-{int(time.time())}",
                         "type": "starter_bonus",
-                        "amount": 20,
-                        "description": "NIKHILH4X Starter Welcome Bonus (20 Diamonds)",
+                        "amount": 10,
+                        "description": "NIKHILH4X Starter Welcome Bonus (10 Diamonds)",
                         "timestamp": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
                     }
                 ],
@@ -1714,7 +1714,7 @@ class ProxyHandler(BaseHTTPRequestHandler):
                     "name": new_user["name"],
                     "credits": new_user["credits"]
                 },
-                "message": "Account created successfully! 20 starter diamonds credited."
+                "message": "Account created successfully! 10 starter diamonds credited."
             })
             return
 
@@ -1753,14 +1753,14 @@ class ProxyHandler(BaseHTTPRequestHandler):
                     "name": clean_name,
                     "password_hash": password_hash,
                     "salt": salt,
-                    "credits": 20,
+                    "credits": 10,
                     "tokens": [token],
                     "transactions": [
                         {
                             "id": f"TX-INIT-{int(time.time())}",
                             "type": "starter_bonus",
-                            "amount": 20,
-                            "description": "NIKHILH4X Starter Welcome Bonus (20 Diamonds)",
+                            "amount": 10,
+                            "description": "NIKHILH4X Starter Welcome Bonus (10 Diamonds)",
                             "timestamp": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
                         }
                     ],
@@ -1918,7 +1918,7 @@ class ProxyHandler(BaseHTTPRequestHandler):
 
             # Determine cost and service name
             if service_id in ["recovery", "account_unsubscribe_recovery", "unsubscribe_recovery", "double_unsubscribe"]:
-                price = 49
+                price = 35
                 service_name = "Double Unsubscribe"
             elif service_id in ["unban", "special_unban", "special_unban_service", "unban_services"]:
                 price = 45
