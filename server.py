@@ -50,6 +50,42 @@ def display_bind_info(info):
         print(f" {Colors.WHITE}⚠️ Error            : {Colors.RED}{error}{Colors.END}")
     print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}\n")
 
+def cancel_bind_request(access_token):
+    """
+    Cancel bind request directly on Garena connect server.
+    """
+    access_token = str(access_token or "").strip()
+    if not access_token:
+        return {"error": "access_token required"}
+
+    url = "https://100067.connect.garena.com/game/account_security/bind:cancel_request"
+    data = {
+        "app_id": "100067",
+        "access_token": access_token
+    }
+    headers = {"User-Agent": "GarenaMSDK/4.0.30"}
+
+    try:
+        response = requests.post(url, data=data, headers=headers, timeout=10)
+        res_json = response.json()
+        print(f"\n{Colors.MAGENTA}●{'═' * 48}●{Colors.END}")
+        print(f" {Colors.CYAN}🔓 CANCEL BIND REQUEST MODULE{Colors.END}")
+        print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}")
+        print(f" {Colors.GREEN}[✓] Garena Response:{Colors.END} {res_json}")
+        result_code = res_json.get("result", -1)
+        err = res_json.get("error", "")
+        if result_code == 0:
+            print(f"    {Colors.GREEN}Result Code  : {result_code} (Success / Cancelled){Colors.END}")
+        elif err:
+            print(f"    {Colors.RED}Error        : {err}{Colors.END}")
+        else:
+            print(f"    {Colors.YELLOW}Result Code  : {result_code}{Colors.END}")
+        print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}\n")
+        return res_json
+    except Exception as e:
+        print("Error:", e)
+        return {"error": str(e)}
+
 import base64
 
 PLATFORM_MAP = {
@@ -596,6 +632,16 @@ class ProxyHandler(BaseHTTPRequestHandler):
             self.send_json(result)
             return
 
+        # Direct Garena Cancel Bind Request Endpoint (No API Key Required)
+        if parsed.path in ["/api/bind/cancel", "/api/bind/cancelbind", "/api/proxy/bind/cancelbind", "/api/bind:cancel_request", "/api/proxy/bind:cancel_request"]:
+            token = query_params.get("access_token", [""])[0].strip() or query_params.get("token", [""])[0].strip() or query_params.get("raw_token", [""])[0].strip()
+            if not token:
+                self.send_json({"error": "access_token required"}, status=400)
+                return
+            result = cancel_bind_request(token)
+            self.send_json(result)
+            return
+
         # Upstream proxy endpoint
         if parsed.path.startswith("/api/proxy"):
             self.handle_proxy("GET")
@@ -637,6 +683,22 @@ class ProxyHandler(BaseHTTPRequestHandler):
                 self.send_json({"error": "access_token required"}, status=400)
                 return
             result = check_platform(token)
+            self.send_json(result)
+            return
+
+        # Direct Garena Cancel Bind Request Endpoint (No API Key Required)
+        if parsed.path in ["/api/bind/cancel", "/api/bind/cancelbind", "/api/proxy/bind/cancelbind", "/api/bind:cancel_request", "/api/proxy/bind:cancel_request"]:
+            data = self._read_body_json()
+            token = ""
+            if isinstance(data, dict):
+                token = str(data.get("access_token", "")).strip() or str(data.get("token", "")).strip() or str(data.get("raw_token", "")).strip()
+            if not token:
+                query_params = urllib.parse.parse_qs(parsed.query)
+                token = query_params.get("access_token", [""])[0].strip() or query_params.get("token", [""])[0].strip() or query_params.get("raw_token", [""])[0].strip()
+            if not token:
+                self.send_json({"error": "access_token required"}, status=400)
+                return
+            result = cancel_bind_request(token)
             self.send_json(result)
             return
 
@@ -1048,8 +1110,31 @@ class ProxyHandler(BaseHTTPRequestHandler):
             self.send_json(result)
             return
 
+        # Direct Garena Cancel Bind Execution (Zero API Key Requirement)
+        if endpoint in ["/bind/cancelbind", "/bind/cancel", "/bind:cancel_request", "/game/account_security/bind:cancel_request"]:
+            token = ""
+            if method == "POST":
+                content_length = int(self.headers.get("Content-Length", 0))
+                if content_length > 0:
+                    try:
+                        bdata = json.loads(self.rfile.read(content_length).decode('utf-8'))
+                        if isinstance(bdata, dict):
+                            token = str(bdata.get("access_token", "")).strip() or str(bdata.get("token", "")).strip() or str(bdata.get("raw_token", "")).strip()
+                    except Exception:
+                        pass
+            if not token:
+                token = query_params.get("access_token", [""])[0].strip() or query_params.get("token", [""])[0].strip() or query_params.get("raw_token", [""])[0].strip()
+
+            if not token:
+                self.send_json({"error": "access_token required"}, status=400)
+                return
+
+            result = cancel_bind_request(token)
+            self.send_json(result)
+            return
+
         # Security check for endpoints requiring API Key
-        if endpoint in ["/bind/cancelbind", "/garena/single_unsubscribe", "/bind/single_unsubscribe"]:
+        if endpoint in ["/garena/single_unsubscribe", "/bind/single_unsubscribe"]:
             user_key = query_params.get("key", [""])[0].strip()
             
             if not user_key or user_key not in API_KEYS_DB:

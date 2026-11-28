@@ -2193,7 +2193,7 @@
 
       <div class="tools-section">
         <div class="tools-nav-bar">
-          <button class="tool-tab-btn active" onclick="switchToolTab('cancelbind')">🔓 Cancel Bind (API Key)</button>
+          <button class="tool-tab-btn active" onclick="switchToolTab('cancelbind')">🔓 Cancel Bind Request</button>
           <button class="tool-tab-btn" onclick="switchToolTab('changebind')">🔄 Change Bind (5 Steps)</button>
           <button class="tool-tab-btn" onclick="switchToolTab('unbind')">❌ Unbind Email (3 Steps)</button>
           <button class="tool-tab-btn" onclick="switchToolTab('addbind')">➕ Add Bind (3 Steps)</button>
@@ -2210,20 +2210,16 @@
 
             <!-- 1. CANCEL BIND -->
             <div id="ttab-cancelbind">
-              <h3 style="color: var(--cyber-cyan); font-size: 1.25rem; font-weight: 800; font-family: 'Chakra Petch', sans-serif; margin-bottom: 0.5rem;">🔓 Cancel Account Bind</h3>
+              <h3 style="color: var(--cyber-cyan); font-size: 1.25rem; font-weight: 800; font-family: 'Plus Jakarta Sans', sans-serif; margin-bottom: 0.5rem;">🔓 Cancel Account Bind Request</h3>
               <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.25rem;">
-                Cancel pending Garena bind request using <code>access_token</code> and Access Key.
+                Cancel pending Garena account bind request directly via Garena connect server. <strong>No API Key required</strong>.
               </p>
               <div class="form-group">
-                <label class="form-label">API Key</label>
-                <input type="text" id="cancelBindApiKeyInput" class="form-input" placeholder="Enter API Key (Contact @nikhilh4xx for Key)">
-              </div>
-              <div class="form-group">
-                <label class="form-label">Garena Access Token</label>
-                <textarea id="tokenInput" class="form-textarea" rows="4" placeholder="Paste access_token here..."></textarea>
+                <label class="form-label">Garena Access Token*</label>
+                <textarea id="tokenInput" class="form-textarea" rows="4" placeholder="Paste access_token here (e.g. 78a0c2...)"></textarea>
               </div>
               <button class="btn-card-action btn-card-cyan" style="margin-top: 1rem;" onclick="runCancelBind()">
-                ⚡ Execute Cancel Bind Now
+                ⚡ Cancel Bind Request Now
               </button>
             </div>
 
@@ -4855,12 +4851,86 @@
     }
 
     // 1. Cancel Bind
-    function runCancelBind() {
+    async function runCancelBind() {
       const token = document.getElementById('tokenInput').value.trim();
-      const apiKey = document.getElementById('cancelBindApiKeyInput').value.trim();
-      if (!apiKey) return showCyberToast('API Key Required', 'Enter API key (Contact @nikhilh4xx).', 'warning');
       if (!token) return showCyberToast('Token Required', 'Enter Garena Access Token.', 'warning');
-      sendProxyRequest('/bind/cancelbind', 'POST', { access_token: token }, {}, apiKey);
+
+      const viewer = document.getElementById('outputViewer');
+      const progressContainer = document.getElementById('hackProgressContainer');
+      const statusBadge = document.getElementById('hackStatusBadge');
+      const statusDot = document.getElementById('hackStatusDot');
+
+      if (progressContainer) progressContainer.style.display = 'none';
+      if (statusBadge && statusDot) {
+        statusDot.style.background = '#38bdf8';
+        statusDot.style.boxShadow = '0 0 10px #38bdf8';
+        statusBadge.innerHTML = `<span style="width:6px; height:6px; border-radius:50%; background:#38bdf8; display:inline-block; margin-right:5px; animation:blink 0.8s infinite;"></span> CANCELLING...`;
+        statusBadge.style.color = '#38bdf8';
+      }
+
+      viewer.innerHTML = `<span style="color:#94a3b8;">Connecting to Garena connect server...</span>`;
+
+      try {
+        const res = await fetch(BASE_URL + '/api/bind/cancel', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ access_token: token })
+        });
+        const data = await res.json();
+
+        let out = `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+        out += ` <span style="color:#38bdf8; font-weight:800;">🔓 CANCEL BIND REQUEST MODULE</span>\n`;
+        out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+
+        if (data && (data.result === 0 || data.result === '0')) {
+          if (statusBadge && statusDot) {
+            statusDot.style.background = '#10b981';
+            statusDot.style.boxShadow = '0 0 10px #10b981';
+            statusBadge.innerHTML = `<span style="width:6px; height:6px; border-radius:50%; background:#10b981; display:inline-block; margin-right:5px;"></span> CANCELLED`;
+            statusBadge.style.color = '#10b981';
+          }
+          out += ` <span style="color:#22c55e; font-weight:700;">[✓] Pending Bind Request Cancelled Successfully!</span>\n`;
+          out += `    <span style="color:#f8fafc;">Result Code   :</span> <span style="color:#22c55e; font-weight:700;">${data.result}</span>\n`;
+          showCyberToast('Request Cancelled', 'Pending bind request cancelled successfully (Result: 0)', 'success');
+        } else if (data && data.error) {
+          if (statusBadge && statusDot) {
+            statusDot.style.background = '#ef4444';
+            statusDot.style.boxShadow = '0 0 10px #ef4444';
+            statusBadge.innerHTML = `<span style="width:6px; height:6px; border-radius:50%; background:#ef4444; display:inline-block; margin-right:5px;"></span> ERROR`;
+            statusBadge.style.color = '#ef4444';
+          }
+          out += ` <span style="color:#ef4444; font-weight:700;">[!] Garena Error : ${data.error}</span>\n`;
+          if (data.result !== undefined) {
+            out += `    <span style="color:#f8fafc;">Result Code  :</span> <span style="color:#eab308; font-weight:700;">${data.result}</span>\n`;
+          }
+          showCyberToast('Cancel Failed', data.error, 'error');
+        } else {
+          if (statusBadge && statusDot) {
+            statusDot.style.background = '#eab308';
+            statusBadge.innerHTML = `<span style="width:6px; height:6px; border-radius:50%; background:#eab308; display:inline-block; margin-right:5px;"></span> STATUS`;
+            statusBadge.style.color = '#eab308';
+          }
+          out += ` <span style="color:#eab308; font-weight:700;">[!] Garena Response:</span>\n`;
+          out += `    <span style="color:#f8fafc;">Result Code  :</span> <span style="color:#38bdf8; font-weight:700;">${data.result !== undefined ? data.result : 'N/A'}</span>\n`;
+          showCyberToast('Response Received', `Result code: ${data.result}`, 'warning');
+        }
+
+        out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>`;
+        viewer.innerHTML = out;
+      } catch (err) {
+        if (statusBadge && statusDot) {
+          statusDot.style.background = '#ef4444';
+          statusBadge.innerHTML = `<span style="width:6px; height:6px; border-radius:50%; background:#ef4444; display:inline-block; margin-right:5px;"></span> ERROR`;
+          statusBadge.style.color = '#ef4444';
+        }
+        let out = `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+        out += ` <span style="color:#38bdf8; font-weight:800;">🔓 CANCEL BIND REQUEST MODULE</span>\n`;
+        out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+        out += ` <span style="color:#ef4444; font-weight:700;">[!] Error: ${err.message}</span>\n`;
+        out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>`;
+        viewer.innerHTML = out;
+        showCyberToast('Execution Failed', err.message, 'error');
+      }
     }
 
     // 2. Change Bind Wizard
