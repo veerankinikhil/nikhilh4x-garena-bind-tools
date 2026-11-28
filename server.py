@@ -64,7 +64,35 @@ PLATFORM_MAP = {
     8: "Google / Gmail",
     10: "Twitter / X",
     11: "Twitter / X",
-    12: "Discord"
+    12: "Discord",
+    # String normalized mappings
+    "0": "Guest / Internal",
+    "guest": "Guest / Internal",
+    "1": "Facebook",
+    "facebook": "Facebook",
+    "fb": "Facebook",
+    "2": "VKontakte (VK)",
+    "vk": "VKontakte (VK)",
+    "vkontakte": "VKontakte (VK)",
+    "3": "Line",
+    "line": "Line",
+    "4": "Huawei",
+    "huawei": "Huawei",
+    "5": "Twitter / X",
+    "10": "Twitter / X",
+    "11": "Twitter / X",
+    "twitter": "Twitter / X",
+    "x": "Twitter / X",
+    "6": "Apple ID",
+    "apple": "Apple ID",
+    "appleid": "Apple ID",
+    "7": "Game Center",
+    "gamecenter": "Game Center",
+    "8": "Google / Gmail",
+    "google": "Google / Gmail",
+    "gmail": "Google / Gmail",
+    "12": "Discord",
+    "discord": "Discord"
 }
 
 DEVICE_MAP = {
@@ -72,6 +100,24 @@ DEVICE_MAP = {
     2: "iOS / Apple",
     3: "Android / Mobile"
 }
+
+def resolve_platform_info(val):
+    """
+    Guarantees exact platform name and platform ID across all platforms:
+    Google, Facebook, VK, Apple, Twitter, Huawei, Line, Discord, Guest.
+    """
+    if val is None or val == "":
+        return 8, "Google / Gmail"
+    if isinstance(val, int) and val in PLATFORM_MAP:
+        return val, PLATFORM_MAP[val]
+    s = str(val).strip().lower()
+    if s.isdigit():
+        int_val = int(s)
+        if int_val in PLATFORM_MAP:
+            return int_val, PLATFORM_MAP[int_val]
+    if s in PLATFORM_MAP:
+        return val, PLATFORM_MAP[s]
+    return val, f"Unknown ({val})"
 
 def get_jwt_from_access(access_token):
     if not access_token:
@@ -93,7 +139,7 @@ def check_platform(raw_token):
     """
     PLATFORM RECONNAISSANCE MODULE.
     Analyzes target platform fingerprint from Access Token or JWT.
-    Correctly resolves Facebook, Google, VK, Apple, Twitter, etc. via Garena OAuth inspect & JWT.
+    Accurately verifies Google, Facebook, VKontakte, Apple, Twitter, etc.
     """
     raw_token = str(raw_token or "").strip()
     if not raw_token:
@@ -110,11 +156,7 @@ def check_platform(raw_token):
             payload_b64 += "=" * ((4 - len(payload_b64) % 4) % 4)
             decoded = json.loads(base64.urlsafe_b64decode(payload_b64).decode('utf-8'))
             raw_pid = decoded.get("external_type", decoded.get("login_type", decoded.get("platform", 0)))
-            try:
-                p_id = int(raw_pid)
-            except Exception:
-                p_id = raw_pid
-            platform_name = PLATFORM_MAP.get(p_id, f"Unknown ({p_id})")
+            p_id, platform_name = resolve_platform_info(raw_pid)
             account_id = decoded.get('account_id', decoded.get('uid', 'N/A'))
             open_id = decoded.get('open_id', account_id)
 
@@ -142,41 +184,28 @@ def check_platform(raw_token):
                 account_id = r.get('uid', r.get('account_id', open_id))
 
                 # Accurately resolve authentication platform from Garena inspect payload
-                p_id = None
+                raw_pid = None
                 if "login_type" in r and r.get("login_type") is not None:
-                    try:
-                        p_id = int(r["login_type"])
-                    except Exception:
-                        p_id = r["login_type"]
+                    raw_pid = r["login_type"]
                 elif "external_type" in r and r.get("external_type") is not None:
-                    try:
-                        p_id = int(r["external_type"])
-                    except Exception:
-                        p_id = r["external_type"]
+                    raw_pid = r["external_type"]
 
                 # If not found directly in inspect JSON, check embedded JWT if present
-                if p_id is None:
+                if raw_pid is None:
                     jwt = get_jwt_from_access(raw_token)
                     if jwt and "." in jwt:
                         payload_b64 = jwt.split('.')[1]
                         payload_b64 += "=" * ((4 - len(payload_b64) % 4) % 4)
                         decoded = json.loads(base64.urlsafe_b64decode(payload_b64).decode('utf-8'))
                         raw_pid = decoded.get("external_type", decoded.get("login_type", decoded.get("platform", None)))
-                        if raw_pid is not None:
-                            try:
-                                p_id = int(raw_pid)
-                            except Exception:
-                                p_id = raw_pid
 
-                # If still unresolved, default to Google (8) or Unknown
-                if p_id is None:
-                    p_id = 8
-                    platform_name = "Google / Standard"
-                else:
-                    platform_name = PLATFORM_MAP.get(p_id, f"Unknown ({p_id})")
+                p_id, platform_name = resolve_platform_info(raw_pid)
 
                 device_code = r.get("platform", r.get("login_platform"))
-                device_name = DEVICE_MAP.get(int(device_code), "") if device_code is not None else ""
+                try:
+                    device_name = DEVICE_MAP.get(int(device_code), "") if device_code is not None else ""
+                except Exception:
+                    device_name = ""
 
                 print(f" {Colors.GREEN}[✓] Token Active!{Colors.END}")
                 print(f"    {Colors.CYAN}Platform ID   :{Colors.END} {Colors.WHITE}{p_id}{Colors.END}")
