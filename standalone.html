@@ -690,7 +690,7 @@
     }
 
     /* --- TRANSACTION LEDGER & ORDER TELEMETRY STYLES --- */
-    .tx-cards-mobile, .orders-cards-mobile {
+    .tx-cards-mobile, .orders-cards-mobile, .admin-cards-mobile {
       display: none;
       flex-direction: column;
       gap: 0.75rem;
@@ -700,8 +700,8 @@
       box-sizing: border-box;
     }
 
-    .orders-cards-mobile {
-      max-height: 380px;
+    .orders-cards-mobile, .admin-cards-mobile {
+      max-height: 420px;
     }
 
     .tx-card {
@@ -767,7 +767,7 @@
       border-top: 1px dashed rgba(255, 255, 255, 0.08);
     }
 
-    .tx-table-container, .orders-table-container {
+    .tx-table-container, .orders-table-container, .admin-table-container {
       width: 100%;
       overflow-x: auto;
       max-height: 260px;
@@ -778,8 +778,8 @@
       box-sizing: border-box;
     }
 
-    .orders-table-container {
-      max-height: 380px;
+    .orders-table-container, .admin-table-container {
+      max-height: 480px;
     }
 
     /* Terminal Tool Card & Code Viewer */
@@ -1807,10 +1807,10 @@
       }
 
       /* Responsive Transaction & Orders Views */
-      .tx-cards-mobile, .orders-cards-mobile {
+      .tx-cards-mobile, .orders-cards-mobile, .admin-cards-mobile {
         display: flex !important;
       }
-      .tx-table-container, .orders-table-container {
+      .tx-table-container, .orders-table-container, .admin-table-container {
         display: none !important;
       }
 
@@ -2883,7 +2883,13 @@
             </div>
           </div>
 
-          <div class="orders-table-container" style="max-height: 480px;">
+          <!-- Admin Mobile Order Cards (100% Covered Right Side, Zero Overflow) -->
+          <div class="admin-cards-mobile" id="adminOrdersCardsMobile">
+            <div style="text-align: center; color: var(--text-dim); padding: 1.5rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;">Loading telemetry queue...</div>
+          </div>
+
+          <!-- Admin Desktop Table -->
+          <div class="admin-table-container" style="max-height: 480px;">
             <table class="orders-table">
               <thead>
                 <tr>
@@ -3831,6 +3837,7 @@
     function renderAdminOrders() {
       const filter = document.getElementById('adminStatusFilter').value;
       const tbody = document.getElementById('adminOrdersTableBody');
+      const cardsContainer = document.getElementById('adminOrdersCardsMobile');
 
       let filtered = allAdminOrders;
       if (filter !== 'ALL') {
@@ -3842,41 +3849,104 @@
       document.getElementById('adminPendingCount').textContent = `${pendingCount} Pending`;
 
       if (!filtered || filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-dim); padding: 2rem; font-family: 'JetBrains Mono', monospace;">No requests matching filter "${filter}".</td></tr>`;
+        if (tbody) tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-dim); padding: 2rem; font-family: 'JetBrains Mono', monospace;">No requests matching filter "${filter}".</td></tr>`;
+        if (cardsContainer) cardsContainer.innerHTML = `<div style="text-align: center; color: var(--text-dim); padding: 2rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;">No requests matching filter "${filter}".</div>`;
         return;
       }
 
-      tbody.innerHTML = filtered.map(o => {
-        const hasScreenshot = o.details && o.details.screenshot_data;
-        const detailsSummary = o.service_id === 'recovery' 
-          ? `Prime: ${o.details.prime_level || '—'} | Email: ${o.details.email || '—'} | Dev: ${o.details.created_device || '—'}`
-          : `Name: ${o.details.ingame_name || '—'} | Reason: ${o.details.reason_for_ban || '—'}`;
+      // Render Desktop Table
+      if (tbody) {
+        tbody.innerHTML = filtered.map(o => {
+          const hasScreenshot = o.details && o.details.screenshot_data;
+          const detailsSummary = o.service_id === 'recovery' 
+            ? `Prime: ${o.details.prime_level || '—'} | Email: ${o.details.email || '—'} | Dev: ${o.details.created_device || '—'}`
+            : `Name: ${o.details.ingame_name || '—'} | Reason: ${o.details.reason_for_ban || '—'}`;
 
-        return `
-          <tr>
-            <td style="font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--cyber-cyan);">${o.id}</td>
-            <td style="font-size: 0.85rem; font-weight: 700; font-family: 'Chakra Petch', sans-serif;">${o.service_name}</td>
-            <td style="font-size: 0.82rem;">
-              <strong>UID: ${o.account_uid}</strong><br>
-              <span style="color: var(--text-dim); font-family: 'JetBrains Mono', monospace;">${detailsSummary}</span>
-            </td>
-            <td>
-              ${hasScreenshot ? `<button class="admin-btn" style="padding: 0.3rem 0.6rem; font-size: 0.75rem;" onclick="viewScreenshot('${o.id}')">📷 Forensics</button>` : '—'}
-            </td>
-            <td>
-              <select id="status_${o.id}" class="form-select" style="padding: 0.3rem 0.5rem; font-size: 0.8rem; width: auto; font-family: 'JetBrains Mono', monospace;">
-                <option value="Pending" ${o.status === 'Pending' ? 'selected' : ''}>Pending</option>
-                <option value="Processing" ${o.status === 'Processing' ? 'selected' : ''}>Processing</option>
-                <option value="Completed" ${o.status === 'Completed' ? 'selected' : ''}>Completed</option>
-                <option value="Rejected" ${o.status === 'Rejected' ? 'selected' : ''}>Rejected</option>
-              </select>
-            </td>
-            <td>
-              <button class="admin-btn" style="color: var(--cyber-cyan); border-color: var(--cyber-cyan);" onclick="saveAdminOrderUpdate('${o.id}')">💾 Commit</button>
-            </td>
-          </tr>
-        `;
-      }).join('');
+          return `
+            <tr>
+              <td style="font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--cyber-cyan);">${o.id}</td>
+              <td style="font-size: 0.85rem; font-weight: 700; font-family: 'Chakra Petch', sans-serif;">${o.service_name}</td>
+              <td style="font-size: 0.82rem;">
+                <strong>UID: ${o.account_uid}</strong><br>
+                <span style="color: var(--text-dim); font-family: 'JetBrains Mono', monospace;">${detailsSummary}</span>
+              </td>
+              <td>
+                ${hasScreenshot ? `<button class="admin-btn" style="padding: 0.3rem 0.6rem; font-size: 0.75rem;" onclick="viewScreenshot('${o.id}')">📷 Forensics</button>` : '—'}
+              </td>
+              <td>
+                <select id="status_${o.id}" class="form-select" style="padding: 0.3rem 0.5rem; font-size: 0.8rem; width: auto; font-family: 'JetBrains Mono', monospace;">
+                  <option value="Pending" ${o.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                  <option value="Processing" ${o.status === 'Processing' ? 'selected' : ''}>Processing</option>
+                  <option value="Completed" ${o.status === 'Completed' ? 'selected' : ''}>Completed</option>
+                  <option value="Rejected" ${o.status === 'Rejected' ? 'selected' : ''}>Rejected</option>
+                </select>
+              </td>
+              <td>
+                <button class="admin-btn" style="color: var(--cyber-cyan); border-color: var(--cyber-cyan);" onclick="saveAdminOrderUpdate('${o.id}', false)">💾 Commit</button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // Render Mobile Admin Cards (Full Controls, 100% Covered Right Side)
+      if (cardsContainer) {
+        cardsContainer.innerHTML = filtered.map(o => {
+          let badgeClass = 'status-pending';
+          if (o.status === 'Processing') badgeClass = 'status-processing';
+          if (o.status === 'Completed') badgeClass = 'status-completed';
+          if (o.status === 'Rejected') badgeClass = 'status-rejected';
+
+          const hasScreenshot = o.details && o.details.screenshot_data;
+          let detailsHtml = '';
+          if (o.service_id === 'recovery') {
+            detailsHtml = `
+              <div><strong>Prime:</strong> ${o.details.prime_level || '—'} | <strong>Game:</strong> ${o.details.game || '—'}</div>
+              <div><strong>Email:</strong> ${o.details.email || '—'}</div>
+              <div><strong>Phone:</strong> ${o.details.phone || '—'}</div>
+              <div><strong>Device:</strong> ${o.details.created_device || '—'} (${o.details.created_year || '—'})</div>
+              <div><strong>Platform:</strong> ${o.details.platform_before_unsubscribe || '—'}</div>
+            `;
+          } else {
+            detailsHtml = `
+              <div><strong>Name:</strong> ${o.details.ingame_name || '—'} | <strong>Login:</strong> ${o.details.login_type || '—'}</div>
+              <div><strong>Platform:</strong> ${o.details.platform || '—'} | <strong>Year:</strong> ${o.details.ban_year || '—'}</div>
+              <div><strong>Device:</strong> ${o.details.present_device || '—'}</div>
+              <div><strong>Reason:</strong> ${o.details.reason_for_ban || '—'}</div>
+            `;
+          }
+
+          return `
+            <div class="tx-card" style="border-left: 3px solid var(--cyber-cyan); gap: 0.65rem;">
+              <div class="tx-card-header">
+                <span class="tx-card-id">${o.id}</span>
+                <span class="status-badge ${badgeClass}">${o.status}</span>
+              </div>
+              <div style="font-size: 1rem; font-weight: 800; font-family: 'Chakra Petch', sans-serif; color: #fff;">
+                ${o.service_name}
+              </div>
+              <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; color: var(--cyber-cyan); font-weight: 700;">
+                Target UID: <strong>${o.account_uid}</strong>
+              </div>
+              <div style="font-size: 0.8rem; color: #cbd5e1; background: rgba(0, 242, 254, 0.05); padding: 0.6rem; border-radius: var(--radius-sm); border: 1px solid rgba(0, 242, 254, 0.15); line-height: 1.5; font-family: 'JetBrains Mono', monospace;">
+                ${detailsHtml}
+              </div>
+              <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin-top: 0.25rem;">
+                ${hasScreenshot ? `<button class="admin-btn" style="padding: 0.4rem 0.75rem; font-size: 0.78rem; background: rgba(0, 242, 254, 0.15); border-color: var(--cyber-cyan);" onclick="viewScreenshot('${o.id}')">📷 View Proof</button>` : ''}
+                <div style="display: flex; gap: 0.4rem; align-items: center; margin-left: auto;">
+                  <select id="status_mob_${o.id}" class="form-select" style="padding: 0.4rem 0.6rem; font-size: 0.82rem; width: auto; font-family: 'JetBrains Mono', monospace;">
+                    <option value="Pending" ${o.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                    <option value="Processing" ${o.status === 'Processing' ? 'selected' : ''}>Processing</option>
+                    <option value="Completed" ${o.status === 'Completed' ? 'selected' : ''}>Completed</option>
+                    <option value="Rejected" ${o.status === 'Rejected' ? 'selected' : ''}>Rejected</option>
+                  </select>
+                  <button class="admin-btn" style="color: #010307; background: var(--cyber-cyan); border-color: var(--cyber-cyan); font-weight: 800; padding: 0.4rem 0.8rem;" onclick="saveAdminOrderUpdate('${o.id}', true)">💾 Save</button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
     }
 
     function viewScreenshot(orderId) {
@@ -3887,8 +3957,8 @@
       }
     }
 
-    async function saveAdminOrderUpdate(orderId) {
-      const select = document.getElementById(`status_${orderId}`);
+    async function saveAdminOrderUpdate(orderId, isMobile = false) {
+      const select = (isMobile ? document.getElementById(`status_mob_${orderId}`) : document.getElementById(`status_${orderId}`)) || document.getElementById(`status_${orderId}`) || document.getElementById(`status_mob_${orderId}`);
       if (!select) return;
       const newStatus = select.value;
       const notes = prompt(`Enter security remarks for request ${orderId}:`, 'Verified by NIKHILH4X Cyber Defense Team.');

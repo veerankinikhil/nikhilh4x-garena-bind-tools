@@ -1,6 +1,13 @@
 {
-  "credits": 20,
+  "credits": 70,
   "transactions": [
+    {
+      "id": "TX-DEP-1795844184-914",
+      "type": "credit",
+      "amount": 50,
+      "description": "Nikhilh4x",
+      "timestamp": "2026-11-28 05:36:24 UTC"
+    },
     {
       "id": "TX-INIT-001",
       "type": "starter_bonus",
