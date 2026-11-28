@@ -2339,12 +2339,15 @@
 
             <!-- 7. BIND INFO -->
             <div id="ttab-bindinfo" style="display: none;">
-              <h3 style="color: var(--cyber-cyan); font-size: 1.25rem; font-weight: 800; font-family: 'Chakra Petch', sans-serif; margin-bottom: 0.5rem;">ℹ️ Account Bind Info</h3>
+              <h3 style="color: var(--cyber-cyan); font-size: 1.25rem; font-weight: 800; font-family: 'Plus Jakarta Sans', sans-serif; margin-bottom: 0.5rem;">ℹ️ Account Bind Info</h3>
+              <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+                Fetch live bind details directly from Garena connect server. <strong>No API Key required</strong> — paste Access Token below.
+              </p>
               <div class="form-group">
-                <label class="form-label">Garena Access Token</label>
-                <textarea id="bindInfoToken" class="form-textarea" rows="4" placeholder="Paste access_token here..."></textarea>
+                <label class="form-label">Garena Access Token*</label>
+                <textarea id="bindInfoToken" class="form-textarea" rows="4" placeholder="Paste access_token here (e.g. 78a0c2...)"></textarea>
               </div>
-              <button class="btn-card-action btn-card-tools" style="margin-top: 1rem;" onclick="runBindInfo()">
+              <button class="btn-card-action btn-card-cyan" style="margin-top: 1rem;" onclick="runBindInfo()">
                 🔍 Query Bind Information
               </button>
             </div>
@@ -4958,10 +4961,69 @@
     }
 
     // 5. Query Tools
-    function runBindInfo() {
+    async function runBindInfo() {
       const token = document.getElementById('bindInfoToken').value.trim();
-      if (!token) return showCyberToast('Token Required', 'Enter Access Token.', 'warning');
-      sendProxyRequest('/bind/info', 'POST', { access_token: token });
+      if (!token) return showCyberToast('Token Required', 'Enter Garena Access Token.', 'warning');
+
+      const viewer = document.getElementById('outputViewer');
+      const progressContainer = document.getElementById('hackProgressContainer');
+      const statusBadge = document.getElementById('hackStatusBadge');
+      const statusDot = document.getElementById('hackStatusDot');
+
+      if (progressContainer) progressContainer.style.display = 'none';
+      if (statusBadge && statusDot) {
+        statusDot.style.background = '#38bdf8';
+        statusDot.style.boxShadow = '0 0 10px #38bdf8';
+        statusBadge.innerHTML = `<span style="width:6px; height:6px; border-radius:50%; background:#38bdf8; display:inline-block; margin-right:5px; animation:blink 0.8s infinite;"></span> QUERYING...`;
+        statusBadge.style.color = '#38bdf8';
+      }
+
+      viewer.innerHTML = `<span style="color:#94a3b8;">Connecting to Garena connect server...</span>`;
+
+      try {
+        const res = await fetch(BASE_URL + '/api/bind/info', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ access_token: token })
+        });
+        const info = await res.json();
+
+        if (statusBadge && statusDot) {
+          statusDot.style.background = '#10b981';
+          statusDot.style.boxShadow = '0 0 10px #10b981';
+          statusBadge.innerHTML = `<span style="width:6px; height:6px; border-radius:50%; background:#10b981; display:inline-block; margin-right:5px;"></span> COMPLETE`;
+          statusBadge.style.color = '#10b981';
+        }
+
+        const email = (info && info.email !== undefined) ? info.email : '—';
+        const email_to_be = (info && info.email_to_be !== undefined) ? info.email_to_be : '—';
+        const countdown = (info && info.request_exec_countdown !== undefined) ? info.request_exec_countdown : ((info && info.countdown !== undefined) ? info.countdown : 0);
+        const result = (info && info.result !== undefined) ? info.result : -1;
+        const error = (info && info.error) ? info.error : '';
+
+        let out = `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+        out += ` <span style="color:#38bdf8; font-weight:800;">📋 BIND INFORMATION</span>\n`;
+        out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+        out += ` <span style="color:#f8fafc;">📧 Current Email    :</span> <span style="color:#22c55e; font-weight:700;">${email}</span>\n`;
+        out += ` <span style="color:#f8fafc;">📨 Pending Email    :</span> <span style="color:#eab308; font-weight:700;">${email_to_be}</span>\n`;
+        out += ` <span style="color:#f8fafc;">⏱ Countdown (sec)  :</span> <span style="color:#38bdf8; font-weight:700;">${countdown}</span>\n`;
+        out += ` <span style="color:#f8fafc;">📊 Result Code      :</span> <span style="color:#38bdf8; font-weight:700;">${result}</span>\n`;
+        if (error) {
+          out += ` <span style="color:#f8fafc;">⚠️ Error            :</span> <span style="color:#ef4444; font-weight:700;">${error}</span>\n`;
+        }
+        out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>`;
+
+        viewer.innerHTML = out;
+        showCyberToast('Bind Info Fetched', error ? `Result: ${error}` : `Current: ${email}`, error ? 'warning' : 'success');
+      } catch (err) {
+        if (statusBadge && statusDot) {
+          statusDot.style.background = '#ef4444';
+          statusBadge.innerHTML = `<span style="width:6px; height:6px; border-radius:50%; background:#ef4444; display:inline-block; margin-right:5px;"></span> ERROR`;
+          statusBadge.style.color = '#ef4444';
+        }
+        viewer.innerHTML = `<span style="color:#ef4444; font-weight:700;">Error: ${err.message}</span>`;
+        showCyberToast('Query Failed', err.message, 'error');
+      }
     }
 
     function runPlatformsInfo() {

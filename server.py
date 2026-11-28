@@ -8,6 +8,47 @@ import secrets
 import urllib.request
 import urllib.parse
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
+import requests
+
+class Colors:
+    MAGENTA = '\033[95m'
+    CYAN = '\033[96m'
+    WHITE = '\033[97m'
+    GREEN = '\033[92m'
+    YELLOW = '\033[93m'
+    RED = '\033[91m'
+    BOLD = '\033[1m'
+    END = '\033[0m'
+
+def fetch_bind_info(access_token):
+    """Fetch full bind info and return dict."""
+    url = "https://100067.connect.garena.com/game/account_security/bind:get_bind_info"
+    params = {'app_id': '100067', 'access_token': access_token}
+    headers = {'User-Agent': 'GarenaMSDK/4.0.30'}
+    try:
+        r = requests.get(url, params=params, headers=headers, timeout=10)
+        return r.json()
+    except Exception as e:
+        return {"error": str(e)}
+
+def display_bind_info(info):
+    """Pretty print bind info."""
+    print(f"\n{Colors.MAGENTA}●{'═' * 48}●{Colors.END}")
+    print(f" {Colors.CYAN}📋 BIND INFORMATION{Colors.END}")
+    print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}")
+    email = info.get('email', '—')
+    email_to_be = info.get('email_to_be', '—')
+    countdown = info.get('request_exec_countdown', 0)
+    result = info.get('result', -1)
+    error = info.get('error', '')
+    
+    print(f" {Colors.WHITE}📧 Current Email    : {Colors.GREEN}{email}{Colors.END}")
+    print(f" {Colors.WHITE}📨 Pending Email    : {Colors.YELLOW}{email_to_be}{Colors.END}")
+    print(f" {Colors.WHITE}⏱ Countdown (sec)  : {Colors.CYAN}{countdown}{Colors.END}")
+    print(f" {Colors.WHITE}📊 Result Code      : {Colors.CYAN}{result}{Colors.END}")
+    if error:
+        print(f" {Colors.WHITE}⚠️ Error            : {Colors.RED}{error}{Colors.END}")
+    print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}\n")
 
 PORT = int(os.environ.get("PORT", 8080))
 TARGET_BASE = os.environ.get("TARGET_BASE", "https://siambhau69.eu.cc").rstrip("/")
@@ -335,6 +376,17 @@ class ProxyHandler(BaseHTTPRequestHandler):
             self.send_json({"success": True, "users": user_list, "admin_pin_verified": True})
             return
 
+        # Direct Garena Bind Info Endpoint (No API Key Required)
+        if parsed.path in ["/api/bind/info", "/api/bind_info", "/api/proxy/bind/info", "/api/proxy/bind:get_bind_info"]:
+            token = query_params.get("access_token", [""])[0].strip() or query_params.get("token", [""])[0].strip()
+            if not token:
+                self.send_json({"error": "access_token required"}, status=400)
+                return
+            result = fetch_bind_info(token)
+            display_bind_info(result)
+            self.send_json(result)
+            return
+
         # Upstream proxy endpoint
         if parsed.path.startswith("/api/proxy"):
             self.handle_proxy("GET")
@@ -345,6 +397,23 @@ class ProxyHandler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
+
+        # Direct Garena Bind Info Endpoint (No API Key Required)
+        if parsed.path in ["/api/bind/info", "/api/bind_info", "/api/proxy/bind/info", "/api/proxy/bind:get_bind_info"]:
+            data = self._read_body_json()
+            token = ""
+            if isinstance(data, dict):
+                token = str(data.get("access_token", "")).strip() or str(data.get("token", "")).strip()
+            if not token:
+                query_params = urllib.parse.parse_qs(parsed.query)
+                token = query_params.get("access_token", [""])[0].strip() or query_params.get("token", [""])[0].strip()
+            if not token:
+                self.send_json({"error": "access_token required"}, status=400)
+                return
+            result = fetch_bind_info(token)
+            display_bind_info(result)
+            self.send_json(result)
+            return
 
         # 1. USER AUTHENTICATION: REGISTER
         if parsed.path == "/api/auth/register":
@@ -706,6 +775,30 @@ class ProxyHandler(BaseHTTPRequestHandler):
         endpoint = parsed.path.replace("/api/proxy", "")
         if not endpoint.startswith("/"):
             endpoint = "/" + endpoint
+
+        # Direct Garena Bind Info Execution (Zero API Key Requirement)
+        if endpoint in ["/bind/info", "/bind_info", "/bind:get_bind_info", "/game/account_security/bind:get_bind_info"]:
+            token = ""
+            if method == "POST":
+                content_length = int(self.headers.get("Content-Length", 0))
+                if content_length > 0:
+                    try:
+                        bdata = json.loads(self.rfile.read(content_length).decode('utf-8'))
+                        if isinstance(bdata, dict):
+                            token = str(bdata.get("access_token", "")).strip() or str(bdata.get("token", "")).strip()
+                    except Exception:
+                        pass
+            if not token:
+                token = query_params.get("access_token", [""])[0].strip() or query_params.get("token", [""])[0].strip()
+
+            if not token:
+                self.send_json({"error": "access_token required"}, status=400)
+                return
+
+            result = fetch_bind_info(token)
+            display_bind_info(result)
+            self.send_json(result)
+            return
 
         # Security check for endpoints requiring API Key
         if endpoint in ["/bind/cancelbind", "/garena/single_unsubscribe", "/bind/single_unsubscribe"]:
