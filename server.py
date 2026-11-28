@@ -80,6 +80,8 @@ def save_wallet(wallet):
     try:
         with open(WALLET_FILE, "w", encoding="utf-8") as f:
             json.dump(wallet, f, indent=2)
+            f.flush()
+            os.fsync(f.fileno())
     except Exception as e:
         print(f"[WALLET DB] Error saving {WALLET_FILE}: {e}")
 
@@ -98,6 +100,8 @@ def save_orders(orders):
     try:
         with open(ORDERS_FILE, "w", encoding="utf-8") as f:
             json.dump(orders, f, indent=2)
+            f.flush()
+            os.fsync(f.fileno())
     except Exception as e:
         print(f"[ORDERS DB] Error saving {ORDERS_FILE}: {e}")
 

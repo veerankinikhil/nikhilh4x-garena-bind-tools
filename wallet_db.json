@@ -1,6 +1,20 @@
 {
-  "credits": 100000000000070,
+  "credits": 99999999999972,
   "transactions": [
+    {
+      "id": "TX-DED-1795845486-335",
+      "type": "debit",
+      "amount": -49,
+      "description": "Deduction for Double Unsubscribe (UID: Hrjejdjd)",
+      "timestamp": "2026-11-28 05:58:06 UTC"
+    },
+    {
+      "id": "TX-DED-1795845367-696",
+      "type": "debit",
+      "amount": -49,
+      "description": "Deduction for Double Unsubscribe (UID: Invetable)",
+      "timestamp": "2026-11-28 05:56:07 UTC"
+    },
     {
       "id": "TX-DEP-1795844475-393",
       "type": "credit",

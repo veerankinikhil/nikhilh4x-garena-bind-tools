@@ -2564,9 +2564,9 @@
             <div class="dropzone-box" id="rec-dropzone" onclick="document.getElementById('rec_file').click()">
               <div class="dropzone-icon">📷</div>
               <div class="dropzone-text">Click or drag proof photo here</div>
-              <div class="dropzone-hint">JPG, PNG, WebP · Max 5MB (Account Profile or Proof)</div>
+              <div class="dropzone-hint">JPG, PNG, HEIC, WebP · Auto-Optimized Forensics</div>
             </div>
-            <input type="file" id="rec_file" accept="image/jpeg,image/png,image/webp" style="display: none;" onchange="handlePhotoUpload(this.files, 'recovery')">
+            <input type="file" id="rec_file" accept="image/*" style="display: none;" onchange="handlePhotoUpload(this.files, 'recovery')">
             <div id="recScreenshotPreviewContainer"></div>
           </div>
 
@@ -2669,10 +2669,10 @@
             <label class="form-label">Account ban screenshot*</label>
             <div class="dropzone-box" id="unban-dropzone" onclick="document.getElementById('unban_file').click()">
               <div class="dropzone-icon">📎</div>
-              <div class="dropzone-text">Click or drag file here</div>
-              <div class="dropzone-hint">JPG, PNG, WebP · Max 5MB</div>
+              <div class="dropzone-text">Click or drag ban screenshot here</div>
+              <div class="dropzone-hint">JPG, PNG, HEIC, WebP · Auto-Optimized Forensics</div>
             </div>
-            <input type="file" id="unban_file" accept="image/jpeg,image/png,image/webp" style="display: none;" onchange="handlePhotoUpload(this.files, 'unban')">
+            <input type="file" id="unban_file" accept="image/*" style="display: none;" onchange="handlePhotoUpload(this.files, 'unban')">
             <div id="screenshotPreviewContainer"></div>
           </div>
 
@@ -2791,9 +2791,14 @@
       </div>
 
       <div class="modal-body">
-        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem;">
-          <div style="font-size: 0.9rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace;">
-            Active Session Telemetry Queue
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.75rem;">
+          <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+            <div style="font-size: 0.9rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace;">
+              Active Session Telemetry Queue
+            </div>
+            <button class="btn-card-action btn-card-cyan" style="width: auto; padding: 0.35rem 0.85rem; font-size: 0.78rem;" onclick="closeModals(); scrollToSection('services');">
+              ➕ Submit Another Request
+            </button>
           </div>
           <button class="admin-btn" onclick="fetchOrders()">🔄 Refresh Telemetry</button>
         </div>
@@ -2812,6 +2817,7 @@
                 <th>Service Name</th>
                 <th>Target UID</th>
                 <th>Date</th>
+                <th>Proof</th>
                 <th>Credits</th>
                 <th>Status</th>
                 <th>Admin Remarks</th>
@@ -2819,7 +2825,7 @@
             </thead>
             <tbody id="ordersTableBody">
               <tr>
-                <td colspan="7" style="text-align: center; color: var(--text-dim); padding: 2rem;">Loading telemetry...</td>
+                <td colspan="8" style="text-align: center; color: var(--text-dim); padding: 2rem;">Loading telemetry...</td>
               </tr>
             </tbody>
           </table>
@@ -2849,7 +2855,7 @@
             Please enter your administrative PIN to manage security queues and update service clearances.
           </p>
           <div style="max-width: 320px; margin: 0 auto 1.25rem auto;">
-            <input type="password" id="adminPinInput" class="form-input" style="text-align: center; letter-spacing: 5px; font-size: 1.1rem; font-family: 'JetBrains Mono', monospace;" placeholder="••••••••••••">
+            <input type="password" id="adminPinInput" class="form-input" style="text-align: center; letter-spacing: 5px; font-size: 1.1rem; font-family: 'JetBrains Mono', monospace;" placeholder="••••••••••••" onkeydown="if(event.key === 'Enter') verifyAdminPin()">
           </div>
           <button class="btn-cyber-primary" onclick="verifyAdminPin()">Unlock Control Console</button>
         </div>
@@ -2861,7 +2867,7 @@
               <span class="card-badge badge-purple" id="adminTotalCount">0 Orders</span>
               <span class="card-badge badge-amber" id="adminPendingCount">0 Pending</span>
             </div>
-            <div style="display: flex; gap: 0.5rem;">
+            <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
               <select id="adminStatusFilter" class="form-select" style="width: auto; padding: 0.45rem 0.8rem;" onchange="renderAdminOrders()">
                 <option value="ALL">All Statuses</option>
                 <option value="Pending">Pending</option>
@@ -2870,6 +2876,7 @@
                 <option value="Rejected">Rejected</option>
               </select>
               <button class="admin-btn" onclick="fetchAdminOrders()">🔄 Refresh</button>
+              <button class="admin-btn" style="color: #ef4444; border-color: rgba(239, 68, 68, 0.4);" onclick="adminLogout()" title="Lock Admin Console">🔒 Lock</button>
             </div>
           </div>
 
@@ -2908,7 +2915,7 @@
                   <th>Order ID</th>
                   <th>Service</th>
                   <th>UID / Details</th>
-                  <th>Screenshot</th>
+                  <th>Attached Proof</th>
                   <th>Current Status</th>
                   <th>Action</th>
                 </tr>
@@ -2924,15 +2931,28 @@
     </div>
   </div>
 
-  <!-- MODAL 6: SCREENSHOT VIEWER -->
-  <div class="modal-overlay" id="modal-screenshot-view" style="z-index: 2000;">
-    <div class="modal-container" style="max-width: 750px; text-align: center;">
-      <div class="modal-header">
-        <div class="modal-title" id="screenshotModalTitle">Proof Photo Forensics</div>
-        <button class="btn-modal-close" onclick="document.getElementById('modal-screenshot-view').classList.remove('active')">✕</button>
+  <!-- MODAL 6: SCREENSHOT FORENSICS VIEWER -->
+  <div class="modal-overlay" id="modal-screenshot-view" style="z-index: 99999 !important;" onclick="if(event.target === this) closeScreenshotModal()">
+    <div class="modal-container" style="max-width: 720px; width: 95%; max-height: 92vh; display: flex; flex-direction: column; border: 1.5px solid var(--cyber-cyan); box-shadow: 0 0 35px rgba(0, 242, 254, 0.35);">
+      <div class="modal-header" style="flex-shrink: 0;">
+        <div class="modal-header-left">
+          <div class="modal-title" id="screenshotModalTitle" style="font-size: 1.1rem; color: var(--cyber-cyan);">📷 Proof Forensics Viewer</div>
+          <div class="modal-subtitle" id="screenshotModalSubtitle">High-Resolution Security Verification</div>
+        </div>
+        <button class="btn-modal-close" onclick="closeScreenshotModal()">✕</button>
       </div>
-      <div class="modal-body">
-        <img id="enlargedScreenshot" src="" alt="Screenshot" style="max-width: 100%; border-radius: var(--radius-sm); border: 1px solid var(--cyber-cyan);">
+      <div class="modal-body" style="padding: 1rem; overflow-y: auto; text-align: center; flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem;">
+        <div style="max-width: 100%; max-height: 70vh; overflow: auto; border-radius: var(--radius-sm); border: 1px solid rgba(0, 242, 254, 0.3); background: #000; width: 100%; display: flex; align-items: center; justify-content: center;">
+          <img id="enlargedScreenshot" src="" alt="Proof Screenshot" style="max-width: 100%; max-height: 68vh; object-fit: contain; display: block; margin: 0 auto;">
+        </div>
+        <div style="display: flex; gap: 0.75rem; justify-content: center; width: 100%; flex-wrap: wrap;">
+          <a id="btnDownloadScreenshot" download="proof_forensics.jpg" href="#" class="admin-btn" style="padding: 0.45rem 1rem; font-size: 0.8rem; color: var(--cyber-cyan); border-color: var(--cyber-cyan); text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem;">
+            💾 Download Photo
+          </a>
+          <button class="admin-btn" style="padding: 0.45rem 1rem; font-size: 0.8rem; color: #fff; background: rgba(255,255,255,0.1);" onclick="closeScreenshotModal()">
+            ✕ Close Viewer
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -3407,6 +3427,10 @@
     function openAdminModal() {
       closeModals();
       document.getElementById('modal-admin').classList.add('active');
+      const savedPin = sessionStorage.getItem('nikhilh4x_admin_pin');
+      if (savedPin) {
+        verifiedAdminPin = savedPin;
+      }
       if (verifiedAdminPin) {
         document.getElementById('adminPinScreen').style.display = 'none';
         document.getElementById('adminDashboardScreen').style.display = 'block';
@@ -3417,12 +3441,34 @@
       }
     }
 
+    function adminLogout() {
+      verifiedAdminPin = null;
+      sessionStorage.removeItem('nikhilh4x_admin_pin');
+      document.getElementById('adminPinScreen').style.display = 'block';
+      document.getElementById('adminDashboardScreen').style.display = 'none';
+      const pinInput = document.getElementById('adminPinInput');
+      if (pinInput) pinInput.value = '';
+      showCyberToast('Console Locked', 'Administrative session logged out securely.', 'info');
+    }
+
+    function closeScreenshotModal() {
+      const modal = document.getElementById('modal-screenshot-view');
+      if (modal) modal.classList.remove('active');
+    }
+
     function closeModals() {
       document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
     }
 
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeModals();
+      if (e.key === 'Escape') {
+        const scModal = document.getElementById('modal-screenshot-view');
+        if (scModal && scModal.classList.contains('active')) {
+          closeScreenshotModal();
+        } else {
+          closeModals();
+        }
+      }
     });
 
     // --- 7. PLATFORM CHIP SELECTION & CHAR COUNTER ---
@@ -3441,48 +3487,115 @@
       if (el) el.textContent = `${input.value.length} / ${max}`;
     }
 
-    // --- 8. PHOTO / SCREENSHOT UPLOAD & PREVIEW (DOUBLE UNSUBSCRIBE & UNBAN) ---
+    // --- 8. PHOTO / SCREENSHOT COMPRESSION & UPLOAD (DOUBLE UNSUBSCRIBE & UNBAN) ---
     let recoveryScreenshotBase64 = null;
     let unbanScreenshotBase64 = null;
+
+    // Client-side HTML5 canvas downscaler & compressor
+    function compressAndProcessImage(file, callback) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const rawDataUrl = e.target.result;
+        const img = new Image();
+        img.onload = function() {
+          try {
+            const canvas = document.createElement('canvas');
+            let width = img.width;
+            let height = img.height;
+            const maxDim = 1200; // Optimal forensic resolution (crisp, compact ~90KB)
+            if (width > height) {
+              if (width > maxDim) {
+                height = Math.round((height * maxDim) / width);
+                width = maxDim;
+              }
+            } else {
+              if (height > maxDim) {
+                width = Math.round((width * maxDim) / height);
+                height = maxDim;
+              }
+            }
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, width, height);
+            const compressed = canvas.toDataURL('image/jpeg', 0.75);
+            callback(compressed);
+          } catch (canvasErr) {
+            console.warn('Canvas compression fallback to raw data:', canvasErr);
+            callback(rawDataUrl);
+          }
+        };
+        img.onerror = function() {
+          callback(rawDataUrl);
+        };
+        img.src = rawDataUrl;
+      };
+      reader.onerror = function() {
+        showCyberToast('Read Error', 'Failed to read image file from device.', 'error');
+      };
+      reader.readAsDataURL(file);
+    }
 
     function handlePhotoUpload(files, serviceType) {
       if (!files || files.length === 0) return;
       const file = files[0];
-      if (file.size > 5 * 1024 * 1024) {
-        showCyberToast('File Too Large', 'Please select an image smaller than 5MB.', 'error');
+      if (!file.type.startsWith('image/')) {
+        showCyberToast('Invalid File', 'Please select an image file (JPG, PNG, WebP).', 'warning');
         return;
       }
 
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        const base64 = e.target.result;
+      showCyberToast('Processing Proof', 'Optimizing forensics photo for high-speed transmission...', 'info');
+
+      compressAndProcessImage(file, function(optimizedBase64) {
+        const approxKb = Math.round((optimizedBase64.length * 0.75) / 1024);
         if (serviceType === 'recovery') {
-          recoveryScreenshotBase64 = base64;
+          recoveryScreenshotBase64 = optimizedBase64;
           const container = document.getElementById('recScreenshotPreviewContainer');
           if (container) {
             container.innerHTML = `
-              <div class="screenshot-preview-box">
-                <img src="${base64}" alt="Recovery Proof Photo">
-                <button type="button" class="screenshot-remove-btn" onclick="removePhoto('recovery')">✕</button>
+              <div class="screenshot-preview-box" style="margin-top: 0.75rem; display: flex; align-items: center; gap: 0.75rem; background: rgba(0, 242, 254, 0.08); border: 1px solid var(--cyber-cyan); border-radius: var(--radius-sm); padding: 0.5rem 0.75rem;">
+                <img src="${optimizedBase64}" alt="Recovery Proof Photo" style="width: 48px; height: 48px; object-fit: cover; border-radius: 4px; border: 1px solid var(--cyber-cyan); cursor: pointer;" onclick="previewCurrentPhoto('${serviceType}')">
+                <div style="flex: 1; min-width: 0;">
+                  <div style="font-size: 0.82rem; font-weight: 700; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${file.name}</div>
+                  <div style="font-size: 0.72rem; color: var(--cyber-cyan); font-family: 'JetBrains Mono', monospace;">Optimized ~${approxKb} KB · Ready to Submit</div>
+                </div>
+                <button type="button" class="screenshot-remove-btn" onclick="removePhoto('recovery')" style="background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; color: #ef4444; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer;" title="Remove Photo">✕</button>
               </div>
             `;
           }
-          showCyberToast('Proof Photo Loaded', `${file.name} attached for Double Unsubscribe.`, 'success');
+          showCyberToast('Proof Photo Attached', `${file.name} (~${approxKb} KB) loaded for Double Unsubscribe.`, 'success');
         } else {
-          unbanScreenshotBase64 = base64;
+          unbanScreenshotBase64 = optimizedBase64;
           const container = document.getElementById('screenshotPreviewContainer');
           if (container) {
             container.innerHTML = `
-              <div class="screenshot-preview-box">
-                <img src="${base64}" alt="Ban Screenshot">
-                <button type="button" class="screenshot-remove-btn" onclick="removePhoto('unban')">✕</button>
+              <div class="screenshot-preview-box" style="margin-top: 0.75rem; display: flex; align-items: center; gap: 0.75rem; background: rgba(245, 158, 11, 0.08); border: 1px solid #f59e0b; border-radius: var(--radius-sm); padding: 0.5rem 0.75rem;">
+                <img src="${optimizedBase64}" alt="Ban Screenshot" style="width: 48px; height: 48px; object-fit: cover; border-radius: 4px; border: 1px solid #f59e0b; cursor: pointer;" onclick="previewCurrentPhoto('${serviceType}')">
+                <div style="flex: 1; min-width: 0;">
+                  <div style="font-size: 0.82rem; font-weight: 700; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${file.name}</div>
+                  <div style="font-size: 0.72rem; color: #f59e0b; font-family: 'JetBrains Mono', monospace;">Optimized ~${approxKb} KB · Ready to Submit</div>
+                </div>
+                <button type="button" class="screenshot-remove-btn" onclick="removePhoto('unban')" style="background: rgba(239, 68, 68, 0.2); border: 1px solid #ef4444; color: #ef4444; width: 26px; height: 26px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer;" title="Remove Photo">✕</button>
               </div>
             `;
           }
-          showCyberToast('Ban Screenshot Loaded', `${file.name} attached for Unban Appeal.`, 'success');
+          showCyberToast('Ban Screenshot Attached', `${file.name} (~${approxKb} KB) loaded for Unban Appeal.`, 'success');
         }
-      };
-      reader.readAsDataURL(file);
+      });
+    }
+
+    function previewCurrentPhoto(serviceType) {
+      const data = serviceType === 'recovery' ? recoveryScreenshotBase64 : unbanScreenshotBase64;
+      if (!data) return;
+      document.getElementById('enlargedScreenshot').src = data;
+      const downloadBtn = document.getElementById('btnDownloadScreenshot');
+      if (downloadBtn) {
+        downloadBtn.href = data;
+        downloadBtn.download = `${serviceType}_preview.jpg`;
+      }
+      document.getElementById('screenshotModalTitle').textContent = `Uploaded Proof Preview (${serviceType === 'recovery' ? 'Double Unsubscribe' : 'Unban Appeal'})`;
+      document.getElementById('screenshotModalSubtitle').textContent = 'Live upload attachment verification';
+      document.getElementById('modal-screenshot-view').classList.add('active');
     }
 
     function removePhoto(serviceType) {
@@ -3682,7 +3795,18 @@
           showCyberToast('Protocol Initiated', `Order ${json.order.id} verified! 49 credits deducted.`, 'success');
           removePhoto('recovery');
           const recForm = document.getElementById('form-recovery');
-          if (recForm) recForm.reset();
+          if (recForm) {
+            recForm.reset();
+            const counter1 = document.getElementById('uid1_count');
+            if (counter1) counter1.textContent = '0 / 15';
+            const counter2 = document.getElementById('prime_count');
+            if (counter2) counter2.textContent = '0 / 2';
+            document.querySelectorAll('#chips-recovery .platform-chip').forEach((c, idx) => {
+              c.classList.toggle('selected', idx === 0);
+            });
+            const pInput = document.getElementById('rec_platform');
+            if (pInput) pInput.value = 'Google';
+          }
           closeModals();
           fetchWallet();
           openOrdersModal();
@@ -3750,7 +3874,14 @@
           showCyberToast('Appeal Queued', `Order ${json.order.id} submitted! 45 credits deducted.`, 'success');
           removePhoto('unban');
           const unbanForm = document.getElementById('form-unban');
-          if (unbanForm) unbanForm.reset();
+          if (unbanForm) {
+            unbanForm.reset();
+            document.querySelectorAll('#chips-unban .platform-chip').forEach((c, idx) => {
+              c.classList.toggle('selected', idx === 0);
+            });
+            const pInput = document.getElementById('unban_platform');
+            if (pInput) pInput.value = 'Google';
+          }
           closeModals();
           fetchWallet();
           openOrdersModal();
@@ -3777,7 +3908,7 @@
           renderOrdersTable(currentOrders);
         }
       } catch (err) {
-        if (tbody) tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: #ef4444; font-family: 'JetBrains Mono', monospace;">Telemetry error: ${err.message}</td></tr>`;
+        if (tbody) tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: #ef4444; font-family: 'JetBrains Mono', monospace;">Telemetry error: ${err.message}</td></tr>`;
         if (cardsContainer) cardsContainer.innerHTML = `<div style="text-align: center; color: #ef4444; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem; padding: 1.5rem;">Telemetry error: ${err.message}</div>`;
       }
     }
@@ -3787,7 +3918,7 @@
       const cardsContainer = document.getElementById('ordersCardsMobile');
 
       if (!orders || orders.length === 0) {
-        if (tbody) tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-dim); padding: 2.5rem; font-family: 'JetBrains Mono', monospace;">No active security requests found in session queue.</td></tr>`;
+        if (tbody) tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-dim); padding: 2.5rem; font-family: 'JetBrains Mono', monospace;">No active security requests found in session queue.</td></tr>`;
         if (cardsContainer) cardsContainer.innerHTML = `<div style="text-align: center; color: var(--text-dim); padding: 2rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;">No active security requests found in session queue.</div>`;
         return;
       }
@@ -3800,12 +3931,22 @@
           if (o.status === 'Completed') badgeClass = 'status-completed';
           if (o.status === 'Rejected') badgeClass = 'status-rejected';
 
+          const hasScreenshot = o.details && o.details.screenshot_data;
+
           return `
             <tr>
               <td style="font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--cyber-cyan);">${o.id}</td>
               <td style="font-weight: 700; font-family: 'Chakra Petch', sans-serif;">${o.service_name}</td>
               <td style="font-family: 'JetBrains Mono', monospace;">${o.account_uid}</td>
               <td style="font-size: 0.8rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace;">${o.created_at}</td>
+              <td>
+                ${hasScreenshot ? `
+                  <div style="display: flex; align-items: center; gap: 0.4rem;">
+                    <img src="${o.details.screenshot_data}" style="width: 32px; height: 32px; object-fit: cover; border-radius: 4px; border: 1px solid var(--cyber-cyan); cursor: pointer;" onclick="viewScreenshot('${o.id}')">
+                    <button class="admin-btn" style="padding: 0.2rem 0.5rem; font-size: 0.72rem; color: var(--cyber-cyan);" onclick="viewScreenshot('${o.id}')">📷 Proof</button>
+                  </div>
+                ` : '<span style="color: var(--text-dim); font-size: 0.75rem;">—</span>'}
+              </td>
               <td style="font-weight: 800; color: var(--cyber-cyan); font-family: 'JetBrains Mono', monospace;">💎 ${o.credits}</td>
               <td><span class="status-badge ${badgeClass}">${o.status}</span></td>
               <td style="font-size: 0.85rem; color: #cbd5e1;">${o.admin_notes || '—'}</td>
@@ -3839,9 +3980,12 @@
                 <span style="font-weight: 800; color: var(--cyber-cyan);">💎 ${o.credits} CREDITS</span>
               </div>
               ${o.details && o.details.screenshot_data ? `
-                <div style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.25rem;">
-                  <img src="${o.details.screenshot_data}" style="width: 40px; height: 40px; object-fit: cover; border-radius: 4px; border: 1px solid var(--cyber-cyan); cursor: pointer;" onclick="viewScreenshot('${o.id}')">
-                  <button class="admin-btn" style="padding: 0.2rem 0.5rem; font-size: 0.72rem; color: var(--cyber-cyan);" onclick="viewScreenshot('${o.id}')">📷 View Proof</button>
+                <div style="display: flex; align-items: center; gap: 0.65rem; margin-top: 0.35rem; background: rgba(0,242,254,0.06); padding: 0.4rem; border-radius: 4px; border: 1px solid rgba(0,242,254,0.2);">
+                  <img src="${o.details.screenshot_data}" style="width: 44px; height: 44px; object-fit: cover; border-radius: 4px; border: 1px solid var(--cyber-cyan); cursor: pointer;" onclick="viewScreenshot('${o.id}')">
+                  <div style="display: flex; flex-direction: column; gap: 0.2rem;">
+                    <span style="font-size: 0.75rem; color: #fff; font-weight: 700;">Forensic Proof Photo</span>
+                    <button class="admin-btn" style="padding: 0.2rem 0.55rem; font-size: 0.72rem; color: var(--cyber-cyan); width: fit-content;" onclick="viewScreenshot('${o.id}')">📷 View Full Photo</button>
+                  </div>
                 </div>
               ` : ''}
               ${o.admin_notes ? `<div style="font-size: 0.78rem; color: #facc15; font-family: 'JetBrains Mono', monospace; background: rgba(245, 158, 11, 0.1); padding: 0.35rem 0.6rem; border-radius: 3px; border: 1px solid rgba(245, 158, 11, 0.3);">Remarks: ${o.admin_notes}</div>` : ''}
@@ -3861,6 +4005,7 @@
         const json = await res.json();
         if (json.success && json.admin_pin_verified) {
           verifiedAdminPin = pin;
+          sessionStorage.setItem('nikhilh4x_admin_pin', pin);
           allAdminOrders = json.orders || [];
           document.getElementById('adminPinScreen').style.display = 'none';
           document.getElementById('adminDashboardScreen').style.display = 'block';
@@ -3885,9 +4030,17 @@
           renderAdminOrders();
         }
       } catch (err) {
-        showCyberToast('Sync Error', err.message, 'error');
+        console.warn('Admin sync error:', err.message);
       }
     }
+
+    // Auto-refresh admin orders every 8 seconds if console is open
+    setInterval(() => {
+      const adminModal = document.getElementById('modal-admin');
+      if (adminModal && adminModal.classList.contains('active') && verifiedAdminPin) {
+        fetchAdminOrders();
+      }
+    }, 8000);
 
     function renderAdminOrders() {
       const filter = document.getElementById('adminStatusFilter').value;
@@ -3912,10 +4065,11 @@
       // Render Desktop Table
       if (tbody) {
         tbody.innerHTML = filtered.map(o => {
-          const hasScreenshot = o.details && o.details.screenshot_data;
+          const details = o.details || {};
+          const hasScreenshot = !!details.screenshot_data;
           const detailsSummary = o.service_id === 'recovery' 
-            ? `Prime: ${o.details.prime_level || '—'} | Email: ${o.details.email || '—'} | Dev: ${o.details.created_device || '—'}`
-            : `Name: ${o.details.ingame_name || '—'} | Reason: ${o.details.reason_for_ban || '—'}`;
+            ? `Prime: ${details.prime_level || '—'} | Email: ${details.email || '—'} | Dev: ${details.created_device || '—'}`
+            : `Name: ${details.ingame_name || '—'} | Reason: ${details.reason_for_ban || '—'}`;
 
           return `
             <tr>
@@ -3927,9 +4081,11 @@
               </td>
               <td>
                 ${hasScreenshot ? `
-                  <div style="display: flex; align-items: center; gap: 0.5rem;">
-                    <img src="${o.details.screenshot_data}" style="width: 36px; height: 36px; object-fit: cover; border-radius: 4px; border: 1px solid var(--cyber-cyan); cursor: pointer;" onclick="viewScreenshot('${o.id}')" title="Click to view full photo">
-                    <button class="admin-btn" style="padding: 0.3rem 0.6rem; font-size: 0.75rem; color: var(--cyber-cyan); border-color: var(--cyber-cyan);" onclick="viewScreenshot('${o.id}')">📷 View Photo</button>
+                  <div style="display: flex; align-items: center; gap: 0.6rem;">
+                    <div style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 4px; overflow: hidden; border: 1.5px solid var(--cyber-cyan); cursor: pointer; box-shadow: 0 0 8px rgba(0,242,254,0.3);" onclick="viewScreenshot('${o.id}')" title="Inspect Proof Photo">
+                      <img src="${details.screenshot_data}" style="width: 100%; height: 100%; object-fit: cover; display: block;" alt="Proof">
+                    </div>
+                    <button class="admin-btn" style="padding: 0.28rem 0.6rem; font-size: 0.74rem; color: var(--cyber-cyan); border-color: var(--cyber-cyan);" onclick="viewScreenshot('${o.id}')">📷 Inspect</button>
                   </div>
                 ` : '<span style="color: var(--text-dim); font-size: 0.75rem; font-family: monospace;">No Photo</span>'}
               </td>
@@ -3957,22 +4113,23 @@
           if (o.status === 'Completed') badgeClass = 'status-completed';
           if (o.status === 'Rejected') badgeClass = 'status-rejected';
 
-          const hasScreenshot = o.details && o.details.screenshot_data;
+          const details = o.details || {};
+          const hasScreenshot = !!details.screenshot_data;
           let detailsHtml = '';
           if (o.service_id === 'recovery') {
             detailsHtml = `
-              <div><strong>Prime:</strong> ${o.details.prime_level || '—'} | <strong>Game:</strong> ${o.details.game || '—'}</div>
-              <div><strong>Email:</strong> ${o.details.email || '—'}</div>
-              <div><strong>Phone:</strong> ${o.details.phone || '—'}</div>
-              <div><strong>Device:</strong> ${o.details.created_device || '—'} (${o.details.created_year || '—'})</div>
-              <div><strong>Platform:</strong> ${o.details.platform_before_unsubscribe || '—'}</div>
+              <div><strong>Prime:</strong> ${details.prime_level || '—'} | <strong>Game:</strong> ${details.game || '—'}</div>
+              <div><strong>Email:</strong> ${details.email || '—'}</div>
+              <div><strong>Phone:</strong> ${details.phone || '—'}</div>
+              <div><strong>Device:</strong> ${details.created_device || '—'} (${details.created_year || '—'})</div>
+              <div><strong>Platform:</strong> ${details.platform_before_unsubscribe || '—'}</div>
             `;
           } else {
             detailsHtml = `
-              <div><strong>Name:</strong> ${o.details.ingame_name || '—'} | <strong>Login:</strong> ${o.details.login_type || '—'}</div>
-              <div><strong>Platform:</strong> ${o.details.platform || '—'} | <strong>Year:</strong> ${o.details.ban_year || '—'}</div>
-              <div><strong>Device:</strong> ${o.details.present_device || '—'}</div>
-              <div><strong>Reason:</strong> ${o.details.reason_for_ban || '—'}</div>
+              <div><strong>Name:</strong> ${details.ingame_name || '—'} | <strong>Login:</strong> ${details.login_type || '—'}</div>
+              <div><strong>Platform:</strong> ${details.platform || '—'} | <strong>Year:</strong> ${details.ban_year || '—'}</div>
+              <div><strong>Device:</strong> ${details.present_device || '—'}</div>
+              <div><strong>Reason:</strong> ${details.reason_for_ban || '—'}</div>
             `;
           }
 
@@ -3993,14 +4150,16 @@
               </div>
               <div style="display: flex; flex-direction: column; gap: 0.5rem; margin-top: 0.25rem;">
                 ${hasScreenshot ? `
-                  <div style="display: flex; align-items: center; gap: 0.75rem; background: rgba(0, 242, 254, 0.08); padding: 0.5rem; border-radius: var(--radius-sm); border: 1px solid rgba(0, 242, 254, 0.25);">
-                    <img src="${o.details.screenshot_data}" style="width: 48px; height: 48px; object-fit: cover; border-radius: 4px; border: 1px solid var(--cyber-cyan); cursor: pointer;" onclick="viewScreenshot('${o.id}')">
-                    <div style="display: flex; flex-direction: column; gap: 0.25rem;">
-                      <div style="font-size: 0.78rem; font-weight: 700; color: #fff;">Attached Proof Photo</div>
-                      <button class="admin-btn" style="padding: 0.25rem 0.65rem; font-size: 0.72rem; color: var(--cyber-cyan); border-color: var(--cyber-cyan);" onclick="viewScreenshot('${o.id}')">🔍 View Full Size Photo</button>
+                  <div style="display: flex; align-items: center; gap: 0.75rem; background: rgba(0, 242, 254, 0.08); padding: 0.55rem; border-radius: var(--radius-sm); border: 1px solid rgba(0, 242, 254, 0.25);">
+                    <div style="width: 54px; height: 54px; flex-shrink: 0; border-radius: 4px; overflow: hidden; border: 1.5px solid var(--cyber-cyan); box-shadow: 0 0 10px rgba(0,242,254,0.3); cursor: pointer;" onclick="viewScreenshot('${o.id}')">
+                      <img src="${details.screenshot_data}" style="width: 100%; height: 100%; object-fit: cover; display: block;" alt="Proof">
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 0.25rem; flex: 1;">
+                      <div style="font-size: 0.8rem; font-weight: 800; color: #fff; font-family: 'Chakra Petch', sans-serif;">📷 ATTACHED PROOF PHOTO</div>
+                      <button class="admin-btn" style="padding: 0.3rem 0.7rem; font-size: 0.74rem; color: #010307; background: var(--cyber-cyan); border-color: var(--cyber-cyan); font-weight: 800; width: fit-content;" onclick="viewScreenshot('${o.id}')">🔍 View Full Size Photo</button>
                     </div>
                   </div>
-                ` : '<div style="font-size: 0.72rem; color: var(--text-dim); font-family: monospace;">No photo attached</div>'}
+                ` : '<div style="font-size: 0.75rem; color: var(--text-dim); font-family: monospace;">No photo attached</div>'}
                 <div style="display: flex; gap: 0.4rem; align-items: center; justify-content: flex-end; margin-top: 0.25rem;">
                   <select id="status_mob_${o.id}" class="form-select" style="padding: 0.4rem 0.6rem; font-size: 0.82rem; width: auto; font-family: 'JetBrains Mono', monospace;">
                     <option value="Pending" ${o.status === 'Pending' ? 'selected' : ''}>Pending</option>
@@ -4024,8 +4183,15 @@
       }
       if (order && order.details && order.details.screenshot_data) {
         document.getElementById('enlargedScreenshot').src = order.details.screenshot_data;
+        const downloadBtn = document.getElementById('btnDownloadScreenshot');
+        if (downloadBtn) {
+          downloadBtn.href = order.details.screenshot_data;
+          downloadBtn.download = `${order.id}_proof.jpg`;
+        }
         const titleEl = document.getElementById('screenshotModalTitle');
         if (titleEl) titleEl.textContent = `Attached Proof Forensics // ${order.id} (${order.service_name})`;
+        const subEl = document.getElementById('screenshotModalSubtitle');
+        if (subEl) subEl.textContent = `Target UID: ${order.account_uid} · Submitted: ${order.created_at}`;
         document.getElementById('modal-screenshot-view').classList.add('active');
       } else {
         showCyberToast('No Photo Found', 'No proof photo is attached to this request.', 'warning');
