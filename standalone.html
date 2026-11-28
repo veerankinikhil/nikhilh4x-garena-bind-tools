@@ -404,6 +404,74 @@
       box-shadow: 0 0 20px rgba(245, 158, 11, 0.3);
     }
 
+    .user-chip {
+      background: rgba(121, 40, 202, 0.2);
+      border: 1px solid rgba(168, 85, 247, 0.45);
+      padding: 0.42rem 0.85rem;
+      border-radius: var(--radius-sm);
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      cursor: pointer;
+      transition: all 0.2s var(--ease-tactical);
+      max-width: 180px;
+    }
+
+    .user-chip:hover {
+      border-color: #a855f7;
+      background: rgba(121, 40, 202, 0.35);
+      box-shadow: 0 0 15px rgba(168, 85, 247, 0.35);
+    }
+
+    .user-chip-email {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #fff;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .auth-tab-btn {
+      flex: 1;
+      padding: 0.85rem 1rem;
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--text-muted);
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    .auth-tab-btn:hover {
+      color: #fff;
+      background: rgba(0, 242, 254, 0.05);
+    }
+
+    .auth-tab-btn.active {
+      color: #fff;
+      border-bottom: 2px solid var(--cyber-cyan);
+      background: rgba(0, 242, 254, 0.1);
+      box-shadow: inset 0 -2px 10px rgba(0, 242, 254, 0.2);
+    }
+
+    .hide-mobile {
+      display: inline;
+    }
+
+    .show-mobile-inline {
+      display: none;
+    }
+
     /* --- 3. HERO SECTION (3D CYBER SECURITY MATRIX) --- */
     .hero-container {
       position: relative;
@@ -1805,6 +1873,19 @@
         font-size: 0.75rem;
         flex-shrink: 0;
       }
+      .show-mobile-inline {
+        display: inline !important;
+      }
+      .hide-mobile {
+        display: none !important;
+      }
+      .user-chip {
+        padding: 0.32rem 0.5rem;
+        max-width: 95px;
+      }
+      .user-chip-email {
+        font-size: 0.7rem;
+      }
 
       /* Responsive Transaction & Orders Views */
       .tx-cards-mobile, .orders-cards-mobile, .admin-cards-mobile {
@@ -2021,13 +2102,30 @@
       </nav>
 
       <div class="nav-actions">
+        <!-- Auth Login / Register Button (Guest) -->
+        <button class="admin-btn" id="btnHeaderLogin" style="color: var(--cyber-cyan); border-color: rgba(0, 242, 254, 0.45); background: rgba(0, 242, 254, 0.1);" onclick="openAuthModal('login')">
+          🔑 <span class="hide-mobile">Login / Register</span><span class="show-mobile-inline">Login</span>
+        </button>
+
+        <!-- Logged-in User Chip -->
+        <div class="user-chip" id="headerUserChip" style="display: none;" onclick="openWalletModal()" title="View Account Profile & Wallet">
+          <span>👤</span>
+          <span class="user-chip-email" id="headerUserEmail">user@nikhilh4x</span>
+        </div>
+
+        <!-- Diamond Wallet Chip -->
         <div class="wallet-chip" onclick="openWalletModal()">
           <span class="wallet-chip-icon">💎</span>
           <div>
-            <div class="wallet-chip-balance" id="headerCreditsDisplay">20 Credits</div>
+            <div class="wallet-chip-balance" id="headerCreditsDisplay">0 Credits</div>
             <div class="wallet-chip-label">Wallet Balance</div>
           </div>
         </div>
+
+        <!-- Logout Button -->
+        <button class="admin-btn" id="btnHeaderLogout" style="display: none; color: #ef4444; border-color: rgba(239, 68, 68, 0.4);" onclick="authLogout()" title="Log Out Account">
+          🚪
+        </button>
 
         <button class="admin-btn" onclick="openAdminModal()">
           🛡️ Admin
@@ -2462,6 +2560,97 @@
 
   <!-- ==================== MODALS ==================== -->
 
+  <!-- MODAL 0: USER AUTHENTICATION (LOGIN / REGISTER) -->
+  <div class="modal-overlay" id="modal-auth">
+    <div class="modal-container" style="max-width: 480px;">
+      <div class="modal-header">
+        <div class="modal-header-left">
+          <div class="modal-title" id="authModalHeaderTitle">🔑 User Access Portal</div>
+          <div class="modal-subtitle">Individual Diamond Wallet & Orders Management</div>
+        </div>
+        <button class="btn-modal-close" onclick="closeModals()">✕</button>
+      </div>
+
+      <!-- Auth Tab Switcher -->
+      <div style="display: flex; border-bottom: 1px solid var(--border-card); background: rgba(8, 16, 34, 0.6);">
+        <button type="button" class="auth-tab-btn active" id="authTabLogin" onclick="switchAuthTab('login')">
+          ⚡ Login
+        </button>
+        <button type="button" class="auth-tab-btn" id="authTabRegister" onclick="switchAuthTab('register')">
+          ✨ Create Account
+        </button>
+      </div>
+
+      <div class="modal-body">
+        
+        <!-- LOGIN PANEL -->
+        <div id="authPanelLogin">
+          <form onsubmit="authLogin(event)">
+            <div class="form-group">
+              <label class="form-label">Email Address*</label>
+              <input type="email" id="loginEmail" class="form-input" required placeholder="name@domain.com" autocomplete="email">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Password*</label>
+              <input type="password" id="loginPassword" class="form-input" required placeholder="••••••••••••" autocomplete="current-password">
+            </div>
+
+            <button type="submit" id="btnLoginSubmit" class="btn-card-action btn-card-cyan" style="width: 100%; justify-content: center; padding: 0.85rem; font-size: 0.95rem; margin-top: 1rem;">
+              ⚡ Log In to My Account
+            </button>
+          </form>
+
+          <div style="margin-top: 1.25rem; text-align: center; font-size: 0.85rem; color: var(--text-muted);">
+            Don't have an account yet?
+            <a href="javascript:void(0)" onclick="switchAuthTab('register')" style="color: var(--cyber-cyan); font-weight: 700; text-decoration: none; margin-left: 0.35rem;">
+              Create one now (+20 Free Diamonds) →
+            </a>
+          </div>
+        </div>
+
+        <!-- REGISTER PANEL -->
+        <div id="authPanelRegister" style="display: none;">
+          <div style="background: rgba(0, 242, 254, 0.08); border: 1px solid rgba(0, 242, 254, 0.35); border-radius: var(--radius-sm); padding: 0.85rem 1rem; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.75rem;">
+            <div style="font-size: 1.6rem;">🎁</div>
+            <div style="font-size: 0.82rem; color: #e2e8f0; line-height: 1.4;">
+              <strong style="color: var(--cyber-cyan);">Starter Welcome Bonus:</strong> Every new user gets <strong>20 Diamonds</strong> credited instantly to their personal wallet upon registration!
+            </div>
+          </div>
+
+          <form onsubmit="authRegister(event)">
+            <div class="form-group">
+              <label class="form-label">In-Game / Nickname (Optional)</label>
+              <input type="text" id="regName" class="form-input" placeholder="e.g. Robin FF">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Email Address*</label>
+              <input type="email" id="regEmail" class="form-input" required placeholder="name@domain.com" autocomplete="email">
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Create Password* (Min 6 Characters)</label>
+              <input type="password" id="regPassword" class="form-input" required minlength="6" placeholder="••••••••••••" autocomplete="new-password">
+            </div>
+
+            <button type="submit" id="btnRegSubmit" class="btn-card-action btn-card-purple" style="width: 100%; justify-content: center; padding: 0.85rem; font-size: 0.95rem; margin-top: 1rem;">
+              ✨ Create Account & Claim 20 Diamonds
+            </button>
+          </form>
+
+          <div style="margin-top: 1.25rem; text-align: center; font-size: 0.85rem; color: var(--text-muted);">
+            Already have an account?
+            <a href="javascript:void(0)" onclick="switchAuthTab('login')" style="color: var(--cyber-cyan); font-weight: 700; text-decoration: none; margin-left: 0.35rem;">
+              Log In here →
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL 1: EXACT SERVICE 1 FORM (ACCOUNT UNSUBSCRIBE RECOVERY) -->
   <div class="modal-overlay" id="modal-service-recovery">
     <div class="modal-container">
@@ -2702,8 +2891,11 @@
 
       <div class="modal-body">
         <div style="background: linear-gradient(135deg, rgba(0, 242, 254, 0.15), rgba(121, 40, 202, 0.25)); border: 1px solid var(--cyber-cyan); border-radius: var(--radius-sm); padding: 1.75rem; text-align: center; margin-bottom: 1.75rem; box-shadow: var(--laser-cyan-glow);">
+          <div id="walletUserAccountNotice" style="font-size: 0.82rem; color: #cbd5e1; font-family: 'JetBrains Mono', monospace; margin-bottom: 0.85rem; padding: 0.35rem 0.65rem; background: rgba(5, 12, 26, 0.75); border-radius: var(--radius-sm); border: 1px solid rgba(0, 242, 254, 0.25); display: inline-block;">
+            ⚠️ Browsing as Guest. <a href="javascript:void(0)" onclick="openAuthModal('login')" style="color: var(--cyber-cyan); font-weight: 700; text-decoration: underline;">Log in / Register</a> to claim 20 diamonds.
+          </div>
           <div style="font-size: 2.8rem; margin-bottom: 0.35rem; filter: drop-shadow(0 0 10px var(--cyber-cyan));">💎</div>
-          <div style="font-size: 2.4rem; font-weight: 900; font-family: 'JetBrains Mono', monospace; color: #fff;" id="modalWalletBalance">20 Credits</div>
+          <div style="font-size: 2.4rem; font-weight: 900; font-family: 'JetBrains Mono', monospace; color: #fff;" id="modalWalletBalance">0 Credits</div>
           <div style="font-size: 0.85rem; color: var(--cyber-cyan); text-transform: uppercase; letter-spacing: 1.5px; font-weight: 800; font-family: 'JetBrains Mono', monospace;">AUTHENTICATED ACCOUNT BALANCE</div>
         </div>
 
@@ -2803,6 +2995,10 @@
           <button class="admin-btn" onclick="fetchOrders()">🔄 Refresh Telemetry</button>
         </div>
 
+        <div id="ordersUserNotice" style="font-size: 0.85rem; color: #cbd5e1; font-family: 'JetBrains Mono', monospace; margin-bottom: 1rem; padding: 0.5rem 0.8rem; background: rgba(0, 242, 254, 0.05); border-radius: var(--radius-sm); border: 1px solid rgba(0, 242, 254, 0.2);">
+          ⚠️ Browsing as Guest. <a href="javascript:void(0)" onclick="openAuthModal('login')" style="color: var(--cyber-cyan); font-weight: 700; text-decoration: underline;">Log in / Register</a> to view and manage your submitted requests.
+        </div>
+
         <!-- Mobile Orders Cards (100% Covered Right Side, No Cutoff) -->
         <div class="orders-cards-mobile" id="ordersCardsMobile">
           <div style="text-align: center; color: var(--text-dim); padding: 1.5rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;">Loading telemetry...</div>
@@ -2881,25 +3077,69 @@
           </div>
 
           <!-- Admin Wallet Credit Manager -->
-          <div style="background: rgba(0, 242, 254, 0.08); border: 1px solid rgba(0, 242, 254, 0.3); border-radius: var(--radius-sm); padding: 1.25rem; margin-bottom: 1.75rem;">
+          <div style="background: rgba(0, 242, 254, 0.08); border: 1px solid rgba(0, 242, 254, 0.3); border-radius: var(--radius-sm); padding: 1.25rem; margin-bottom: 1.5rem;">
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.5rem; flex-wrap: wrap; gap: 0.5rem;">
               <h4 style="color: #fff; font-size: 1rem; font-weight: 800; font-family: 'Chakra Petch', sans-serif; display: flex; align-items: center; gap: 0.5rem;">
                 💎 Manual Diamond Credit Dispatcher
               </h4>
               <span style="font-size: 0.8rem; color: var(--cyber-cyan); font-family: 'JetBrains Mono', monospace; font-weight: 700;">
-                Active Balance: <span id="adminCurrentWalletDisplay">20</span> Credits
+                Selected User Balance: <span id="adminCurrentWalletDisplay">0</span> Credits
               </span>
             </div>
             <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1rem;">
-              Credit diamonds to user wallet after verifying customer payment on Telegram / UPI.
+              Credit diamonds directly to any registered user's private wallet after verifying customer payment on Telegram / UPI.
             </p>
             <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-              <input type="number" id="adminCreditAmount" class="form-input" style="max-width: 140px;" placeholder="Amount (e.g. 100)">
-              <input type="text" id="adminCreditNote" class="form-input" style="flex: 1; min-width: 220px;" placeholder="Description / Customer UID (e.g. UPI Ref #82910)">
+              <input type="email" id="adminCreditEmail" class="form-input" style="flex: 1.2; min-width: 200px;" placeholder="Target User Email (e.g. user@gmail.com)">
+              <input type="number" id="adminCreditAmount" class="form-input" style="max-width: 130px;" placeholder="Amount (e.g. 100)">
+              <input type="text" id="adminCreditNote" class="form-input" style="flex: 1; min-width: 180px;" placeholder="UPI Ref / Description">
               <button class="btn-card-action btn-card-cyan" style="width: auto; padding: 0.75rem 1.4rem; font-size: 0.88rem;" onclick="adminAddCredits()">
                 ➕ Dispatch Diamonds Now
               </button>
             </div>
+          </div>
+
+          <!-- Registered User Accounts Section -->
+          <div style="background: rgba(121, 40, 202, 0.08); border: 1px solid rgba(168, 85, 247, 0.35); border-radius: var(--radius-sm); padding: 1.25rem; margin-bottom: 1.75rem;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+              <h4 style="color: #fff; font-size: 1rem; font-weight: 800; font-family: 'Chakra Petch', sans-serif; display: flex; align-items: center; gap: 0.5rem;">
+                👥 Registered User Accounts & Diamond Balances
+              </h4>
+              <span class="card-badge badge-purple" id="adminUserCountBadge">0 Users</span>
+            </div>
+            <p style="font-size: 0.82rem; color: var(--text-muted); margin-bottom: 1rem;">
+              All registered users, individual diamond balances, and order statistics. Click "Top-Up" to quickly credit diamonds to that user.
+            </p>
+
+            <!-- Admin Users Mobile Cards -->
+            <div class="admin-cards-mobile" id="adminUsersCardsMobile" style="margin-bottom: 0.75rem;">
+              <div style="text-align: center; color: var(--text-dim); padding: 1rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;">Loading user directory...</div>
+            </div>
+
+            <!-- Admin Users Desktop Table -->
+            <div class="admin-table-container" style="max-height: 250px;">
+              <table class="orders-table">
+                <thead>
+                  <tr>
+                    <th>User ID</th>
+                    <th>Account Email</th>
+                    <th>Diamond Balance</th>
+                    <th>Orders</th>
+                    <th>Last Active</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="adminUsersTableBody">
+                  <!-- Populated via JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
+            <h4 style="color: #fff; font-size: 1rem; font-weight: 800; font-family: 'Chakra Petch', sans-serif; display: flex; align-items: center; gap: 0.5rem;">
+              📋 Submitted Security Orders Queue
+            </h4>
           </div>
 
           <!-- Admin Mobile Order Cards (100% Covered Right Side, Zero Overflow) -->
@@ -2913,6 +3153,7 @@
               <thead>
                 <tr>
                   <th>Order ID</th>
+                  <th>User Account</th>
                   <th>Service</th>
                   <th>UID / Details</th>
                   <th>Attached Proof</th>
@@ -2978,15 +3219,28 @@
   <!-- ==================== JAVASCRIPT ==================== -->
   <script>
     // --- GLOBAL STATE ---
-    let currentWallet = { credits: 20, transactions: [] };
+    let currentUser = null;
+    let authToken = localStorage.getItem('nikhilh4x_auth_token') || null;
+    let currentWallet = { credits: 0, transactions: [] };
     let currentOrders = [];
     let uploadedScreenshotBase64 = null;
     let verifiedAdminPin = null;
     let allAdminOrders = [];
+    let allAdminUsers = [];
 
     const BASE_URL = window.location.origin.startsWith('http') 
       ? window.location.origin 
       : "https://nikhilh4x-tools.onrender.com";
+
+    // --- AUTH HEADERS HELPER ---
+    function getAuthHeaders(extraHeaders = {}) {
+      const headers = { ...extraHeaders };
+      if (authToken) {
+        headers['X-Auth-Token'] = authToken;
+        headers['Authorization'] = `Bearer ${authToken}`;
+      }
+      return headers;
+    }
 
     // --- 1. TACTICAL CYBER TOAST NOTIFICATION ---
     function showCyberToast(title, message, type = 'info') {
@@ -3020,10 +3274,207 @@
       }, 4000);
     }
 
+    // --- AUTHENTICATION PORTAL (LOGIN / REGISTER / LOGOUT) ---
+    function openAuthModal(initialTab = 'login') {
+      closeModals();
+      document.getElementById('modal-auth').classList.add('active');
+      switchAuthTab(initialTab);
+    }
+
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      const tabLogin = document.getElementById('authTabLogin');
+      const tabReg = document.getElementById('authTabRegister');
+      const panelLogin = document.getElementById('authPanelLogin');
+      const panelReg = document.getElementById('authPanelRegister');
+      const title = document.getElementById('authModalHeaderTitle');
+
+      if (tabLogin) tabLogin.classList.toggle('active', isLogin);
+      if (tabReg) tabReg.classList.toggle('active', !isLogin);
+      if (panelLogin) panelLogin.style.display = isLogin ? 'block' : 'none';
+      if (panelReg) panelReg.style.display = isLogin ? 'none' : 'block';
+      if (title) title.textContent = isLogin ? '🔑 User Login Portal' : '✨ Create User Account';
+    }
+
+    async function authLogin(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      const email = document.getElementById('loginEmail').value.trim().toLowerCase();
+      const password = document.getElementById('loginPassword').value.trim();
+
+      if (!email || !password) {
+        return showCyberToast('Missing Credentials', 'Please enter both email and password.', 'warning');
+      }
+
+      const btn = document.getElementById('btnLoginSubmit');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ Authenticating...';
+      }
+
+      try {
+        const res = await fetch(`${BASE_URL}/api/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const json = await res.json();
+        if (json.success && json.token) {
+          authToken = json.token;
+          currentUser = json.user;
+          localStorage.setItem('nikhilh4x_auth_token', authToken);
+          updateAuthUI();
+          closeModals();
+          showCyberToast('Access Authorized', json.message || `Welcome back, ${currentUser.name || currentUser.email}!`, 'success');
+          fetchWallet();
+          fetchOrders();
+        } else {
+          showCyberToast('Authentication Failed', json.error || 'Invalid credentials.', 'error');
+        }
+      } catch (err) {
+        showCyberToast('Network Error', err.message, 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '⚡ Log In to My Account';
+        }
+      }
+    }
+
+    async function authRegister(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      const name = document.getElementById('regName').value.trim();
+      const email = document.getElementById('regEmail').value.trim().toLowerCase();
+      const password = document.getElementById('regPassword').value.trim();
+
+      if (!email || !password) {
+        return showCyberToast('Missing Information', 'Email and password are required.', 'warning');
+      }
+      if (password.length < 6) {
+        return showCyberToast('Password Length', 'Password must be at least 6 characters.', 'warning');
+      }
+
+      const btn = document.getElementById('btnRegSubmit');
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '⏳ Initializing Account...';
+      }
+
+      try {
+        const res = await fetch(`${BASE_URL}/api/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password })
+        });
+        const json = await res.json();
+        if (json.success && json.token) {
+          authToken = json.token;
+          currentUser = json.user;
+          localStorage.setItem('nikhilh4x_auth_token', authToken);
+          updateAuthUI();
+          closeModals();
+          showCyberToast('Account Created', json.message || '20 Starter Diamonds added to your wallet!', 'success');
+          fetchWallet();
+          fetchOrders();
+        } else {
+          showCyberToast('Registration Failed', json.error || 'Failed to create account.', 'error');
+        }
+      } catch (err) {
+        showCyberToast('Network Error', err.message, 'error');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '✨ Create Account & Claim 20 Diamonds';
+        }
+      }
+    }
+
+    async function authLogout() {
+      try {
+        if (authToken) {
+          await fetch(`${BASE_URL}/api/auth/logout`, {
+            method: 'POST',
+            headers: getAuthHeaders()
+          });
+        }
+      } catch (err) {
+        console.warn('Logout notice:', err);
+      }
+      authToken = null;
+      currentUser = null;
+      localStorage.removeItem('nikhilh4x_auth_token');
+      currentWallet = { credits: 0, transactions: [] };
+      currentOrders = [];
+      updateAuthUI();
+      renderWalletUI();
+      renderOrdersTable([]);
+      showCyberToast('Signed Out', 'Your session has been terminated safely.', 'info');
+    }
+
+    async function checkCurrentUserSession() {
+      if (!authToken) {
+        updateAuthUI();
+        return;
+      }
+      try {
+        const res = await fetch(`${BASE_URL}/api/auth/me`, {
+          headers: getAuthHeaders()
+        });
+        const json = await res.json();
+        if (json.success && json.user) {
+          currentUser = json.user;
+          updateAuthUI();
+        } else {
+          // Invalidate stale token
+          authToken = null;
+          currentUser = null;
+          localStorage.removeItem('nikhilh4x_auth_token');
+          updateAuthUI();
+        }
+      } catch (err) {
+        console.warn('Session check fallback:', err);
+        updateAuthUI();
+      }
+    }
+
+    function updateAuthUI() {
+      const loginBtn = document.getElementById('btnHeaderLogin');
+      const userChip = document.getElementById('headerUserChip');
+      const logoutBtn = document.getElementById('btnHeaderLogout');
+      const userEmailEl = document.getElementById('headerUserEmail');
+      const walletUserNotice = document.getElementById('walletUserAccountNotice');
+      const ordersUserNotice = document.getElementById('ordersUserNotice');
+
+      if (currentUser) {
+        if (loginBtn) loginBtn.style.display = 'none';
+        if (userChip) {
+          userChip.style.display = 'flex';
+          if (userEmailEl) userEmailEl.textContent = currentUser.email;
+        }
+        if (logoutBtn) logoutBtn.style.display = 'flex';
+        if (walletUserNotice) {
+          walletUserNotice.innerHTML = `👤 Logged in as: <strong style="color: var(--cyber-cyan);">${currentUser.email}</strong>`;
+        }
+        if (ordersUserNotice) {
+          ordersUserNotice.innerHTML = `👤 Viewing orders for account: <strong style="color: var(--cyber-cyan);">${currentUser.email}</strong>`;
+        }
+      } else {
+        if (loginBtn) loginBtn.style.display = 'flex';
+        if (userChip) userChip.style.display = 'none';
+        if (logoutBtn) logoutBtn.style.display = 'none';
+        if (walletUserNotice) {
+          walletUserNotice.innerHTML = `⚠️ Browsing as Guest. <a href="javascript:void(0)" onclick="openAuthModal('login')" style="color: var(--cyber-cyan); font-weight: 700; text-decoration: underline;">Log in / Register</a> to claim 20 diamonds and manage your balance.`;
+        }
+        if (ordersUserNotice) {
+          ordersUserNotice.innerHTML = `⚠️ Browsing as Guest. <a href="javascript:void(0)" onclick="openAuthModal('login')" style="color: var(--cyber-cyan); font-weight: 700; text-decoration: underline;">Log in / Register</a> to track your submitted requests.`;
+        }
+      }
+    }
+
     // --- 2. INITIALIZATION ---
-    window.addEventListener('DOMContentLoaded', () => {
+    window.addEventListener('DOMContentLoaded', async () => {
       initCyberMatrix3D();
       initCardTiltEffects();
+      await checkCurrentUserSession();
       fetchWallet();
       fetchOrders();
 
@@ -3402,6 +3853,11 @@
 
     // --- 6. MODAL CONTROLS ---
     function openServiceModal(type) {
+      if (!currentUser) {
+        showCyberToast('Login Required', 'Please log in or create an account to use individual diamond credits.', 'warning');
+        openAuthModal('login');
+        return;
+      }
       closeModals();
       if (type === 'recovery') {
         document.getElementById('modal-service-recovery').classList.add('active');
@@ -3617,10 +4073,15 @@
     // --- 9. WALLET API & STATE ---
     async function fetchWallet() {
       try {
-        const res = await fetch(`${BASE_URL}/api/wallet`);
+        const res = await fetch(`${BASE_URL}/api/wallet`, {
+          headers: getAuthHeaders()
+        });
         const json = await res.json();
         if (json.success && json.wallet) {
           currentWallet = json.wallet;
+          renderWalletUI();
+        } else if (res.status === 401) {
+          currentWallet = { credits: 0, transactions: [] };
           renderWalletUI();
         }
       } catch (err) {
@@ -3693,7 +4154,8 @@
 
     // --- PURCHASE DIAMONDS VIA TELEGRAM ---
     function buyViaTelegram(amount, price) {
-      const message = `Hello NIKHILH4X, I want to purchase the ${amount} Diamonds Pack (${price}) for my Free Fire account. Please share UPI / QR payment details.`;
+      const accountNote = currentUser ? ` for my account (${currentUser.email})` : '';
+      const message = `Hello NIKHILH4X, I want to purchase the ${amount} Diamonds Pack (${price})${accountNote} for Free Fire. Please share UPI / QR payment details.`;
       const url = `https://t.me/nikhilh4xx?text=${encodeURIComponent(message)}`;
       window.open(url, '_blank');
       showCyberToast('Opening Telegram Support', `Selected ${amount} Diamonds Pack (${price}). Complete payment with Admin.`, 'info');
@@ -3702,10 +4164,17 @@
     // --- ADMIN MANUAL CREDIT ADDITION (SECURED WITH PIN) ---
     async function adminAddCredits() {
       if (!verifiedAdminPin) return showCyberToast('Session Expired', 'Please unlock console with PIN.', 'error');
+      const emailInput = document.getElementById('adminCreditEmail');
       const amountInput = document.getElementById('adminCreditAmount');
       const noteInput = document.getElementById('adminCreditNote');
+
+      const targetEmail = emailInput ? emailInput.value.trim().toLowerCase() : '';
       const amount = parseInt(amountInput.value);
       const note = noteInput.value.trim() || `Admin manual verified top-up (+${amount} credits)`;
+
+      if (!targetEmail) {
+        return showCyberToast('Target Email Required', 'Please enter or select a registered user email to receive diamonds.', 'warning');
+      }
 
       if (!amount || amount <= 0) {
         return showCyberToast('Invalid Amount', 'Please enter a valid credit amount greater than 0.', 'warning');
@@ -3720,17 +4189,18 @@
           },
           body: JSON.stringify({
             pin: verifiedAdminPin,
+            email: targetEmail,
             amount: amount,
             description: note
           })
         });
         const json = await res.json();
-        if (json.success && json.wallet) {
-          currentWallet = json.wallet;
-          renderWalletUI();
+        if (json.success) {
+          showCyberToast('Diamonds Dispatched', json.message, 'success');
           amountInput.value = '';
           noteInput.value = '';
-          showCyberToast('Diamonds Dispatched', `Successfully credited ${amount} diamonds! Balance: ${json.wallet.credits}`, 'success');
+          fetchAdminUsers();
+          fetchWallet();
         } else {
           showCyberToast('Dispatch Error', json.message || json.error, 'error');
         }
@@ -3742,6 +4212,11 @@
     // --- 10. ORDER SUBMISSION (SERVICE 1 & 2) ---
     async function submitRecoveryForm(e) {
       e.preventDefault();
+      if (!currentUser) {
+        showCyberToast('Login Required', 'Please log in to your account. Each user has their own individual diamond wallet.', 'warning');
+        openAuthModal('login');
+        return;
+      }
       const uid = document.getElementById('rec_uid').value.trim();
       const prime = document.getElementById('rec_prime').value.trim();
       const date = document.getElementById('rec_date').value;
@@ -3786,7 +4261,7 @@
       try {
         const res = await fetch(`${BASE_URL}/api/orders`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify(payload)
         });
         const json = await res.json();
@@ -3823,6 +4298,11 @@
 
     async function submitUnbanForm(e) {
       e.preventDefault();
+      if (!currentUser) {
+        showCyberToast('Login Required', 'Please log in to your account. Each user has their own individual diamond wallet.', 'warning');
+        openAuthModal('login');
+        return;
+      }
       const uid = document.getElementById('unban_uid').value.trim();
       const name = document.getElementById('unban_name').value.trim();
       const platform = document.getElementById('unban_platform').value;
@@ -3865,7 +4345,7 @@
       try {
         const res = await fetch(`${BASE_URL}/api/orders`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
           body: JSON.stringify(payload)
         });
         const json = await res.json();
@@ -3901,7 +4381,9 @@
       const tbody = document.getElementById('ordersTableBody');
       const cardsContainer = document.getElementById('ordersCardsMobile');
       try {
-        const res = await fetch(`${BASE_URL}/api/orders`);
+        const res = await fetch(`${BASE_URL}/api/orders`, {
+          headers: getAuthHeaders()
+        });
         const json = await res.json();
         if (json.success) {
           currentOrders = json.orders || [];
@@ -3918,8 +4400,11 @@
       const cardsContainer = document.getElementById('ordersCardsMobile');
 
       if (!orders || orders.length === 0) {
-        if (tbody) tbody.innerHTML = `<tr><td colspan="8" style="text-align: center; color: var(--text-dim); padding: 2.5rem; font-family: 'JetBrains Mono', monospace;">No active security requests found in session queue.</td></tr>`;
-        if (cardsContainer) cardsContainer.innerHTML = `<div style="text-align: center; color: var(--text-dim); padding: 2rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;">No active security requests found in session queue.</div>`;
+        const emptyMsg = currentUser 
+          ? `<div style="text-align: center; color: var(--text-dim); padding: 2rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;">No active security requests found in your account queue.<br><span style="color: var(--cyber-cyan);">Click "Submit Another Request" above to initiate a service.</span></div>`
+          : `<div style="text-align: center; color: var(--text-muted); padding: 1.5rem; font-family: 'JetBrains Mono', monospace;"><div style="font-size: 1.8rem; margin-bottom: 0.5rem;">🔒</div><div style="font-size: 0.95rem; color: #fff; margin-bottom: 0.35rem;">Guest Mode Active</div><p style="font-size: 0.82rem; color: var(--text-dim); margin-bottom: 1rem;">Please log in or create an account to view and track your security orders.</p><button class="admin-btn" style="color: var(--cyber-cyan); border-color: var(--cyber-cyan); margin: 0 auto;" onclick="openAuthModal('login')">🔑 Log In / Register</button></div>`;
+        if (tbody) tbody.innerHTML = `<tr><td colspan="8">${emptyMsg}</td></tr>`;
+        if (cardsContainer) cardsContainer.innerHTML = emptyMsg;
         return;
       }
 
@@ -4010,6 +4495,7 @@
           document.getElementById('adminPinScreen').style.display = 'none';
           document.getElementById('adminDashboardScreen').style.display = 'block';
           fetchWallet();
+          fetchAdminUsers();
           renderAdminOrders();
           showCyberToast('Authorization Confirmed', 'Admin console unlocked.', 'success');
         } else {
@@ -4034,11 +4520,90 @@
       }
     }
 
-    // Auto-refresh admin orders every 8 seconds if console is open
+    async function fetchAdminUsers() {
+      if (!verifiedAdminPin) return;
+      try {
+        const res = await fetch(`${BASE_URL}/api/admin/users?pin=${encodeURIComponent(verifiedAdminPin)}`);
+        const json = await res.json();
+        if (json.success) {
+          allAdminUsers = json.users || [];
+          renderAdminUsers();
+        }
+      } catch (err) {
+        console.warn('Admin users sync error:', err.message);
+      }
+    }
+
+    function renderAdminUsers() {
+      const tbody = document.getElementById('adminUsersTableBody');
+      const cardsContainer = document.getElementById('adminUsersCardsMobile');
+      const userCountBadge = document.getElementById('adminUserCountBadge');
+
+      if (userCountBadge) userCountBadge.textContent = `${allAdminUsers.length} Users`;
+
+      if (!allAdminUsers || allAdminUsers.length === 0) {
+        if (tbody) tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-dim); padding: 1.5rem; font-family: 'JetBrains Mono', monospace;">No registered users found.</td></tr>`;
+        if (cardsContainer) cardsContainer.innerHTML = `<div style="text-align: center; color: var(--text-dim); padding: 1.5rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;">No registered users found.</div>`;
+        return;
+      }
+
+      if (tbody) {
+        tbody.innerHTML = allAdminUsers.map(u => `
+          <tr>
+            <td style="font-family: 'JetBrains Mono', monospace; color: var(--cyber-cyan); font-weight: 700;">${u.id}</td>
+            <td>
+              <div style="font-weight: 700; color: #fff;">${u.email}</div>
+              <div style="font-size: 0.75rem; color: var(--text-dim);">${u.name || '—'}</div>
+            </td>
+            <td style="font-family: 'JetBrains Mono', monospace; font-weight: 800; color: var(--cyber-cyan);">💎 ${u.credits}</td>
+            <td style="font-family: 'JetBrains Mono', monospace;">📋 ${u.order_count}</td>
+            <td style="font-size: 0.78rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace;">${u.last_login}</td>
+            <td>
+              <button class="admin-btn" style="color: var(--cyber-cyan); border-color: var(--cyber-cyan); padding: 0.25rem 0.6rem; font-size: 0.75rem;" onclick="selectUserForTopup('${u.email}')">
+                💎 Top-Up
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      if (cardsContainer) {
+        cardsContainer.innerHTML = allAdminUsers.map(u => `
+          <div class="tx-card" style="border-left: 3px solid var(--cyber-purple); gap: 0.5rem;">
+            <div class="tx-card-header">
+              <span class="tx-card-id">${u.id}</span>
+              <span class="tx-card-amount" style="color: var(--cyber-cyan);">💎 ${u.credits}</span>
+            </div>
+            <div style="font-weight: 700; color: #fff; font-size: 0.95rem;">${u.email}</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted); display: flex; justify-content: space-between;">
+              <span>Orders: <strong>${u.order_count}</strong></span>
+              <span>Last: ${u.last_login}</span>
+            </div>
+            <div style="margin-top: 0.25rem;">
+              <button class="admin-btn" style="color: #010307; background: var(--cyber-cyan); border-color: var(--cyber-cyan); font-weight: 800; width: 100%; justify-content: center; padding: 0.35rem;" onclick="selectUserForTopup('${u.email}')">
+                💎 Select for Diamond Top-Up
+              </button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function selectUserForTopup(email) {
+      const emailInput = document.getElementById('adminCreditEmail');
+      if (emailInput) {
+        emailInput.value = email;
+        emailInput.focus();
+        showCyberToast('User Selected', `Target set to ${email}. Enter diamond amount to dispatch.`, 'info');
+      }
+    }
+
+    // Auto-refresh admin orders and users every 8 seconds if console is open
     setInterval(() => {
       const adminModal = document.getElementById('modal-admin');
       if (adminModal && adminModal.classList.contains('active') && verifiedAdminPin) {
         fetchAdminOrders();
+        fetchAdminUsers();
       }
     }, 8000);
 
@@ -4057,7 +4622,7 @@
       document.getElementById('adminPendingCount').textContent = `${pendingCount} Pending`;
 
       if (!filtered || filtered.length === 0) {
-        if (tbody) tbody.innerHTML = `<tr><td colspan="6" style="text-align: center; color: var(--text-dim); padding: 2rem; font-family: 'JetBrains Mono', monospace;">No requests matching filter "${filter}".</td></tr>`;
+        if (tbody) tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; color: var(--text-dim); padding: 2rem; font-family: 'JetBrains Mono', monospace;">No requests matching filter "${filter}".</td></tr>`;
         if (cardsContainer) cardsContainer.innerHTML = `<div style="text-align: center; color: var(--text-dim); padding: 2rem; font-family: 'JetBrains Mono', monospace; font-size: 0.85rem;">No requests matching filter "${filter}".</div>`;
         return;
       }
@@ -4074,6 +4639,10 @@
           return `
             <tr>
               <td style="font-family: 'JetBrains Mono', monospace; font-weight: 700; color: var(--cyber-cyan);">${o.id}</td>
+              <td style="font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; color: #fff;">
+                <strong>${o.user_email || '—'}</strong>
+                ${o.user_name ? `<div style="color: var(--text-dim); font-size: 0.72rem;">${o.user_name}</div>` : ''}
+              </td>
               <td style="font-size: 0.85rem; font-weight: 700; font-family: 'Chakra Petch', sans-serif;">${o.service_name}</td>
               <td style="font-size: 0.82rem;">
                 <strong>UID: ${o.account_uid}</strong><br>
@@ -4139,10 +4708,13 @@
                 <span class="tx-card-id">${o.id}</span>
                 <span class="status-badge ${badgeClass}">${o.status}</span>
               </div>
+              <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.82rem; color: var(--cyber-cyan);">
+                👤 User: <strong>${o.user_email || 'Legacy Order'}</strong>
+              </div>
               <div style="font-size: 1rem; font-weight: 800; font-family: 'Chakra Petch', sans-serif; color: #fff;">
                 ${o.service_name}
               </div>
-              <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; color: var(--cyber-cyan); font-weight: 700;">
+              <div style="font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; color: #fff; font-weight: 700;">
                 Target UID: <strong>${o.account_uid}</strong>
               </div>
               <div style="font-size: 0.8rem; color: #cbd5e1; background: rgba(0, 242, 254, 0.05); padding: 0.6rem; border-radius: var(--radius-sm); border: 1px solid rgba(0, 242, 254, 0.15); line-height: 1.5; font-family: 'JetBrains Mono', monospace;">

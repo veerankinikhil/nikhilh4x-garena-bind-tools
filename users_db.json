@@ -1,0 +1,81 @@
+[
+  {
+    "id": "USR-ADMIN01",
+    "email": "admin@nikhilh4x.com",
+    "name": "Nikhilh4x Commander",
+    "password_hash": "ba13164de669042938142f5d9940aa6e9dc4f917b060482a8c3cac0f3fafcbbe",
+    "salt": "master_admin_salt_88",
+    "credits": 100000,
+    "tokens": [],
+    "transactions": [
+      {
+        "id": "TX-INIT-ADMIN",
+        "type": "starter_bonus",
+        "amount": 100000,
+        "description": "Commander Tactical Reserve",
+        "timestamp": "2026-11-28 06:37:15 UTC"
+      }
+    ],
+    "created_at": "2026-11-28 06:37:15 UTC",
+    "last_login": "Never"
+  },
+  {
+    "id": "USR-D33E6BE2",
+    "email": "user1@ffgamers.com",
+    "name": "Robin FF Commander",
+    "password_hash": "0064d9d281ef318d5cbca427a83f62f6a4ef3cee288bec30c2e385e244e110f6",
+    "salt": "1dc632fe4018489e9c4a601bf9edfa68",
+    "credits": 71,
+    "tokens": [
+      "TK-e53a9eee6ecf8bf33f142c1e8b9328cf56fbd1c6",
+      "TK-a1d1fd0b6ded082788e44108ee5dfaa11a9d764f"
+    ],
+    "transactions": [
+      {
+        "id": "TX-DED-1795847835-112",
+        "type": "debit",
+        "amount": -49,
+        "description": "Deduction for Double Unsubscribe (Target UID: 1122334455)",
+        "timestamp": "2026-11-28 06:37:15 UTC"
+      },
+      {
+        "id": "TX-DEP-1795847835-714",
+        "type": "credit",
+        "amount": 100,
+        "description": "Telegram Verified UPI Payment (Pack +100\ud83d\udc8e)",
+        "timestamp": "2026-11-28 06:37:15 UTC"
+      },
+      {
+        "id": "TX-INIT-1795847835",
+        "type": "starter_bonus",
+        "amount": 20,
+        "description": "NIKHILH4X Starter Welcome Bonus (20 Diamonds)",
+        "timestamp": "2026-11-28 06:37:15 UTC"
+      }
+    ],
+    "created_at": "2026-11-28 06:37:15 UTC",
+    "last_login": "2026-11-28 06:37:15 UTC"
+  },
+  {
+    "id": "USR-38808CC1",
+    "email": "user2@gamerszone.in",
+    "name": "Player Two",
+    "password_hash": "ddcdd953a3af966f6d8d7be7b861589fd8903a6ee852cc02120e4eda87dc875c",
+    "salt": "ceddc6b0540bf3b55812204acb471b80",
+    "credits": 20,
+    "tokens": [
+      "TK-4fefaaeedbf304b2a523ea2d84de635934833f04"
+    ],
+    "transactions": [
+      {
+        "id": "TX-INIT-1795847835",
+        "type": "starter_bonus",
+        "amount": 20,
+        "description": "NIKHILH4X Starter Welcome Bonus (20 Diamonds)",
+        "timestamp": "2026-11-28 06:37:15 UTC"
+      }
+    ],
+    "created_at": "2026-11-28 06:37:15 UTC",
+    "last_login": "2026-11-28 06:37:15 UTC"
+  }
+]

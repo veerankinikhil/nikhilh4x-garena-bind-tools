@@ -3,6 +3,8 @@ import os
 import json
 import time
 import random
+import hashlib
+import secrets
 import urllib.request
 import urllib.parse
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -17,6 +19,7 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 KEYS_FILE = os.path.join(BASE_DIR, "keys_db.json")
 ORDERS_FILE = os.path.join(BASE_DIR, "orders.json")
 WALLET_FILE = os.path.join(BASE_DIR, "wallet_db.json")
+USERS_FILE = os.path.join(BASE_DIR, "users_db.json")
 HTML_FILE = os.path.join(BASE_DIR, "standalone.html")
 
 # --- Keys Database Persistence ---
@@ -105,6 +108,73 @@ def save_orders(orders):
     except Exception as e:
         print(f"[ORDERS DB] Error saving {ORDERS_FILE}: {e}")
 
+# --- User Accounts & Individual Wallets Persistence ---
+def load_users():
+    if os.path.exists(USERS_FILE):
+        try:
+            with open(USERS_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                if isinstance(data, list):
+                    return data
+        except Exception as e:
+            print(f"[USERS DB] Warning reading {USERS_FILE}: {e}")
+
+    # Seed default commander admin account
+    default_users = [
+        {
+            "id": "USR-ADMIN01",
+            "email": "admin@nikhilh4x.com",
+            "name": "Nikhilh4x Commander",
+            "password_hash": hashlib.sha256(("admin2026" + "master_admin_salt_88").encode("utf-8")).hexdigest(),
+            "salt": "master_admin_salt_88",
+            "credits": 100000,
+            "tokens": [],
+            "transactions": [
+                {
+                    "id": "TX-INIT-ADMIN",
+                    "type": "starter_bonus",
+                    "amount": 100000,
+                    "description": "Commander Tactical Reserve",
+                    "timestamp": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
+                }
+            ],
+            "created_at": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()),
+            "last_login": "Never"
+        }
+    ]
+    save_users(default_users)
+    return default_users
+
+def save_users(users):
+    try:
+        with open(USERS_FILE, "w", encoding="utf-8") as f:
+            json.dump(users, f, indent=2)
+            f.flush()
+            os.fsync(f.fileno())
+    except Exception as e:
+        print(f"[USERS DB] Error saving {USERS_FILE}: {e}")
+
+def get_authenticated_user(handler):
+    auth_header = handler.headers.get("Authorization", "")
+    token = ""
+    if auth_header.startswith("Bearer "):
+        token = auth_header[7:].strip()
+    if not token:
+        token = handler.headers.get("X-Auth-Token", "").strip()
+    if not token:
+        parsed = urllib.parse.urlparse(handler.path)
+        qs = urllib.parse.parse_qs(parsed.query)
+        token = qs.get("token", [""])[0].strip()
+
+    if not token:
+        return None
+
+    users = load_users()
+    for u in users:
+        if token in u.get("tokens", []):
+            return u
+    return None
+
 def sanitize_response(data_bytes):
     if not data_bytes:
         return data_bytes
@@ -135,7 +205,7 @@ class ProxyHandler(BaseHTTPRequestHandler):
     def _send_cors_headers(self):
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS, PUT")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Admin-Pin")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Authorization, X-Admin-Pin, X-Auth-Token")
 
     def send_json(self, data, status=200):
         self.send_response(status)
@@ -175,19 +245,64 @@ class ProxyHandler(BaseHTTPRequestHandler):
                 self.wfile.write(b"<h1>standalone.html not found</h1>")
             return
 
-        # Wallet API
+        # Current Authenticated User Profile API
+        if parsed.path == "/api/auth/me":
+            user = get_authenticated_user(self)
+            if not user:
+                self.send_json({"success": False, "error": "UNAUTHORIZED", "message": "Please log in to your account."}, status=401)
+                return
+            self.send_json({
+                "success": True,
+                "user": {
+                    "id": user["id"],
+                    "email": user["email"],
+                    "name": user.get("name", user["email"].split("@")[0]),
+                    "credits": user.get("credits", 0),
+                    "transactions": user.get("transactions", []),
+                    "created_at": user.get("created_at")
+                }
+            })
+            return
+
+        # Individual User Wallet API
         if parsed.path == "/api/wallet":
-            wallet = load_wallet()
-            self.send_json({"success": True, "wallet": wallet})
+            user = get_authenticated_user(self)
+            if user:
+                self.send_json({
+                    "success": True,
+                    "wallet": {
+                        "credits": user.get("credits", 0),
+                        "transactions": user.get("transactions", [])
+                    },
+                    "user": {
+                        "id": user["id"],
+                        "email": user["email"],
+                        "name": user.get("name", "")
+                    }
+                })
+                return
+            # Unauthenticated fallback
+            self.send_json({
+                "success": False,
+                "error": "AUTH_REQUIRED",
+                "message": "Please log in to view and manage your individual diamond credits."
+            }, status=401)
             return
 
-        # Orders API (User)
+        # User-Specific Orders API (Telemetry Queue)
         if parsed.path == "/api/orders":
+            user = get_authenticated_user(self)
             orders = load_orders()
-            self.send_json({"success": True, "orders": orders})
+            if user:
+                # Return this user's submitted orders
+                user_orders = [o for o in orders if o.get("user_id") == user["id"] or o.get("user_email", "").lower() == user["email"].lower()]
+                self.send_json({"success": True, "orders": user_orders, "user_email": user["email"]})
+            else:
+                # If guest, return empty orders with invitation to log in
+                self.send_json({"success": True, "orders": [], "message": "Log in to track your submitted orders."})
             return
 
-        # Admin Orders API (Protected)
+        # Admin View All Orders API (Protected)
         if parsed.path == "/api/admin/orders":
             req_pin = self.headers.get("X-Admin-Pin") or query_params.get("pin", [""])[0]
             if req_pin != ADMIN_PIN:
@@ -195,6 +310,29 @@ class ProxyHandler(BaseHTTPRequestHandler):
                 return
             orders = load_orders()
             self.send_json({"success": True, "orders": orders, "admin_pin_verified": True})
+            return
+
+        # Admin View All User Accounts API (Protected)
+        if parsed.path == "/api/admin/users":
+            req_pin = self.headers.get("X-Admin-Pin") or query_params.get("pin", [""])[0]
+            if req_pin != ADMIN_PIN:
+                self.send_json({"success": False, "error": "UNAUTHORIZED", "message": "Invalid Admin Security PIN"}, status=401)
+                return
+            users = load_users()
+            orders = load_orders()
+            user_list = []
+            for u in users:
+                order_count = sum(1 for o in orders if o.get("user_id") == u["id"] or o.get("user_email", "").lower() == u["email"].lower())
+                user_list.append({
+                    "id": u["id"],
+                    "email": u["email"],
+                    "name": u.get("name", ""),
+                    "credits": u.get("credits", 0),
+                    "order_count": order_count,
+                    "created_at": u.get("created_at", "—"),
+                    "last_login": u.get("last_login", "—")
+                })
+            self.send_json({"success": True, "users": user_list, "admin_pin_verified": True})
             return
 
         # Upstream proxy endpoint
@@ -208,8 +346,143 @@ class ProxyHandler(BaseHTTPRequestHandler):
     def do_POST(self):
         parsed = urllib.parse.urlparse(self.path)
 
-        # Wallet Top-up API
-        # Wallet Top-up API (Protected: Admin Verification Required)
+        # 1. USER AUTHENTICATION: REGISTER
+        if parsed.path == "/api/auth/register":
+            data = self._read_body_json()
+            if not isinstance(data, dict):
+                self.send_json({"success": False, "error": "Invalid registration payload."}, status=400)
+                return
+
+            email = str(data.get("email", "")).strip().lower()
+            password = str(data.get("password", "")).strip()
+            name = str(data.get("name", "")).strip() or email.split("@")[0]
+
+            if not email or "@" not in email or "." not in email:
+                self.send_json({"success": False, "error": "Please enter a valid email address."}, status=400)
+                return
+
+            if len(password) < 6:
+                self.send_json({"success": False, "error": "Password must be at least 6 characters long."}, status=400)
+                return
+
+            users = load_users()
+            if any(u["email"].lower() == email for u in users):
+                self.send_json({"success": False, "error": "This email is already registered. Please log in."}, status=400)
+                return
+
+            salt = secrets.token_hex(16)
+            password_hash = hashlib.sha256((password + salt).encode("utf-8")).hexdigest()
+            token = f"TK-{secrets.token_hex(20)}"
+            user_id = f"USR-{secrets.token_hex(4).upper()}"
+
+            new_user = {
+                "id": user_id,
+                "email": email,
+                "name": name,
+                "password_hash": password_hash,
+                "salt": salt,
+                "credits": 20,  # Each user gets 20 starter bonus diamonds!
+                "tokens": [token],
+                "transactions": [
+                    {
+                        "id": f"TX-INIT-{int(time.time())}",
+                        "type": "starter_bonus",
+                        "amount": 20,
+                        "description": "NIKHILH4X Starter Welcome Bonus (20 Diamonds)",
+                        "timestamp": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
+                    }
+                ],
+                "created_at": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()),
+                "last_login": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
+            }
+            users.append(new_user)
+            save_users(users)
+
+            self.send_json({
+                "success": True,
+                "token": token,
+                "user": {
+                    "id": new_user["id"],
+                    "email": new_user["email"],
+                    "name": new_user["name"],
+                    "credits": new_user["credits"]
+                },
+                "message": "Account created successfully! 20 starter diamonds credited."
+            })
+            return
+
+        # 2. USER AUTHENTICATION: LOGIN
+        if parsed.path == "/api/auth/login":
+            data = self._read_body_json()
+            if not isinstance(data, dict):
+                self.send_json({"success": False, "error": "Invalid login payload."}, status=400)
+                return
+
+            email = str(data.get("email", "")).strip().lower()
+            password = str(data.get("password", "")).strip()
+
+            if not email or not password:
+                self.send_json({"success": False, "error": "Email and password are required."}, status=400)
+                return
+
+            users = load_users()
+            target_user = None
+            for u in users:
+                if u["email"].lower() == email:
+                    target_user = u
+                    break
+
+            if not target_user:
+                self.send_json({"success": False, "error": "Account not found with this email. Please create an account."}, status=401)
+                return
+
+            calc_hash = hashlib.sha256((password + target_user["salt"]).encode("utf-8")).hexdigest()
+            if calc_hash != target_user["password_hash"]:
+                self.send_json({"success": False, "error": "Incorrect password. Please verify your credentials."}, status=401)
+                return
+
+            token = f"TK-{secrets.token_hex(20)}"
+            tokens = target_user.setdefault("tokens", [])
+            tokens.append(token)
+            if len(tokens) > 10:
+                target_user["tokens"] = tokens[-10:]
+            target_user["last_login"] = time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
+            save_users(users)
+
+            self.send_json({
+                "success": True,
+                "token": token,
+                "user": {
+                    "id": target_user["id"],
+                    "email": target_user["email"],
+                    "name": target_user.get("name", target_user["email"].split("@")[0]),
+                    "credits": target_user.get("credits", 0)
+                },
+                "message": f"Welcome back, {target_user.get('name', target_user['email'])}!"
+            })
+            return
+
+        # 3. USER AUTHENTICATION: LOGOUT
+        if parsed.path == "/api/auth/logout":
+            auth_header = self.headers.get("Authorization", "")
+            token = ""
+            if auth_header.startswith("Bearer "):
+                token = auth_header[7:].strip()
+            if not token:
+                token = self.headers.get("X-Auth-Token", "").strip()
+
+            if token:
+                users = load_users()
+                for u in users:
+                    if token in u.get("tokens", []):
+                        u["tokens"].remove(token)
+                        save_users(users)
+                        break
+
+            self.send_json({"success": True, "message": "Session terminated successfully."})
+            return
+
+        # 4. ADMIN DIAMOND DISPATCHER API (Individual User Top-Up or Global)
         if parsed.path == "/api/wallet/topup":
             data = self._read_body_json()
             if not isinstance(data, dict):
@@ -221,7 +494,7 @@ class ProxyHandler(BaseHTTPRequestHandler):
                 self.send_json({
                     "success": False,
                     "error": "UNAUTHORIZED_TOPUP",
-                    "message": "Direct credit top-up is restricted to verified admin approval. Please contact Telegram @nikhilh4xx to purchase credits."
+                    "message": "Diamond credit dispatching is restricted to verified Admin PIN. Contact Telegram @nikhilh4xx to purchase credits."
                 }, status=401)
                 return
 
@@ -231,29 +504,70 @@ class ProxyHandler(BaseHTTPRequestHandler):
                 amount = 0
 
             if amount <= 0:
-                self.send_json({"success": False, "error": "Top-up amount must be greater than 0"}, status=400)
+                self.send_json({"success": False, "error": "Credit amount must be greater than 0."}, status=400)
                 return
 
-            description = data.get("description") or f"Admin Credit Adjustment (+{amount} Credits)"
-            wallet = load_wallet()
-            wallet["credits"] += amount
-            tx_record = {
-                "id": f"TX-DEP-{int(time.time())}-{random.randint(100, 999)}",
-                "type": "credit",
-                "amount": amount,
-                "description": description,
-                "timestamp": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
-            }
-            wallet["transactions"].insert(0, tx_record)
-            save_wallet(wallet)
-            self.send_json({"success": True, "wallet": wallet, "message": f"Successfully credited {amount} diamonds by Admin!"})
-            return
+            target_email = str(data.get("email", "")).strip().lower()
+            target_user_id = str(data.get("user_id", "")).strip()
+            description = data.get("description") or f"Admin Diamond Dispatch (+{amount} Diamonds)"
 
-        # Create Order API
+            users = load_users()
+            target_user = None
+            if target_email:
+                for u in users:
+                    if u["email"].lower() == target_email:
+                        target_user = u
+                        break
+            elif target_user_id:
+                for u in users:
+                    if u["id"] == target_user_id:
+                        target_user = u
+                        break
+
+            if target_user:
+                target_user["credits"] = target_user.get("credits", 0) + amount
+                tx_record = {
+                    "id": f"TX-DEP-{int(time.time())}-{random.randint(100, 999)}",
+                    "type": "credit",
+                    "amount": amount,
+                    "description": description,
+                    "timestamp": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
+                }
+                target_user.setdefault("transactions", []).insert(0, tx_record)
+                save_users(users)
+                self.send_json({
+                    "success": True,
+                    "target_user": {
+                        "id": target_user["id"],
+                        "email": target_user["email"],
+                        "credits": target_user["credits"]
+                    },
+                    "message": f"Successfully dispatched {amount} diamonds to {target_user['email']}! New balance: {target_user['credits']} diamonds."
+                })
+                return
+            else:
+                self.send_json({
+                    "success": False,
+                    "error": "USER_NOT_FOUND",
+                    "message": f"No user account found matching email '{target_email}'. Please verify the user's registered email."
+                }, status=404)
+                return
+
+        # 5. USER ORDER SUBMISSION (Individual Balance Deduction)
         if parsed.path == "/api/orders":
             data = self._read_body_json()
             if not isinstance(data, dict):
                 self.send_json({"success": False, "error": "Invalid order payload"}, status=400)
+                return
+
+            # Check authenticated user
+            user = get_authenticated_user(self)
+            if not user:
+                self.send_json({
+                    "success": False,
+                    "error": "AUTH_REQUIRED",
+                    "message": "Account login required. Each user has their own individual diamonds. Please create an account or log in to submit security requests."
+                }, status=401)
                 return
 
             service_id = data.get("service_id", "").strip().lower()
@@ -264,7 +578,7 @@ class ProxyHandler(BaseHTTPRequestHandler):
                 self.send_json({"success": False, "error": "Account UID is required"}, status=400)
                 return
 
-            # Determine cost and service name exactly as specified
+            # Determine cost and service name
             if service_id in ["recovery", "account_unsubscribe_recovery", "unsubscribe_recovery", "double_unsubscribe"]:
                 price = 49
                 service_name = "Double Unsubscribe"
@@ -275,34 +589,43 @@ class ProxyHandler(BaseHTTPRequestHandler):
                 price = int(data.get("price", 45))
                 service_name = data.get("service_name", "Free Fire VIP Security Service")
 
-            # Validate Wallet Balance Server-Side
-            wallet = load_wallet()
-            if wallet["credits"] < price:
+            # Validate Individual User Diamond Balance
+            user_credits = user.get("credits", 0)
+            if user_credits < price:
                 self.send_json({
                     "success": False,
                     "error": "INSUFFICIENT_CREDITS",
                     "required_credits": price,
-                    "available_credits": wallet["credits"],
-                    "message": f"Insufficient credits! This service requires {price} credits, but you only have {wallet['credits']} credits. Please top up your wallet."
+                    "available_credits": user_credits,
+                    "message": f"Insufficient diamonds! {service_name} requires {price} diamonds, but your account only has {user_credits} diamonds. Please top up your wallet via Telegram @nikhilh4xx."
                 }, status=400)
                 return
 
-            # Atomically Deduct Credits
-            wallet["credits"] -= price
+            # Atomically Deduct From THIS User's Individual Credits
+            user["credits"] = user_credits - price
             tx_record = {
                 "id": f"TX-DED-{int(time.time())}-{random.randint(100, 999)}",
                 "type": "debit",
                 "amount": -price,
-                "description": f"Deduction for {service_name} (UID: {account_uid})",
+                "description": f"Deduction for {service_name} (Target UID: {account_uid})",
                 "timestamp": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
             }
-            wallet["transactions"].insert(0, tx_record)
-            save_wallet(wallet)
+            user.setdefault("transactions", []).insert(0, tx_record)
 
-            # Create New Order Record
+            users = load_users()
+            for idx, u in enumerate(users):
+                if u["id"] == user["id"]:
+                    users[idx] = user
+                    break
+            save_users(users)
+
+            # Create New Order Record with User Association
             order_id = f"NKH-{random.randint(100000, 999999)}"
             new_order = {
                 "id": order_id,
+                "user_id": user["id"],
+                "user_email": user["email"],
+                "user_name": user.get("name", ""),
                 "service_id": service_id,
                 "service_name": service_name,
                 "credits": price,
@@ -321,8 +644,8 @@ class ProxyHandler(BaseHTTPRequestHandler):
             self.send_json({
                 "success": True,
                 "order": new_order,
-                "remaining_credits": wallet["credits"],
-                "message": f"Order {order_id} submitted successfully! {price} credits deducted."
+                "remaining_credits": user["credits"],
+                "message": f"Order {order_id} submitted successfully! {price} credits deducted from your account."
             })
             return
 
