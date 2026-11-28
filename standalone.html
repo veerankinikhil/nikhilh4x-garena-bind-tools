@@ -3626,6 +3626,17 @@
       currentUser = null;
       localStorage.removeItem('nikhilh4x_auth_token');
       localStorage.removeItem('nikhilh4x_current_user');
+
+      // Purge all admin authentication state on user logout
+      verifiedAdminPin = null;
+      sessionStorage.removeItem('nikhilh4x_admin_pin');
+      localStorage.removeItem('nikhilh4x_admin_pin');
+      if (document.getElementById('adminPinScreen')) document.getElementById('adminPinScreen').style.display = 'block';
+      if (document.getElementById('adminDashboardScreen')) document.getElementById('adminDashboardScreen').style.display = 'none';
+      if (document.getElementById('adminPinInput')) document.getElementById('adminPinInput').value = '';
+      const adminModal = document.getElementById('modal-admin');
+      if (adminModal) adminModal.classList.remove('active');
+
       currentWallet = { credits: 0, transactions: [] };
       currentOrders = [];
       updateAuthUI();
@@ -3649,6 +3660,9 @@
           // Token is definitively invalid
           authToken = null;
           currentUser = null;
+          verifiedAdminPin = null;
+          sessionStorage.removeItem('nikhilh4x_admin_pin');
+          localStorage.removeItem('nikhilh4x_admin_pin');
           localStorage.removeItem('nikhilh4x_auth_token');
           localStorage.removeItem('nikhilh4x_current_user');
           updateAuthUI();
@@ -3676,13 +3690,9 @@
       const adminBtn = document.getElementById('btnHeaderAdmin');
       const footerAdmin = document.getElementById('footerAdminLink');
 
-      // Admin panel visibility: hidden from general public visitors.
-      // Accessible exclusively via:
-      // 1. Secret hotkey: Ctrl+Shift+A (or Cmd+Shift+A)
-      // 2. Verified Admin PIN: EVPyOn@H4X
-      // 3. Admin Account login: admin@nikhilh4x.com
-      const isAdmin = (currentUser && (currentUser.email === 'admin@nikhilh4x.com' || currentUser.email === 'admin')) ||
-                      Boolean(sessionStorage.getItem('nikhilh4x_admin_pin'));
+      // Admin panel visibility: ONLY visible when logged into the official Admin account!
+      // Never visible to guests, never visible to normal accounts, and never visible without login.
+      const isAdmin = Boolean(currentUser && (currentUser.email === 'admin@nikhilh4x.com' || currentUser.email === 'admin'));
       if (adminBtn) adminBtn.style.display = isAdmin ? 'inline-flex' : 'none';
       if (footerAdmin) footerAdmin.style.display = isAdmin ? 'inline-block' : 'none';
 
@@ -3722,6 +3732,11 @@
 
     // --- 2. INITIALIZATION ---
     window.addEventListener('DOMContentLoaded', async () => {
+      // Security cleanup: Ensure no stale admin PIN survives page reload
+      verifiedAdminPin = null;
+      sessionStorage.removeItem('nikhilh4x_admin_pin');
+      localStorage.removeItem('nikhilh4x_admin_pin');
+
       initCyberMatrix3D();
       initCardTiltEffects();
       await checkCurrentUserSession();
@@ -4158,10 +4173,6 @@
     function openAdminModal() {
       closeModals();
       document.getElementById('modal-admin').classList.add('active');
-      const savedPin = sessionStorage.getItem('nikhilh4x_admin_pin');
-      if (savedPin) {
-        verifiedAdminPin = savedPin;
-      }
       if (verifiedAdminPin) {
         document.getElementById('adminPinScreen').style.display = 'none';
         document.getElementById('adminDashboardScreen').style.display = 'block';
@@ -4169,17 +4180,25 @@
       } else {
         document.getElementById('adminPinScreen').style.display = 'block';
         document.getElementById('adminDashboardScreen').style.display = 'none';
+        const pinInput = document.getElementById('adminPinInput');
+        if (pinInput) {
+          pinInput.value = '';
+          setTimeout(() => pinInput.focus(), 150);
+        }
       }
     }
 
     function adminLogout() {
       verifiedAdminPin = null;
       sessionStorage.removeItem('nikhilh4x_admin_pin');
+      localStorage.removeItem('nikhilh4x_admin_pin');
       document.getElementById('adminPinScreen').style.display = 'block';
       document.getElementById('adminDashboardScreen').style.display = 'none';
       const pinInput = document.getElementById('adminPinInput');
       if (pinInput) pinInput.value = '';
-      showCyberToast('Console Locked', 'Administrative session logged out securely.', 'info');
+      closeModals();
+      updateAuthUI();
+      showCyberToast('Console Locked', 'Administrative session locked securely.', 'info');
     }
 
     function closeScreenshotModal() {
@@ -4765,7 +4784,8 @@
         const json = await res.json();
         if (json.success && json.admin_pin_verified) {
           verifiedAdminPin = pin;
-          sessionStorage.setItem('nikhilh4x_admin_pin', pin);
+          sessionStorage.removeItem('nikhilh4x_admin_pin');
+          localStorage.removeItem('nikhilh4x_admin_pin');
           allAdminOrders = json.orders || [];
           document.getElementById('adminPinScreen').style.display = 'none';
           document.getElementById('adminDashboardScreen').style.display = 'block';
