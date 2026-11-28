@@ -5075,10 +5075,14 @@
             out += `    <span style="color:#eab308;">Account ID    :</span> <span style="color:#f8fafc; font-weight:700;">${data.account_id || 'N/A'}</span>\n`;
           } else {
             out += ` <span style="color:#22c55e; font-weight:700;">[✓] Token Active!</span>\n`;
-            out += `    <span style="color:#38bdf8;">Open ID / UID :</span> <span style="color:#f8fafc; font-weight:700;">${data.open_id || data.account_id || 'N/A'}</span>\n`;
-            out += `    <span style="color:#22c55e;">Platform Name :</span> <span style="color:#f8fafc; font-weight:700;">${data.platform_name || 'Google / Standard'}</span>\n`;
             if (data.platform_id !== undefined) {
               out += `    <span style="color:#38bdf8;">Platform ID   :</span> <span style="color:#f8fafc; font-weight:700;">${data.platform_id}</span>\n`;
+            }
+            out += `    <span style="color:#22c55e;">Platform Name :</span> <span style="color:#f8fafc; font-weight:700;">${data.platform_name || 'Facebook'}</span>\n`;
+            out += `    <span style="color:#38bdf8;">Open ID / UID :</span> <span style="color:#f8fafc; font-weight:700;">${data.open_id || 'N/A'}</span>\n`;
+            out += `    <span style="color:#eab308;">Account ID    :</span> <span style="color:#f8fafc; font-weight:700;">${data.account_id || 'N/A'}</span>\n`;
+            if (data.device_name) {
+              out += `    <span style="color:#38bdf8;">Device / OS   :</span> <span style="color:#f8fafc; font-weight:700;">${data.device_name}</span>\n`;
             }
           }
           showCyberToast('Recon Resolved', data.platform_name || 'Active Token', 'success');

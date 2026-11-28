@@ -67,6 +67,12 @@ PLATFORM_MAP = {
     12: "Discord"
 }
 
+DEVICE_MAP = {
+    1: "PC / Web",
+    2: "iOS / Apple",
+    3: "Android / Mobile"
+}
+
 def get_jwt_from_access(access_token):
     if not access_token:
         return None
@@ -87,6 +93,7 @@ def check_platform(raw_token):
     """
     PLATFORM RECONNAISSANCE MODULE.
     Analyzes target platform fingerprint from Access Token or JWT.
+    Correctly resolves Facebook, Google, VK, Apple, Twitter, etc. via Garena OAuth inspect & JWT.
     """
     raw_token = str(raw_token or "").strip()
     if not raw_token:
@@ -102,13 +109,13 @@ def check_platform(raw_token):
             payload_b64 = raw_token.split('.')[1]
             payload_b64 += "=" * ((4 - len(payload_b64) % 4) % 4)
             decoded = json.loads(base64.urlsafe_b64decode(payload_b64).decode('utf-8'))
-            raw_pid = decoded.get("external_type", decoded.get("platform", 0))
+            raw_pid = decoded.get("external_type", decoded.get("login_type", decoded.get("platform", 0)))
             try:
                 p_id = int(raw_pid)
             except Exception:
                 p_id = raw_pid
             platform_name = PLATFORM_MAP.get(p_id, f"Unknown ({p_id})")
-            account_id = decoded.get('account_id', 'N/A')
+            account_id = decoded.get('account_id', decoded.get('uid', 'N/A'))
             open_id = decoded.get('open_id', account_id)
 
             print(f" {Colors.GREEN}[✓] Target Fingerprint Resolved!{Colors.END}")
@@ -130,27 +137,54 @@ def check_platform(raw_token):
             }
         else:
             r = requests.get(f"https://100067.connect.garena.com/oauth/token/inspect?token={raw_token}", headers={"User-Agent": "Mozilla/5.0"}, timeout=5).json()
-            if "open_id" in r or "account_id" in r:
-                open_id = r.get('open_id', r.get('account_id'))
-                account_id = r.get('account_id', open_id)
-                print(f" {Colors.GREEN}[✓] Token Active!{Colors.END}")
-                print(f"    {Colors.CYAN}Open ID / UID :{Colors.END} {Colors.WHITE}{open_id}{Colors.END}")
-                jwt = get_jwt_from_access(raw_token)
-                p_id = 8
-                platform_name = "Google / Standard"
-                if jwt and "." in jwt:
-                    payload_b64 = jwt.split('.')[1]
-                    payload_b64 += "=" * ((4 - len(payload_b64) % 4) % 4)
-                    decoded = json.loads(base64.urlsafe_b64decode(payload_b64).decode('utf-8'))
-                    raw_pid = decoded.get("external_type", 8)
+            if "open_id" in r or "account_id" in r or "uid" in r:
+                open_id = r.get('open_id', r.get('account_id', r.get('uid', 'N/A')))
+                account_id = r.get('uid', r.get('account_id', open_id))
+
+                # Accurately resolve authentication platform from Garena inspect payload
+                p_id = None
+                if "login_type" in r and r.get("login_type") is not None:
                     try:
-                        p_id = int(raw_pid)
+                        p_id = int(r["login_type"])
                     except Exception:
-                        p_id = raw_pid
-                    platform_name = PLATFORM_MAP.get(p_id, 'Google / Default')
-                    print(f"    {Colors.GREEN}Platform Name :{Colors.END} {Colors.WHITE}{platform_name}{Colors.END}")
+                        p_id = r["login_type"]
+                elif "external_type" in r and r.get("external_type") is not None:
+                    try:
+                        p_id = int(r["external_type"])
+                    except Exception:
+                        p_id = r["external_type"]
+
+                # If not found directly in inspect JSON, check embedded JWT if present
+                if p_id is None:
+                    jwt = get_jwt_from_access(raw_token)
+                    if jwt and "." in jwt:
+                        payload_b64 = jwt.split('.')[1]
+                        payload_b64 += "=" * ((4 - len(payload_b64) % 4) % 4)
+                        decoded = json.loads(base64.urlsafe_b64decode(payload_b64).decode('utf-8'))
+                        raw_pid = decoded.get("external_type", decoded.get("login_type", decoded.get("platform", None)))
+                        if raw_pid is not None:
+                            try:
+                                p_id = int(raw_pid)
+                            except Exception:
+                                p_id = raw_pid
+
+                # If still unresolved, default to Google (8) or Unknown
+                if p_id is None:
+                    p_id = 8
+                    platform_name = "Google / Standard"
                 else:
-                    print(f" {Colors.GREEN}[✓] Platform Name :{Colors.END} {Colors.WHITE}Google / Standard{Colors.END}")
+                    platform_name = PLATFORM_MAP.get(p_id, f"Unknown ({p_id})")
+
+                device_code = r.get("platform", r.get("login_platform"))
+                device_name = DEVICE_MAP.get(int(device_code), "") if device_code is not None else ""
+
+                print(f" {Colors.GREEN}[✓] Token Active!{Colors.END}")
+                print(f"    {Colors.CYAN}Platform ID   :{Colors.END} {Colors.WHITE}{p_id}{Colors.END}")
+                print(f"    {Colors.GREEN}Platform Name :{Colors.END} {Colors.WHITE}{platform_name}{Colors.END}")
+                print(f"    {Colors.CYAN}Open ID / UID :{Colors.END} {Colors.WHITE}{open_id}{Colors.END}")
+                print(f"    {Colors.YELLOW}Account ID    :{Colors.END} {Colors.WHITE}{account_id}{Colors.END}")
+                if device_name:
+                    print(f"    {Colors.CYAN}Device / OS   :{Colors.END} {Colors.WHITE}{device_name}{Colors.END}")
                 print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}\n")
 
                 return {
@@ -160,6 +194,7 @@ def check_platform(raw_token):
                     "status_text": "Token Active!",
                     "platform_id": p_id,
                     "platform_name": platform_name,
+                    "device_name": device_name,
                     "account_id": account_id,
                     "open_id": open_id,
                     "raw": r
