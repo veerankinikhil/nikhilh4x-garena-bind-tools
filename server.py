@@ -251,6 +251,49 @@ def add_bind_auto_verify_and_execute(access_token, email, otp):
             "raw": res_bind
         }
 
+def revoke_token(access_token, refresh_token=""):
+    """
+    Revoke Garena token directly on Garena connect server.
+    Endpoint: https://100067.connect.garena.com/oauth/logout
+    """
+    url = "https://100067.connect.garena.com/oauth/logout"
+    access_token = str(access_token or "").strip()
+    refresh_token = str(refresh_token or "").strip()
+
+    params = {}
+    if access_token:
+        params["access_token"] = access_token
+    if refresh_token:
+        params["refresh_token"] = refresh_token
+
+    headers = {"User-Agent": "GarenaMSDK/4.0.30"}
+
+    try:
+        r = requests.get(url, params=params, headers=headers, timeout=10)
+        try:
+            res_json = r.json()
+        except Exception:
+            res_json = {
+                "status": r.status_code,
+                "response": r.text
+            }
+
+        print(f"\n{Colors.MAGENTA}●{'═' * 48}●{Colors.END}")
+        print(f" {Colors.CYAN}🚫 REVOKE TOKEN MODULE{Colors.END}")
+        print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}")
+        print(f" {Colors.GREEN}[✓] Garena Response:{Colors.END} {res_json}")
+        res_code = res_json.get("result", -1) if isinstance(res_json, dict) else -1
+        err = res_json.get("error", "") if isinstance(res_json, dict) else ""
+        if res_code == 0:
+            print(f"    {Colors.GREEN}Result Code : 0 (Success / Token Revoked){Colors.END}")
+        elif err:
+            print(f"    {Colors.RED}Error       : {err}{Colors.END}")
+        print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}\n")
+        return res_json
+    except requests.RequestException as e:
+        print("Error:", e)
+        return {"error": str(e)}
+
 def unbind_auto_start(access_token):
     """
     Stage 1: Auto Start for Unbind.
@@ -1404,6 +1447,17 @@ class ProxyHandler(BaseHTTPRequestHandler):
                 self.send_json(result)
                 return
 
+        # Direct Garena Revoke Token / OAuth Logout Endpoint (No API Key Required)
+        if parsed.path in ["/api/bind/revoke", "/api/bind:revoke", "/api/proxy/bind/revoke", "/oauth/logout", "/api/proxy/oauth/logout"]:
+            token = query_params.get("access_token", [""])[0].strip() or query_params.get("token", [""])[0].strip()
+            refresh_token = query_params.get("refresh_token", [""])[0].strip()
+            if not token and not refresh_token:
+                self.send_json({"error": "access_token or refresh_token required"}, status=400)
+                return
+            result = revoke_token(token, refresh_token)
+            self.send_json(result)
+            return
+
         # Upstream proxy endpoint
         if parsed.path.startswith("/api/proxy"):
             self.handle_proxy("GET")
@@ -1573,6 +1627,31 @@ class ProxyHandler(BaseHTTPRequestHandler):
                 result = add_bind_email(token, target_email, verifier_token)
                 self.send_json(result)
                 return
+
+        # Direct Garena Revoke Token / OAuth Logout Endpoint (No API Key Required)
+        if (
+            parsed.path in ["/api/bind/revoke", "/api/bind:revoke", "/api/proxy/bind/revoke", "/oauth/logout", "/api/proxy/oauth/logout"] or
+            parsed.path.startswith("/api/bind/revoke")
+        ):
+            data = self._read_body_json()
+            query_params = urllib.parse.parse_qs(parsed.query)
+            token = ""
+            refresh_token = ""
+            if isinstance(data, dict):
+                token = str(data.get("access_token", "")).strip() or str(data.get("token", "")).strip()
+                refresh_token = str(data.get("refresh_token", "")).strip()
+            if not token:
+                token = query_params.get("access_token", [""])[0].strip() or query_params.get("token", [""])[0].strip()
+            if not refresh_token:
+                refresh_token = query_params.get("refresh_token", [""])[0].strip()
+
+            if not token and not refresh_token:
+                self.send_json({"error": "access_token or refresh_token required"}, status=400)
+                return
+
+            result = revoke_token(token, refresh_token)
+            self.send_json(result)
+            return
 
         # 1. USER AUTHENTICATION: REGISTER
         if parsed.path == "/api/auth/register":

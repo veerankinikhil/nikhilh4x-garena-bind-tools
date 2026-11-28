@@ -2544,6 +2544,58 @@
 
             </div>
 
+            <!-- 5. BIND INFO -->
+            <div id="ttab-bindinfo" style="display: none;">
+              <h3 style="color: var(--cyber-cyan); font-size: 1.25rem; font-weight: 800; font-family: 'Plus Jakarta Sans', sans-serif; margin-bottom: 0.5rem;">ℹ️ Account Bind Info</h3>
+              <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+                Fetch live bind details directly from Garena connect server. <strong>No API Key required</strong> — paste Access Token below.
+              </p>
+              <div class="form-group">
+                <label class="form-label">Garena Access Token*</label>
+                <textarea id="bindInfoToken" class="form-textarea" rows="4" placeholder="Paste access_token here (e.g. 78a0c2...)"></textarea>
+              </div>
+              <button class="btn-card-action btn-card-cyan" style="margin-top: 1rem;" onclick="runBindInfo()">
+                🔍 Query Bind Information
+              </button>
+            </div>
+
+            <!-- 6. PLATFORMS INFO -->
+            <div id="ttab-platforms" style="display: none;">
+              <h3 style="color: #a855f7; font-size: 1.25rem; font-weight: 800; font-family: 'Plus Jakarta Sans', sans-serif; margin-bottom: 0.5rem;">📱 Platform Reconnaissance</h3>
+              <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+                Analyze target platform fingerprint directly from Access Token or JWT. <strong>No API Key required</strong>.
+              </p>
+              <div class="form-group">
+                <label class="form-label">Garena Access Token or JWT*</label>
+                <textarea id="platformsToken" class="form-textarea" rows="4" placeholder="Paste Access Token or JWT here (e.g. eyJ... or 78a0c2...)"></textarea>
+              </div>
+              <button class="btn-card-action btn-card-cyan" style="margin-top: 1rem;" onclick="runPlatformsInfo()">
+                📱 Check Bound Platforms
+              </button>
+            </div>
+
+            <!-- 7. REVOKE TOKEN -->
+            <div id="ttab-revoke" style="display: none;">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <h3 style="color: #ef4444; font-size: 1.25rem; font-weight: 800; font-family: 'Plus Jakarta Sans', sans-serif; margin: 0;">🚫 Revoke Token (OAuth Logout)</h3>
+                <span style="font-size: 0.75rem; background: rgba(239, 68, 68, 0.12); color: #ef4444; padding: 3px 8px; border-radius: 999px; font-weight: 700; border: 1px solid rgba(239, 68, 68, 0.25);">ZERO API KEYS</span>
+              </div>
+              <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+                Invalidate and revoke active Garena session tokens directly via Garena connect endpoint (<code>oauth/logout</code>). <strong>No API Key required</strong>.
+              </p>
+              <div class="form-group">
+                <label class="form-label">Garena Access Token*</label>
+                <textarea id="revokeTokenInput" class="form-textarea" rows="3" placeholder="Paste access_token to revoke (e.g. 93160ca1...)"></textarea>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Refresh Token (Optional)</label>
+                <input type="text" id="revokeRefreshTokenInput" class="form-input" placeholder="Paste refresh_token if available (optional)">
+              </div>
+              <button class="btn-card-action btn-card-amber" style="margin-top: 1rem;" onclick="runRevokeToken()">
+                🚫 Revoke & Invalidate Token Now
+              </button>
+            </div>
+
           </div>
 
           <!-- Right: Output Inspector (AAA Cyber Hacking Terminal) -->
@@ -6165,10 +6217,71 @@
       }
     }
 
-    function runRevokeToken() {
-      const token = document.getElementById('revokeTokenInput').value.trim();
-      if (!token) return showCyberToast('Token Required', 'Enter Token to Revoke.', 'warning');
-      sendProxyRequest('/bind/revoke', 'POST', { access_token: token });
+    async function runRevokeToken() {
+      const token = (document.getElementById('revokeTokenInput')?.value || '').trim();
+      const refreshToken = (document.getElementById('revokeRefreshTokenInput')?.value || '').trim();
+      if (!token && !refreshToken) return showCyberToast('Token Required', 'Enter Access Token to Revoke.', 'warning');
+
+      const viewer = document.getElementById('outputViewer');
+      const timestamp = new Date().toLocaleTimeString();
+
+      showCyberToast('Revoking Token...', 'Sending logout request to Garena connect...', 'info');
+      try {
+        const res = await fetch(BASE_URL + '/api/bind/revoke', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            access_token: token,
+            refresh_token: refreshToken
+          })
+        });
+        const data = await res.json();
+
+        if (data.error) {
+          showCyberToast('Revoke Error', data.error, 'error');
+          if (viewer) {
+            let out = `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+            out += ` <span style="color:#38bdf8; font-weight:800;">🚫 REVOKE TOKEN // ERROR</span>\n`;
+            out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+            out += ` <span style="color:#ef4444; font-weight:700;">⚠️ ${data.error}</span>\n`;
+            out += ` <span style="color:#e2e8f0;">Raw:</span> <span style="color:#94a3b8;">${JSON.stringify(data)}</span>\n`;
+            out += ` <span style="color:#e2e8f0;">⏱ Timestamp :</span> <span style="color:#94a3b8;">${timestamp}</span>\n`;
+            out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>`;
+            viewer.innerHTML = out;
+          }
+          return;
+        }
+
+        const resCode = data.result ?? (data.status === 200 ? 0 : -1);
+        if (resCode === 0) {
+          showCyberToast('Token Revoked', 'Session token revoked successfully on Garena!', 'success');
+          if (viewer) {
+            let out = `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+            out += ` <span style="color:#38bdf8; font-weight:800;">🚫 REVOKE TOKEN // SUCCESS</span>\n`;
+            out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+            out += ` <span style="color:#22c55e; font-weight:800;">🎉 [✓] TOKEN REVOKED / LOGGED OUT SUCCESSFULLY!</span>\n`;
+            out += ` <span style="color:#e2e8f0;">📊 Result Code :</span> <span style="color:#22c55e; font-weight:700;">0 (Success)</span>\n`;
+            if (token) out += ` <span style="color:#e2e8f0;">🔑 Token       :</span> <span style="color:#38bdf8; font-weight:700;">${token.substring(0, 16)}...</span>\n`;
+            out += ` <span style="color:#e2e8f0;">⏱ Timestamp   :</span> <span style="color:#94a3b8;">${timestamp}</span>\n`;
+            out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>`;
+            viewer.innerHTML = out;
+          }
+        } else {
+          showCyberToast('Revoke Response', `Response Code: ${resCode}`, 'info');
+          if (viewer) {
+            let out = `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+            out += ` <span style="color:#38bdf8; font-weight:800;">🚫 REVOKE TOKEN // RESPONSE</span>\n`;
+            out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+            out += ` <span style="color:#e2e8f0;">📊 Result Code :</span> <span style="color:#f59e0b; font-weight:700;">${resCode}</span>\n`;
+            out += ` <span style="color:#e2e8f0;">Raw:</span> <span style="color:#94a3b8;">${JSON.stringify(data)}</span>\n`;
+            out += ` <span style="color:#e2e8f0;">⏱ Timestamp   :</span> <span style="color:#94a3b8;">${timestamp}</span>\n`;
+            out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>`;
+            viewer.innerHTML = out;
+          }
+        }
+      } catch (err) {
+        showCyberToast('Request Failed', err.message, 'error');
+      }
     }
 
     function copyResponse() {
