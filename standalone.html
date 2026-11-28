@@ -2194,7 +2194,7 @@
       <div class="tools-section">
         <div class="tools-nav-bar">
           <button class="tool-tab-btn active" onclick="switchToolTab('cancelbind')">🔓 Cancel Bind Request</button>
-          <button class="tool-tab-btn" onclick="switchToolTab('changebind')">🔄 Change Bind (5 Steps)</button>
+          <button class="tool-tab-btn" onclick="switchToolTab('changebind')">🔄 Fake Mail Changer (5 Steps)</button>
           <button class="tool-tab-btn" onclick="switchToolTab('unbind')">❌ Unbind Email (3 Steps)</button>
           <button class="tool-tab-btn" onclick="switchToolTab('addbind')">➕ Add Bind (3 Steps)</button>
           <button class="tool-tab-btn" onclick="switchToolTab('bindinfo')">ℹ️ Bind Info</button>
@@ -2225,47 +2225,74 @@
 
             <!-- 4. CHANGE BIND -->
             <div id="ttab-changebind" style="display: none;">
-              <h3 style="color: #a855f7; font-size: 1.25rem; font-weight: 800; font-family: 'Chakra Petch', sans-serif; margin-bottom: 0.5rem;">🔄 Change Bound Email (5 Steps)</h3>
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                <h3 style="color: var(--cyber-cyan); font-size: 1.25rem; font-weight: 800; font-family: 'Plus Jakarta Sans', sans-serif; margin: 0;">🔄 Fake Mail Changer Module</h3>
+                <span style="font-size: 0.75rem; background: rgba(56, 189, 248, 0.12); color: var(--cyber-cyan); padding: 3px 8px; border-radius: 999px; font-weight: 700; border: 1px solid rgba(56, 189, 248, 0.25);">ZERO API KEYS</span>
+              </div>
+              <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 1rem;">
+                5-Step Garena Account Security Mail Rebind directly via Garena connect servers.
+              </p>
+
+              <!-- Step Progress Indicators -->
+              <div style="display: flex; gap: 6px; margin-bottom: 1.25rem; flex-wrap: wrap;">
+                <button type="button" id="pill_step_1" onclick="selectChangeBindStep(1)" style="flex: 1; min-width: 60px; padding: 6px 8px; font-size: 0.75rem; font-weight: 700; border-radius: 6px; border: 1px solid #38bdf8; background: rgba(56, 189, 248, 0.15); color: #38bdf8; cursor: pointer; text-align: center;">1. Old OTP</button>
+                <button type="button" id="pill_step_2" onclick="selectChangeBindStep(2)" style="flex: 1; min-width: 60px; padding: 6px 8px; font-size: 0.75rem; font-weight: 700; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-muted); cursor: pointer; text-align: center;">2. Verify Old</button>
+                <button type="button" id="pill_step_3" onclick="selectChangeBindStep(3)" style="flex: 1; min-width: 60px; padding: 6px 8px; font-size: 0.75rem; font-weight: 700; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-muted); cursor: pointer; text-align: center;">3. New OTP</button>
+                <button type="button" id="pill_step_4" onclick="selectChangeBindStep(4)" style="flex: 1; min-width: 60px; padding: 6px 8px; font-size: 0.75rem; font-weight: 700; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-muted); cursor: pointer; text-align: center;">4. Verify New</button>
+                <button type="button" id="pill_step_5" onclick="selectChangeBindStep(5)" style="flex: 1; min-width: 60px; padding: 6px 8px; font-size: 0.75rem; font-weight: 700; border-radius: 6px; border: 1px solid var(--border-color); background: var(--bg-card); color: var(--text-muted); cursor: pointer; text-align: center;">5. Rebind</button>
+              </div>
+
               <div class="form-group">
                 <label class="form-label">Select Step</label>
                 <select id="changeBindStepSelect" class="form-select" onchange="updateChangeBindStep()">
                   <option value="1">Step 1: Send OTP to Old Email</option>
-                  <option value="2">Step 2: Verify Old OTP (Get Identity Token)</option>
+                  <option value="2">Step 2: Verify Old Email Identity (Get Identity Token)</option>
                   <option value="3">Step 3: Send OTP to New Email</option>
-                  <option value="4">Step 4: Verify New OTP (Get Verifier Token)</option>
-                  <option value="5">Step 5: Finalize Email Change</option>
+                  <option value="4">Step 4: Verify New Email OTP (Get Verifier Token)</option>
+                  <option value="5">Step 5: Execute Final Rebind Request</option>
                 </select>
               </div>
+
               <div class="form-group">
-                <label class="form-label">Garena Access Token</label>
-                <input type="text" id="cb_token" class="form-input" placeholder="Paste Access Token">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+                  <label class="form-label" style="margin-bottom: 0;">Garena Access Token*</label>
+                  <button type="button" onclick="autoDetectOldEmail()" style="background: none; border: none; color: var(--cyber-cyan); font-size: 0.78rem; font-weight: 600; cursor: pointer; text-decoration: underline;">🔍 Check Bound Email</button>
+                </div>
+                <textarea id="cb_token" class="form-textarea" rows="3" placeholder="Paste access_token here"></textarea>
               </div>
+
               <div class="form-group" id="group_old_email">
-                <label class="form-label">Old Email</label>
-                <input type="email" id="cb_old_email" class="form-input" placeholder="old_email@gmail.com">
+                <label class="form-label">Old Email (Auto-detected from token if empty)</label>
+                <input type="email" id="cb_old_email" class="form-input" placeholder="e.g. current_bound@gmail.com">
               </div>
-              <div class="form-group" id="group_new_email">
-                <label class="form-label">New Email</label>
-                <input type="email" id="cb_new_email" class="form-input" placeholder="new_email@gmail.com">
-              </div>
+
               <div class="form-group" id="group_otp_old" style="display: none;">
-                <label class="form-label">OTP Sent to Old Email</label>
-                <input type="text" id="cb_otp_old" class="form-input" placeholder="6-digit OTP code">
+                <label class="form-label">OTP Received on Old Email*</label>
+                <input type="text" id="cb_otp_old" class="form-input" placeholder="Enter 6-digit OTP received on old email">
               </div>
+
+              <div class="form-group" id="group_new_email" style="display: none;">
+                <label class="form-label">Fake / New Email to Bind*</label>
+                <input type="email" id="cb_new_email" class="form-input" placeholder="e.g. new_fake_email@gmail.com">
+              </div>
+
               <div class="form-group" id="group_otp_new" style="display: none;">
-                <label class="form-label">OTP Sent to New Email</label>
-                <input type="text" id="cb_otp_new" class="form-input" placeholder="6-digit OTP code">
+                <label class="form-label">OTP Received on New Email*</label>
+                <input type="text" id="cb_otp_new" class="form-input" placeholder="Enter 6-digit OTP received on new email">
               </div>
+
               <div class="form-group" id="group_identity_token" style="display: none;">
-                <label class="form-label">Identity Token</label>
-                <input type="text" id="cb_identity_token" class="form-input" placeholder="Identity Token">
+                <label class="form-label">Identity Token (Extracted from Step 2)</label>
+                <input type="text" id="cb_identity_token" class="form-input" placeholder="Auto-populated identity token">
               </div>
+
               <div class="form-group" id="group_verifier_token" style="display: none;">
-                <label class="form-label">Verifier Token</label>
-                <input type="text" id="cb_verifier_token" class="form-input" placeholder="Verifier Token">
+                <label class="form-label">Verifier Token (Extracted from Step 4)</label>
+                <input type="text" id="cb_verifier_token" class="form-input" placeholder="Auto-populated verifier token">
               </div>
-              <button class="btn-card-action btn-card-cyan" style="margin-top: 1rem;" onclick="runChangeBindStep()">
-                ⚡ Execute Step
+
+              <button id="cb_action_btn" class="btn-card-action btn-card-cyan" style="margin-top: 1rem;" onclick="runChangeBindStep()">
+                📨 Step 1: Send OTP to Old Email
               </button>
             </div>
 
@@ -4933,48 +4960,280 @@
       }
     }
 
-    // 2. Change Bind Wizard
-    function updateChangeBindStep() {
-      const step = document.getElementById('changeBindStepSelect').value;
-      document.getElementById('group_old_email').style.display = (step === '1' || step === '2') ? 'flex' : 'none';
-      document.getElementById('group_new_email').style.display = (step === '1' || step === '3' || step === '4' || step === '5') ? 'flex' : 'none';
-      document.getElementById('group_otp_old').style.display = (step === '2') ? 'flex' : 'none';
-      document.getElementById('group_otp_new').style.display = (step === '4') ? 'flex' : 'none';
-      document.getElementById('group_identity_token').style.display = (step === '3' || step === '5') ? 'flex' : 'none';
-      document.getElementById('group_verifier_token').style.display = (step === '5') ? 'flex' : 'none';
+    // 2. Fake Mail Changer Wizard (5 Steps Direct Garena Connect)
+    function selectChangeBindStep(step) {
+      document.getElementById('changeBindStepSelect').value = String(step);
+      updateChangeBindStep();
     }
 
-    function runChangeBindStep() {
+    function updateChangeBindStep() {
+      const step = String(document.getElementById('changeBindStepSelect').value);
+      
+      // Update pills
+      for (let i = 1; i <= 5; i++) {
+        const pill = document.getElementById('pill_step_' + i);
+        if (pill) {
+          if (String(i) === step) {
+            pill.style.borderColor = '#38bdf8';
+            pill.style.background = 'rgba(56, 189, 248, 0.2)';
+            pill.style.color = '#38bdf8';
+          } else {
+            pill.style.borderColor = 'var(--border-color)';
+            pill.style.background = 'var(--bg-card)';
+            pill.style.color = 'var(--text-muted)';
+          }
+        }
+      }
+
+      // Toggle field visibility
+      const grpOldEmail = document.getElementById('group_old_email');
+      const grpNewEmail = document.getElementById('group_new_email');
+      const grpOtpOld = document.getElementById('group_otp_old');
+      const grpOtpNew = document.getElementById('group_otp_new');
+      const grpIdToken = document.getElementById('group_identity_token');
+      const grpVerToken = document.getElementById('group_verifier_token');
+      const btn = document.getElementById('cb_action_btn');
+
+      if (grpOldEmail) grpOldEmail.style.display = (step === '1' || step === '2') ? 'flex' : 'none';
+      if (grpNewEmail) grpNewEmail.style.display = (step === '3' || step === '4' || step === '5') ? 'flex' : 'none';
+      if (grpOtpOld) grpOtpOld.style.display = (step === '2') ? 'flex' : 'none';
+      if (grpOtpNew) grpOtpNew.style.display = (step === '4') ? 'flex' : 'none';
+      if (grpIdToken) grpIdToken.style.display = (step === '3' || step === '5') ? 'flex' : 'none';
+      if (grpVerToken) grpVerToken.style.display = (step === '5') ? 'flex' : 'none';
+
+      if (btn) {
+        if (step === '1') btn.innerHTML = '📨 Step 1: Send OTP to Old Email';
+        else if (step === '2') btn.innerHTML = '🔑 Step 2: Verify Old Email Identity (Get Identity Token)';
+        else if (step === '3') btn.innerHTML = '📨 Step 3: Send OTP to New Email';
+        else if (step === '4') btn.innerHTML = '🔑 Step 4: Verify New Email OTP (Get Verifier Token)';
+        else if (step === '5') btn.innerHTML = '⚡ Step 5: Execute Final Rebind Request';
+      }
+    }
+
+    async function autoDetectOldEmail() {
+      const token = document.getElementById('cb_token').value.trim();
+      if (!token) return showCyberToast('Token Required', 'Enter Garena Access Token first.', 'warning');
+      
+      const viewer = document.getElementById('outputViewer');
+      showCyberToast('Querying Garena...', 'Fetching currently bound email from account security...', 'info');
+
+      try {
+        const res = await fetch(BASE_URL + '/api/bind/info', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ access_token: token })
+        });
+        const data = await res.json();
+        const currentEmail = data.email || '';
+        
+        if (currentEmail) {
+          document.getElementById('cb_old_email').value = currentEmail;
+          showCyberToast('Bound Email Found', `Current Email: ${currentEmail}`, 'success');
+          let out = `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+          out += ` <span style="color:#38bdf8; font-weight:800;">🔄 FAKE MAIL CHANGER // BOUND EMAIL DETECTED</span>\n`;
+          out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+          out += ` <span style="color:#e2e8f0;">📧 Current Bound Email :</span> <span style="color:#22c55e; font-weight:700;">${currentEmail}</span>\n`;
+          if (data.email_to_be) out += ` <span style="color:#e2e8f0;">📨 Pending Rebind Email:</span> <span style="color:#f59e0b; font-weight:700;">${data.email_to_be}</span>\n`;
+          out += ` <span style="color:#e2e8f0;">⏱ Countdown (sec)     :</span> <span style="color:#38bdf8;">${data.request_exec_countdown ?? 0}</span>\n`;
+          out += ` <span style="color:#e2e8f0;">📊 Result Code         :</span> <span style="color:#22c55e;">${data.result ?? 0}</span>\n`;
+          out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>`;
+          viewer.innerHTML = out;
+        } else {
+          showCyberToast('No Bound Email', 'No email currently bound to this Garena account.', 'warning');
+          let out = `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+          out += ` <span style="color:#38bdf8; font-weight:800;">🔄 FAKE MAIL CHANGER // ACCOUNT INSPECTION</span>\n`;
+          out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+          out += ` <span style="color:#ef4444; font-weight:700;">⚠️ No currently bound email found! You cannot use 'Fake Mail Changer' without an existing email.</span>\n`;
+          out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>`;
+          viewer.innerHTML = out;
+        }
+      } catch (err) {
+        showCyberToast('Detection Failed', err.message, 'error');
+      }
+    }
+
+    async function runChangeBindStep() {
       const step = document.getElementById('changeBindStepSelect').value;
       const token = document.getElementById('cb_token').value.trim();
-      if (!token) return showCyberToast('Token Required', 'Enter Access Token.', 'warning');
+      const viewer = document.getElementById('outputViewer');
+      const progressContainer = document.getElementById('hackProgressContainer');
+      const progressBar = document.getElementById('hackProgressBar');
+      const progressLabel = document.getElementById('hackProgressLabel');
+      const progressPercent = document.getElementById('hackProgressPercent');
+      const statusBadge = document.getElementById('hackStatusBadge');
+      const statusDot = document.getElementById('hackStatusDot');
 
-      if (step === '1') {
-        const oldEmail = document.getElementById('cb_old_email').value.trim();
-        const newEmail = document.getElementById('cb_new_email').value.trim();
-        if (!oldEmail || !newEmail) return showCyberToast('Missing Emails', 'Enter both Old & New Email.', 'warning');
-        sendProxyRequest('/bind/changebind/step1', 'POST', { access_token: token, old_email: oldEmail, new_email: newEmail });
-      } else if (step === '2') {
-        const oldEmail = document.getElementById('cb_old_email').value.trim();
-        const otpOld = document.getElementById('cb_otp_old').value.trim();
-        if (!oldEmail || !otpOld) return showCyberToast('Missing Data', 'Enter Old Email & OTP.', 'warning');
-        sendProxyRequest('/bind/changebind/step2', 'POST', { access_token: token, old_email: oldEmail, otp: otpOld });
-      } else if (step === '3') {
-        const newEmail = document.getElementById('cb_new_email').value.trim();
-        const idToken = document.getElementById('cb_identity_token').value.trim();
-        if (!newEmail || !idToken) return showCyberToast('Missing Data', 'Enter New Email & Identity Token.', 'warning');
-        sendProxyRequest('/bind/changebind/step3', 'POST', { access_token: token, new_email: newEmail, identity_token: idToken });
-      } else if (step === '4') {
-        const newEmail = document.getElementById('cb_new_email').value.trim();
-        const otpNew = document.getElementById('cb_otp_new').value.trim();
-        if (!newEmail || !otpNew) return showCyberToast('Missing Data', 'Enter New Email & OTP.', 'warning');
-        sendProxyRequest('/bind/changebind/step4', 'POST', { access_token: token, new_email: newEmail, otp: otpNew });
-      } else if (step === '5') {
-        const newEmail = document.getElementById('cb_new_email').value.trim();
-        const idToken = document.getElementById('cb_identity_token').value.trim();
-        const verToken = document.getElementById('cb_verifier_token').value.trim();
-        if (!newEmail || !idToken || !verToken) return showCyberToast('Missing Data', 'Enter Email, Identity & Verifier Token.', 'warning');
-        sendProxyRequest('/bind/changebind/step5', 'POST', { access_token: token, new_email: newEmail, identity_token: idToken, verifier_token: verToken });
+      if (!token) return showCyberToast('Token Required', 'Enter Garena Access Token.', 'warning');
+
+      const oldEmail = document.getElementById('cb_old_email').value.trim();
+      const newEmail = document.getElementById('cb_new_email').value.trim();
+      const otpOld = document.getElementById('cb_otp_old').value.trim();
+      const otpNew = document.getElementById('cb_otp_new').value.trim();
+      const identityToken = document.getElementById('cb_identity_token').value.trim();
+      const verifierToken = document.getElementById('cb_verifier_token').value.trim();
+
+      // Form validation per step
+      if (step === '2' && !otpOld) {
+        return showCyberToast('OTP Required', 'Enter the 6-digit OTP code received on old email.', 'warning');
+      }
+      if (step === '3' && !newEmail) {
+        return showCyberToast('New Email Required', 'Enter Fake / New Email address to bind.', 'warning');
+      }
+      if (step === '4' && (!newEmail || !otpNew)) {
+        return showCyberToast('Missing Data', 'Enter New Email & 6-digit OTP code.', 'warning');
+      }
+      if (step === '5' && (!newEmail || !identityToken || !verifierToken)) {
+        return showCyberToast('Missing Tokens', 'Identity Token & Verifier Token are required for Step 5.', 'warning');
+      }
+
+      if (progressContainer) {
+        progressContainer.style.display = 'block';
+        progressBar.style.width = '25%';
+        progressPercent.textContent = '25%';
+        progressLabel.textContent = `> GARENA CONNECT PROTOCOL // EXECUTING STEP ${step}/5...`;
+      }
+      if (statusBadge && statusDot) {
+        statusDot.style.background = '#38bdf8';
+        statusBadge.innerHTML = `<span style="width:6px; height:6px; border-radius:50%; background:#38bdf8; display:inline-block; margin-right:5px; animation:blink 0.8s infinite;"></span> EXECUTING...`;
+        statusBadge.style.color = '#38bdf8';
+      }
+
+      try {
+        const payload = {
+          step: parseInt(step),
+          access_token: token,
+          old_email: oldEmail,
+          new_email: newEmail,
+          otp: step === '2' ? otpOld : (step === '4' ? otpNew : ''),
+          identity_token: identityToken,
+          verifier_token: verifierToken
+        };
+
+        const res = await fetch(BASE_URL + `/api/bind/change/step${step}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+
+        const data = await res.json();
+        const timestamp = new Date().toLocaleTimeString();
+
+        if (progressBar) {
+          progressBar.style.width = '100%';
+          progressPercent.textContent = '100%';
+          progressLabel.textContent = `[✓] STEP ${step} COMPLETED`;
+        }
+        if (statusBadge && statusDot) {
+          statusDot.style.background = '#22c55e';
+          statusBadge.innerHTML = `<span style="width:6px; height:6px; border-radius:50%; background:#22c55e; display:inline-block; margin-right:5px;"></span> COMPLETE`;
+          statusBadge.style.color = '#22c55e';
+        }
+
+        let out = `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+        out += ` <span style="color:#38bdf8; font-weight:800;">🔄 FAKE MAIL CHANGER MODULE (STEP ${step}/5)</span>\n`;
+        out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+
+        if (data.error) {
+          out += ` <span style="color:#ef4444; font-weight:700;">⚠️ Error: ${data.error}</span>\n`;
+          if (data.code) out += ` <span style="color:#f59e0b;">Code : ${data.code}</span>\n`;
+          out += ` <span style="color:#e2e8f0;">⏱ Timestamp        :</span> <span style="color:#94a3b8;">${timestamp}</span>\n`;
+          out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>`;
+          viewer.innerHTML = out;
+          showCyberToast(`Step ${step} Error`, data.error, 'error');
+          return;
+        }
+
+        if (step === '1') {
+          const resolvedOldEmail = data.old_email || oldEmail;
+          if (resolvedOldEmail) document.getElementById('cb_old_email').value = resolvedOldEmail;
+          out += ` <span style="color:#22c55e; font-weight:700;">[✓] OTP Sent to Old Email -> ${resolvedOldEmail}</span>\n`;
+          out += ` <span style="color:#e2e8f0;">📊 Result Code      :</span> <span style="color:#22c55e; font-weight:700;">${data.result ?? 0}</span>\n`;
+          out += ` <span style="color:#e2e8f0;">⏱ Status           :</span> <span style="color:#38bdf8;">OTP Sent Successfully!</span>\n`;
+          out += ` <span style="color:#e2e8f0;">👉 Next Action     :</span> <span style="color:#f59e0b;">Enter OTP received on ${resolvedOldEmail} in Step 2</span>\n`;
+          showCyberToast('Step 1 Success', `OTP sent to ${resolvedOldEmail}. Moving to Step 2...`, 'success');
+          
+          // Auto advance to Step 2
+          selectChangeBindStep(2);
+          setTimeout(() => document.getElementById('cb_otp_old')?.focus(), 200);
+
+        } else if (step === '2') {
+          const idTok = data.identity_token || '';
+          if (idTok) {
+            document.getElementById('cb_identity_token').value = idTok;
+            out += ` <span style="color:#22c55e; font-weight:700;">[✓] Old Email Identity Verified!</span>\n`;
+            out += ` <span style="color:#e2e8f0;">🔑 Identity Token   :</span> <span style="color:#22c55e; font-weight:700;">${idTok}</span>\n`;
+            out += ` <span style="color:#e2e8f0;">👉 Next Action     :</span> <span style="color:#f59e0b;">Enter Fake / New Email in Step 3</span>\n`;
+            showCyberToast('Step 2 Success', 'Identity Token Extracted! Moving to Step 3...', 'success');
+            
+            // Auto advance to Step 3
+            selectChangeBindStep(3);
+            setTimeout(() => document.getElementById('cb_new_email')?.focus(), 200);
+          } else {
+            out += ` <span style="color:#ef4444; font-weight:700;">[!] No identity_token received or verification failed!</span>\n`;
+            out += ` <span style="color:#e2e8f0;">Raw Response       :</span> <span style="color:#94a3b8;">${JSON.stringify(data)}</span>\n`;
+            showCyberToast('Verification Failed', 'Invalid OTP or expired identity session.', 'error');
+          }
+
+        } else if (step === '3') {
+          out += ` <span style="color:#22c55e; font-weight:700;">[✓] OTP Sent to New Email -> ${newEmail}</span>\n`;
+          out += ` <span style="color:#e2e8f0;">📊 Result Code      :</span> <span style="color:#22c55e; font-weight:700;">${data.result ?? 0}</span>\n`;
+          out += ` <span style="color:#e2e8f0;">⏱ Status           :</span> <span style="color:#38bdf8;">OTP Sent to New Email!</span>\n`;
+          out += ` <span style="color:#e2e8f0;">👉 Next Action     :</span> <span style="color:#f59e0b;">Enter OTP received on ${newEmail} in Step 4</span>\n`;
+          showCyberToast('Step 3 Success', `OTP sent to ${newEmail}. Moving to Step 4...`, 'success');
+          
+          // Auto advance to Step 4
+          selectChangeBindStep(4);
+          setTimeout(() => document.getElementById('cb_otp_new')?.focus(), 200);
+
+        } else if (step === '4') {
+          const verTok = data.verifier_token || '';
+          if (verTok) {
+            document.getElementById('cb_verifier_token').value = verTok;
+            out += ` <span style="color:#22c55e; font-weight:700;">[✓] New Email OTP Verified!</span>\n`;
+            out += ` <span style="color:#e2e8f0;">🔑 Verifier Token   :</span> <span style="color:#22c55e; font-weight:700;">${verTok}</span>\n`;
+            out += ` <span style="color:#e2e8f0;">👉 Next Action     :</span> <span style="color:#f59e0b;">Ready to execute Final Rebind Request!</span>\n`;
+            showCyberToast('Step 4 Success', 'Verifier Token Extracted! Ready for Step 5.', 'success');
+            
+            // Auto advance to Step 5
+            selectChangeBindStep(5);
+          } else {
+            out += ` <span style="color:#ef4444; font-weight:700;">[!] No verifier_token received!</span>\n`;
+            out += ` <span style="color:#e2e8f0;">Raw Response       :</span> <span style="color:#94a3b8;">${JSON.stringify(data)}</span>\n`;
+            showCyberToast('Verification Failed', 'Invalid OTP on new email.', 'error');
+          }
+
+        } else if (step === '5') {
+          const resultCode = data.result ?? -1;
+          if (resultCode === 0) {
+            out += ` <span style="color:#22c55e; font-weight:800;">🎉 [✓] FINAL REBIND REQUEST EXECUTED SUCCESSFULLY!</span>\n`;
+            out += ` <span style="color:#e2e8f0;">📧 New Bound Email  :</span> <span style="color:#22c55e; font-weight:700;">${newEmail}</span>\n`;
+            out += ` <span style="color:#e2e8f0;">📊 Result Code      :</span> <span style="color:#22c55e; font-weight:700;">0 (Success)</span>\n`;
+            out += ` <span style="color:#e2e8f0;">⏱ Timestamp        :</span> <span style="color:#94a3b8;">${timestamp}</span>\n`;
+            showCyberToast('Mail Change Initiated!', `Rebind request created for ${newEmail}!`, 'success');
+          } else {
+            out += ` <span style="color:#f59e0b; font-weight:700;">⚠️ Rebind Response Received:</span>\n`;
+            out += ` <span style="color:#e2e8f0;">📊 Result Code      :</span> <span style="color:#f59e0b;">${resultCode}</span>\n`;
+            out += ` <span style="color:#e2e8f0;">Raw Response       :</span> <span style="color:#94a3b8;">${JSON.stringify(data)}</span>\n`;
+            showCyberToast('Rebind Result', `Result Code: ${resultCode}`, 'info');
+          }
+        }
+
+        out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>`;
+        viewer.innerHTML = out;
+
+      } catch (err) {
+        if (statusBadge && statusDot) {
+          statusDot.style.background = '#ef4444';
+          statusBadge.innerHTML = `<span style="width:6px; height:6px; border-radius:50%; background:#ef4444; display:inline-block; margin-right:5px;"></span> ERROR`;
+          statusBadge.style.color = '#ef4444';
+        }
+        let out = `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+        out += ` <span style="color:#38bdf8; font-weight:800;">🔄 FAKE MAIL CHANGER MODULE (STEP ${step}/5)</span>\n`;
+        out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>\n`;
+        out += ` <span style="color:#ef4444; font-weight:700;">[!] Network / Server Error: ${err.message}</span>\n`;
+        out += `<span style="color:#d946ef; font-weight:700;">●════════════════════════════════════════════════●</span>`;
+        viewer.innerHTML = out;
+        showCyberToast('Execution Failed', err.message, 'error');
       }
     }
 

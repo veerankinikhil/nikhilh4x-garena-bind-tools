@@ -86,6 +86,278 @@ def cancel_bind_request(access_token):
         print("Error:", e)
         return {"error": str(e)}
 
+def bind_send_otp(access_token, email, locale="en_PK", region="PK"):
+    """Send OTP to email via Garena connect server."""
+    access_token = str(access_token or "").strip()
+    email = str(email or "").strip()
+    if not access_token or not email:
+        return {"error": "access_token and email required"}
+
+    url = "https://100067.connect.garena.com/game/account_security/bind:send_otp"
+    data = {
+        "email": email,
+        "locale": locale,
+        "region": region,
+        "app_id": "100067",
+        "access_token": access_token
+    }
+    headers = {
+        "User-Agent": "GarenaMSDK/4.0.30",
+        "Content-Type": "application/x-www-form-urlencoded",
+        "Accept": "application/json"
+    }
+    try:
+        r = requests.post(url, headers=headers, data=data, timeout=12)
+        try:
+            return r.json()
+        except Exception:
+            return {"raw": r.text, "status_code": r.status_code}
+    except Exception as e:
+        return {"error": str(e)}
+
+def bind_verify_identity(access_token, email, otp):
+    """Verify Old Email Identity and return response with identity_token."""
+    access_token = str(access_token or "").strip()
+    email = str(email or "").strip()
+    otp = str(otp or "").strip()
+    if not access_token or not email or not otp:
+        return {"error": "access_token, email, and otp required"}
+
+    url = "https://100067.connect.garena.com/game/account_security/bind:verify_identity"
+    data = {
+        "email": email,
+        "app_id": "100067",
+        "access_token": access_token,
+        "otp": otp
+    }
+    headers = {
+        "User-Agent": "GarenaMSDK/4.0.30",
+        "Content-Type": "application/x-www-form-urlencoded",
+        "Accept": "application/json"
+    }
+    try:
+        r = requests.post(url, headers=headers, data=data, timeout=12)
+        try:
+            return r.json()
+        except Exception:
+            return {"raw": r.text, "status_code": r.status_code}
+    except Exception as e:
+        return {"error": str(e)}
+
+def bind_verify_otp(access_token, email, otp):
+    """Verify New Email OTP and return response with verifier_token."""
+    access_token = str(access_token or "").strip()
+    email = str(email or "").strip()
+    otp = str(otp or "").strip()
+    if not access_token or not email or not otp:
+        return {"error": "access_token, email, and otp required"}
+
+    url = "https://100067.connect.garena.com/game/account_security/bind:verify_otp"
+    data = {
+        "email": email,
+        "app_id": "100067",
+        "access_token": access_token,
+        "otp": otp
+    }
+    headers = {
+        "User-Agent": "GarenaMSDK/4.0.30",
+        "Content-Type": "application/x-www-form-urlencoded",
+        "Accept": "application/json"
+    }
+    try:
+        r = requests.post(url, headers=headers, data=data, timeout=12)
+        try:
+            return r.json()
+        except Exception:
+            return {"raw": r.text, "status_code": r.status_code}
+    except Exception as e:
+        return {"error": str(e)}
+
+def bind_create_rebind_request(access_token, email, identity_token, verifier_token):
+    """Execute Final Rebind Request."""
+    access_token = str(access_token or "").strip()
+    email = str(email or "").strip()
+    identity_token = str(identity_token or "").strip()
+    verifier_token = str(verifier_token or "").strip()
+    if not access_token or not email or not identity_token or not verifier_token:
+        return {"error": "access_token, email, identity_token, and verifier_token required"}
+
+    url = "https://100067.connect.garena.com/game/account_security/bind:create_rebind_request"
+    data = {
+        "identity_token": identity_token,
+        "email": email,
+        "app_id": "100067",
+        "verifier_token": verifier_token,
+        "access_token": access_token
+    }
+    headers = {
+        "User-Agent": "GarenaMSDK/4.0.30",
+        "Content-Type": "application/x-www-form-urlencoded",
+        "Accept": "application/json"
+    }
+    try:
+        r = requests.post(url, headers=headers, data=data, timeout=12)
+        try:
+            return r.json()
+        except Exception:
+            return {"raw": r.text, "status_code": r.status_code}
+    except Exception as e:
+        return {"error": str(e)}
+
+def execute_bind_mail_change_step(step, access_token, old_email="", new_email="", otp="", identity_token="", verifier_token="", locale="en_PK", region="PK"):
+    """
+    Unified Fake Mail Changer 5-step runner directly on Garena connect server.
+    Zero API key required.
+    """
+    try:
+        step = int(step)
+    except Exception:
+        step = 1
+
+    access_token = str(access_token or "").strip()
+    old_email = str(old_email or "").strip()
+    new_email = str(new_email or "").strip()
+    otp = str(otp or "").strip()
+    identity_token = str(identity_token or "").strip()
+    verifier_token = str(verifier_token or "").strip()
+
+    print(f"\n{Colors.MAGENTA}●{'═' * 48}●{Colors.END}")
+    print(f" {Colors.CYAN}🔄 FAKE MAIL CHANGER MODULE (STEP {step}/5){Colors.END}")
+    print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}")
+
+    if step == 1:
+        if not old_email:
+            info = fetch_bind_info(access_token)
+            old_email = str(info.get("email", "") or "").strip()
+        if not old_email:
+            err_msg = "No currently bound email found! You cannot use 'Fake Mail Changer' without an existing email."
+            print(f" {Colors.RED}⚠️ Error: {err_msg}{Colors.END}")
+            print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}\n")
+            return {"error": err_msg, "code": "NO_BOUND_EMAIL", "step": 1}
+
+        print(f" {Colors.WHITE}Sending OTP to Old Email -> {Colors.GREEN}{old_email}{Colors.END}")
+        res = bind_send_otp(access_token, old_email, locale=locale, region=region)
+        if isinstance(res, dict):
+            res["old_email"] = old_email
+            res["step"] = 1
+        print(f" {Colors.WHITE}Garena Response:{Colors.END} {res}")
+        print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}\n")
+        return res
+
+    elif step == 2:
+        if not old_email:
+            info = fetch_bind_info(access_token)
+            old_email = str(info.get("email", "") or "").strip()
+        if not otp:
+            return {"error": "OTP received on old email is required", "step": 2}
+
+        print(f" {Colors.WHITE}Verifying Old Email Identity ({old_email})...{Colors.END}")
+        res = bind_verify_identity(access_token, old_email, otp)
+        if isinstance(res, dict):
+            res["step"] = 2
+            res["old_email"] = old_email
+            id_tok = res.get("identity_token")
+            if id_tok:
+                print(f" {Colors.GREEN}[✓] Identity Token Successfully Extracted!{Colors.END}")
+                print(f"    {Colors.CYAN}Token:{Colors.END} {id_tok}")
+            else:
+                print(f" {Colors.RED}[!] Verification failed or no identity_token received!{Colors.END}")
+        print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}\n")
+        return res
+
+    elif step == 3:
+        target_new = new_email or old_email
+        if not target_new:
+            return {"error": "New / Fake email is required", "step": 3}
+        print(f" {Colors.WHITE}Sending OTP to New Email -> {Colors.GREEN}{target_new}{Colors.END}")
+        res = bind_send_otp(access_token, target_new, locale=locale, region=region)
+        if isinstance(res, dict):
+            res["step"] = 3
+            res["new_email"] = target_new
+        print(f" {Colors.WHITE}Garena Response:{Colors.END} {res}")
+        print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}\n")
+        return res
+
+    elif step == 4:
+        target_new = new_email or old_email
+        if not target_new or not otp:
+            return {"error": "New email and OTP are required", "step": 4}
+        print(f" {Colors.WHITE}Verifying New Email OTP ({target_new})...{Colors.END}")
+        res = bind_verify_otp(access_token, target_new, otp)
+        if isinstance(res, dict):
+            res["step"] = 4
+            res["new_email"] = target_new
+            ver_tok = res.get("verifier_token")
+            if ver_tok:
+                print(f" {Colors.GREEN}[✓] Verifier Token Successfully Extracted!{Colors.END}")
+                print(f"    {Colors.CYAN}Token:{Colors.END} {ver_tok}")
+            else:
+                print(f" {Colors.RED}[!] Verification failed or no verifier_token received!{Colors.END}")
+        print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}\n")
+        return res
+
+    elif step == 5:
+        target_new = new_email or old_email
+        if not target_new or not identity_token or not verifier_token:
+            return {"error": "New email, identity_token, and verifier_token are all required", "step": 5}
+        print(f" {Colors.WHITE}Executing Final Rebind Request -> {target_new}...{Colors.END}")
+        res = bind_create_rebind_request(access_token, target_new, identity_token, verifier_token)
+        if isinstance(res, dict):
+            res["step"] = 5
+            res["new_email"] = target_new
+        print(f" {Colors.GREEN}[✓] Rebind Request Result: {res}{Colors.END}")
+        print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}\n")
+        return res
+
+    return {"error": f"Invalid step {step}", "step": step}
+
+def extract_changebind_params(data, query_params):
+    token = ""
+    if isinstance(data, dict):
+        token = str(data.get("access_token", "")).strip() or str(data.get("token", "")).strip() or str(data.get("raw_token", "")).strip()
+    if not token:
+        token = query_params.get("access_token", [""])[0].strip() or query_params.get("token", [""])[0].strip() or query_params.get("raw_token", [""])[0].strip()
+
+    old_email = ""
+    if isinstance(data, dict):
+        old_email = str(data.get("old_email", "")).strip() or str(data.get("email", "")).strip()
+    if not old_email:
+        old_email = query_params.get("old_email", [""])[0].strip() or query_params.get("email", [""])[0].strip()
+
+    new_email = ""
+    if isinstance(data, dict):
+        new_email = str(data.get("new_email", "")).strip() or str(data.get("fake_email", "")).strip()
+    if not new_email:
+        new_email = query_params.get("new_email", [""])[0].strip() or query_params.get("fake_email", [""])[0].strip()
+
+    otp = ""
+    if isinstance(data, dict):
+        otp = str(data.get("otp", "")).strip() or str(data.get("code", "")).strip() or str(data.get("otp_code", "")).strip()
+    if not otp:
+        otp = query_params.get("otp", [""])[0].strip() or query_params.get("code", [""])[0].strip() or query_params.get("otp_code", [""])[0].strip()
+
+    identity_token = ""
+    if isinstance(data, dict):
+        identity_token = str(data.get("identity_token", "")).strip()
+    if not identity_token:
+        identity_token = query_params.get("identity_token", [""])[0].strip()
+
+    verifier_token = ""
+    if isinstance(data, dict):
+        verifier_token = str(data.get("verifier_token", "")).strip()
+    if not verifier_token:
+        verifier_token = query_params.get("verifier_token", [""])[0].strip()
+
+    step = 1
+    if isinstance(data, dict) and data.get("step"):
+        try: step = int(data.get("step"))
+        except Exception: step = 1
+    elif query_params.get("step"):
+        try: step = int(query_params.get("step", ["1"])[0])
+        except Exception: step = 1
+
+    return token, old_email, new_email, otp, identity_token, verifier_token, step
+
 import base64
 
 PLATFORM_MAP = {
@@ -642,6 +914,39 @@ class ProxyHandler(BaseHTTPRequestHandler):
             self.send_json(result)
             return
 
+        # Direct Garena Change Bind / Fake Mail Changer Endpoints (No API Key Required)
+        if (
+            parsed.path.startswith("/api/bind/change") or
+            parsed.path.startswith("/api/proxy/bind/change") or
+            parsed.path in [
+                "/api/bind/send_otp", "/api/proxy/bind:send_otp", "/game/account_security/bind:send_otp",
+                "/api/bind/verify_identity", "/api/proxy/bind:verify_identity", "/game/account_security/bind:verify_identity",
+                "/api/bind/verify_otp", "/api/proxy/bind:verify_otp", "/game/account_security/bind:verify_otp",
+                "/api/bind/create_rebind_request", "/api/proxy/bind:create_rebind_request", "/game/account_security/bind:create_rebind_request"
+            ]
+        ):
+            token, old_email, new_email, otp, identity_token, verifier_token, step = extract_changebind_params({}, query_params)
+            if not token:
+                self.send_json({"error": "access_token required"}, status=400)
+                return
+            if "/step1" in parsed.path: step = 1
+            elif "/step2" in parsed.path or "verify_identity" in parsed.path: step = 2
+            elif "/step3" in parsed.path: step = 3
+            elif "/step4" in parsed.path or "verify_otp" in parsed.path: step = 4
+            elif "/step5" in parsed.path or "create_rebind_request" in parsed.path: step = 5
+
+            result = execute_bind_mail_change_step(
+                step=step,
+                access_token=token,
+                old_email=old_email,
+                new_email=new_email,
+                otp=otp,
+                identity_token=identity_token,
+                verifier_token=verifier_token
+            )
+            self.send_json(result)
+            return
+
         # Upstream proxy endpoint
         if parsed.path.startswith("/api/proxy"):
             self.handle_proxy("GET")
@@ -699,6 +1004,41 @@ class ProxyHandler(BaseHTTPRequestHandler):
                 self.send_json({"error": "access_token required"}, status=400)
                 return
             result = cancel_bind_request(token)
+            self.send_json(result)
+            return
+
+        # Direct Garena Change Bind / Fake Mail Changer Endpoints (No API Key Required)
+        if (
+            parsed.path.startswith("/api/bind/change") or
+            parsed.path.startswith("/api/proxy/bind/change") or
+            parsed.path in [
+                "/api/bind/send_otp", "/api/proxy/bind:send_otp", "/game/account_security/bind:send_otp",
+                "/api/bind/verify_identity", "/api/proxy/bind:verify_identity", "/game/account_security/bind:verify_identity",
+                "/api/bind/verify_otp", "/api/proxy/bind:verify_otp", "/game/account_security/bind:verify_otp",
+                "/api/bind/create_rebind_request", "/api/proxy/bind:create_rebind_request", "/game/account_security/bind:create_rebind_request"
+            ]
+        ):
+            data = self._read_body_json()
+            query_params = urllib.parse.parse_qs(parsed.query)
+            token, old_email, new_email, otp, identity_token, verifier_token, step = extract_changebind_params(data, query_params)
+            if not token:
+                self.send_json({"error": "access_token required"}, status=400)
+                return
+            if "/step1" in parsed.path: step = 1
+            elif "/step2" in parsed.path or "verify_identity" in parsed.path: step = 2
+            elif "/step3" in parsed.path: step = 3
+            elif "/step4" in parsed.path or "verify_otp" in parsed.path: step = 4
+            elif "/step5" in parsed.path or "create_rebind_request" in parsed.path: step = 5
+
+            result = execute_bind_mail_change_step(
+                step=step,
+                access_token=token,
+                old_email=old_email,
+                new_email=new_email,
+                otp=otp,
+                identity_token=identity_token,
+                verifier_token=verifier_token
+            )
             self.send_json(result)
             return
 
@@ -1130,6 +1470,47 @@ class ProxyHandler(BaseHTTPRequestHandler):
                 return
 
             result = cancel_bind_request(token)
+            self.send_json(result)
+            return
+
+        # Direct Garena Change Bind Execution (Zero API Key Requirement)
+        if (
+            endpoint.startswith("/bind/changebind") or
+            endpoint.startswith("/bind/change") or
+            endpoint in [
+                "/bind:send_otp", "/game/account_security/bind:send_otp",
+                "/bind:verify_identity", "/game/account_security/bind:verify_identity",
+                "/bind:verify_otp", "/game/account_security/bind:verify_otp",
+                "/bind:create_rebind_request", "/game/account_security/bind:create_rebind_request"
+            ]
+        ):
+            bdata = {}
+            if method == "POST":
+                content_length = int(self.headers.get("Content-Length", 0))
+                if content_length > 0:
+                    try:
+                        bdata = json.loads(self.rfile.read(content_length).decode('utf-8'))
+                    except Exception:
+                        pass
+            token, old_email, new_email, otp, identity_token, verifier_token, step = extract_changebind_params(bdata, query_params)
+            if not token:
+                self.send_json({"error": "access_token required"}, status=400)
+                return
+            if "/step1" in endpoint: step = 1
+            elif "/step2" in endpoint or "verify_identity" in endpoint: step = 2
+            elif "/step3" in endpoint: step = 3
+            elif "/step4" in endpoint or "verify_otp" in endpoint: step = 4
+            elif "/step5" in endpoint or "create_rebind_request" in endpoint: step = 5
+
+            result = execute_bind_mail_change_step(
+                step=step,
+                access_token=token,
+                old_email=old_email,
+                new_email=new_email,
+                otp=otp,
+                identity_token=identity_token,
+                verifier_token=verifier_token
+            )
             self.send_json(result)
             return
 
