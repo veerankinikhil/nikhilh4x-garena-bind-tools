@@ -261,12 +261,12 @@ class ProxyHandler(BaseHTTPRequestHandler):
                 return
 
             # Determine cost and service name exactly as specified
-            if service_id in ["recovery", "account_unsubscribe_recovery", "unsubscribe_recovery"]:
+            if service_id in ["recovery", "account_unsubscribe_recovery", "unsubscribe_recovery", "double_unsubscribe"]:
                 price = 49
-                service_name = "Account Unsubscribe Recovery"
-            elif service_id in ["unban", "special_unban", "special_unban_service"]:
+                service_name = "Double Unsubscribe"
+            elif service_id in ["unban", "special_unban", "special_unban_service", "unban_services"]:
                 price = 45
-                service_name = "Special Unban service Freefire india server only"
+                service_name = "Unban Services"
             else:
                 price = int(data.get("price", 45))
                 service_name = data.get("service_name", "Free Fire VIP Security Service")

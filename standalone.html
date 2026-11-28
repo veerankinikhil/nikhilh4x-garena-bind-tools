@@ -404,28 +404,16 @@
       z-index: 1;
     }
 
-    /* 3D Frame & Canvas */
-    #hero-3d-box {
+    /* 3D Cyber Matrix Background Canvas */
+    #threejs-canvas {
       position: absolute;
       top: 0;
       left: 0;
       width: 100%;
       height: 100%;
-      z-index: 1;
-      overflow: hidden;
-      pointer-events: auto;
-    }
-
-    #threejs-canvas {
-      width: 100%;
-      height: 100%;
       display: block;
-      cursor: grab;
-      touch-action: pan-y;
-    }
-
-    #threejs-canvas:active {
-      cursor: grabbing;
+      z-index: 0;
+      pointer-events: none;
     }
 
     .hero-content {
@@ -598,6 +586,56 @@
       border-color: var(--cyber-cyan);
       box-shadow: var(--laser-cyan-glow);
       transform: translateY(-2px);
+    }
+
+    .btn-cyber-purple {
+      background: linear-gradient(135deg, rgba(168, 85, 247, 0.95), rgba(121, 40, 202, 0.95));
+      color: #fff;
+      font-size: 0.95rem;
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 800;
+      letter-spacing: 1px;
+      padding: 0.95rem 1.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid #c084fc;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      box-shadow: 0 0 25px rgba(168, 85, 247, 0.45);
+      transition: all 0.25s var(--ease-tactical);
+      text-transform: uppercase;
+    }
+    .btn-cyber-purple:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 40px rgba(168, 85, 247, 0.7);
+      background: linear-gradient(135deg, #c084fc, #9333ea);
+    }
+
+    .btn-cyber-amber {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.95), rgba(217, 119, 6, 0.95));
+      color: #010307;
+      font-size: 0.95rem;
+      font-family: 'Chakra Petch', sans-serif;
+      font-weight: 800;
+      letter-spacing: 1px;
+      padding: 0.95rem 1.85rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid #fbbf24;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      box-shadow: 0 0 25px rgba(245, 158, 11, 0.45);
+      transition: all 0.25s var(--ease-tactical);
+      text-transform: uppercase;
+    }
+    .btn-cyber-amber:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 40px rgba(245, 158, 11, 0.7);
+      background: linear-gradient(135deg, #fbbf24, #f59e0b);
     }
 
     /* Live Telemetry Banner */
@@ -1633,39 +1671,21 @@
       .hero-left > .hero-subtitle { order: 3; font-size: 0.95rem; justify-content: center; }
       .hero-left > .hero-desc { order: 4; font-size: 0.95rem; margin-bottom: 0.75rem; }
       
-      #hero-3d-box {
-        position: relative !important;
+      .hero-left > .hero-buttons {
         order: 5;
+        justify-content: center;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.65rem;
         width: 100%;
-        height: 290px;
-        margin: 0.75rem 0 1.25rem 0;
-        border-radius: var(--radius-md);
-        border: 1px solid rgba(0, 242, 254, 0.4);
-        background: radial-gradient(circle at 50% 50%, rgba(0, 242, 254, 0.12) 0%, rgba(2, 6, 16, 0.96) 80%);
-        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.9), inset 0 1px 0 rgba(0, 242, 254, 0.3);
-        overflow: hidden;
-        z-index: 2;
       }
-
-      #hero-3d-box::before {
-        content: '✦ 3D CYBER THREAT RADAR // ASIA-PACIFIC';
-        position: absolute;
-        top: 8px;
-        left: 12px;
-        font-family: 'JetBrains Mono', monospace;
-        font-size: 0.65rem;
-        color: var(--cyber-cyan);
-        letter-spacing: 1px;
-        z-index: 5;
-        background: rgba(4, 9, 22, 0.75);
-        padding: 2px 8px;
-        border-radius: var(--radius-sm);
-        border: 1px solid rgba(0, 242, 254, 0.25);
+      .hero-left > .hero-buttons button {
+        padding: 0.8rem 0.65rem;
+        font-size: 0.82rem;
+        justify-content: center;
       }
-
-      .hero-left > .hero-buttons { order: 6; justify-content: center; }
-      .hero-left > .hero-telemetry-banner { order: 7; grid-template-columns: repeat(2, 1fr) !important; }
-      .hero-right { order: 8; width: 100%; justify-content: center; margin: 0 auto; }
+      .hero-left > .hero-telemetry-banner { order: 6; grid-template-columns: repeat(2, 1fr) !important; margin-top: 1.5rem; }
+      .hero-right { order: 7; width: 100%; justify-content: center; margin: 1rem auto 0 auto; }
       .tools-grid { grid-template-columns: 1fr; }
     }
 
@@ -1821,13 +1841,6 @@
         padding: 0 0.35rem;
       }
 
-      /* 3D Frame on Mobile */
-      #hero-3d-box {
-        height: 270px !important;
-        margin: 0.5rem 0 1rem 0 !important;
-        border-radius: var(--radius-sm);
-      }
-
       /* Hero Buttons */
       .hero-left > .hero-buttons {
         display: grid;
@@ -1835,11 +1848,8 @@
         gap: 0.5rem;
         width: 100%;
       }
-      .hero-left > .hero-buttons button:last-child {
-        grid-column: span 2;
-      }
-      .btn-cyber-primary, .btn-cyber-secondary {
-        padding: 0.7rem 0.75rem;
+      .btn-cyber-primary, .btn-cyber-secondary, .btn-cyber-purple, .btn-cyber-amber {
+        padding: 0.75rem 0.5rem;
         font-size: 0.78rem;
         justify-content: center;
         text-align: center;
@@ -2033,11 +2043,14 @@
 
   <!-- 3. HERO SECTION (3D CYBER SECURITY MATRIX) -->
   <section class="hero-container" id="hero">
+    <!-- Interactive 3D Cyber Horizon Matrix Grid Background -->
+    <canvas id="threejs-canvas"></canvas>
+
     <div class="hero-content">
       <div class="hero-left">
         <div class="telemetry-row">
           <div class="telemetry-tag"><span class="live-dot"></span> SYSTEM: OPERATIONAL</div>
-          <div class="telemetry-tag">SECURITY CLEARANCE: VIP</div>
+          <div class="telemetry-tag">DEFCON 1</div>
           <div class="telemetry-tag">CIPHER: AES-256-GCM</div>
         </div>
 
@@ -2049,23 +2062,19 @@
           Military-grade Free Fire security algorithms. High-speed Garena SSO API execution, anti-cheat appeal forensics, and uncompromised account integrity protection.
         </p>
 
-        <!-- Interactive 3D Cyber Threat Radar Matrix -->
-        <div id="hero-3d-box">
-          <canvas id="threejs-canvas"></canvas>
-          <div class="hero-3d-hint">
-            <span>✦ DRAG TO ROTATE &bull; CLICK/TAP TO INJECT PULSE</span>
-          </div>
-        </div>
-
+        <!-- Direct Instant-Action Security Buttons (No scroll needed) -->
         <div class="hero-buttons">
-          <button class="btn-cyber-primary" onclick="scrollToSection('services')">
-            🚀 Launch Security Modules
+          <button class="btn-cyber-purple" onclick="openServiceModal('recovery')">
+            🛡️ Double Unsubscribe · 49c
           </button>
-          <button class="btn-cyber-secondary" onclick="openWalletModal()">
-            💎 Diamond Wallet &bull; <span id="heroCreditsSpan">20</span> Credits
+          <button class="btn-cyber-amber" onclick="openServiceModal('unban')">
+            ⚡ Unban Services · 45c
           </button>
           <button class="btn-cyber-secondary" onclick="switchMainView('tools')">
             🛠️ Bind Tools Engine
+          </button>
+          <button class="btn-cyber-secondary" onclick="openWalletModal()">
+            💎 Diamond Wallet · <span id="heroCreditsSpan">20</span>c
           </button>
         </div>
 
@@ -2135,17 +2144,17 @@
 
       <div class="services-grid">
         
-        <!-- MODULE 1: ACCOUNT UNSUBSCRIBE RECOVERY -->
+        <!-- MODULE 1: DOUBLE UNSUBSCRIBE -->
         <div class="cyber-card-3d" onclick="openServiceModal('recovery')">
           <div class="card-top">
             <div class="card-telemetry-tag">
-              <span>[ MODULE_SEC_01 ]</span>
+              <span>[ MODULE_SEC_01 // MULTI-PLATFORM REVERSAL ]</span>
               <span class="card-badge badge-purple">49 CREDITS</span>
             </div>
             <div class="card-icon-hex">🛡️</div>
-            <h3 class="card-title">Account Unsubscribe Recovery</h3>
+            <h3 class="card-title">DOUBLE UNSUBSCRIBE</h3>
             <p class="card-desc">
-              Specialized Garena Free Fire account unsubscribe cancellation and unlinked platform restoration workflow.
+              Specialized Free Fire double unsubscribe cancellation, platform unlink reversal and account restoration workflow.
             </p>
             <ul class="card-specs-list">
               <li>UID & Prime Level Biometric Check</li>
@@ -2156,22 +2165,22 @@
           </div>
           <div class="card-bottom">
             <button class="btn-card-action btn-card-cyan">
-              Execute Module · 49 Credits
+              Submit Double Unsubscribe · 49 Credits
             </button>
           </div>
         </div>
 
-        <!-- MODULE 2: SPECIAL UNBAN (INDIA SERVER ONLY) -->
+        <!-- MODULE 2: UNBAN SERVICES -->
         <div class="cyber-card-3d" onclick="openServiceModal('unban')">
           <div class="card-top">
             <div class="card-telemetry-tag">
-              <span>[ MODULE_SEC_02 ]</span>
+              <span>[ MODULE_SEC_02 // INDIA SERVER ONLY ]</span>
               <span class="card-badge badge-amber">⚡ 45 CREDITS</span>
             </div>
             <div class="card-icon-hex">⚡</div>
-            <h3 class="card-title">Special Unban service Freefire india server only</h3>
+            <h3 class="card-title">UNBAN SERVICES</h3>
             <p class="card-desc">
-              Dedicated India server anti-cheat appeal submission and screenshot forensics review.
+              Dedicated India server anti-cheat ban appeal submission, hardware forensics review and account restoration.
             </p>
             <ul class="card-specs-list">
               <li>India Server (IND) Region Lock</li>
@@ -2182,7 +2191,7 @@
           </div>
           <div class="card-bottom">
             <button class="btn-card-action btn-card-amber">
-              Execute Appeal · 45 Credits
+              Submit Unban Request · 45 Credits
             </button>
           </div>
         </div>
@@ -2492,8 +2501,8 @@
     <div class="modal-container">
       <div class="modal-header">
         <div class="modal-header-left">
-          <div class="modal-title">Account Unsubscribe Recovery</div>
-          <div class="modal-subtitle">Service 1 · 49 Credits Deduction</div>
+          <div class="modal-title">DOUBLE UNSUBSCRIBE</div>
+          <div class="modal-subtitle">Double Unsubscribe Recovery Protocol · 49 Credits</div>
         </div>
         <button class="btn-modal-close" onclick="closeModals()">✕</button>
       </div>
@@ -2601,8 +2610,8 @@
     <div class="modal-container">
       <div class="modal-header">
         <div class="modal-header-left">
-          <div class="modal-title">Special Unban service Freefire india server only</div>
-          <div class="modal-subtitle">⚡ 45 Credits · Trusted Appeal Workflow</div>
+          <div class="modal-title">UNBAN SERVICES</div>
+          <div class="modal-subtitle">Special Unban Service Free Fire India Server Only · ⚡ 45 Credits</div>
         </div>
         <button class="btn-modal-close" onclick="closeModals()">✕</button>
       </div>
@@ -3005,262 +3014,107 @@
       }, 750);
     });
 
-    // --- 3. HIGH-CAPABILITY THREE.JS CYBER THREAT NETWORK & HACKING MATRIX ---
+    // --- 3. HIGH-CAPABILITY THREE.JS CYBER HORIZON MATRIX & CRYPTOGRAPHIC CORE ---
     let scene, camera, renderer;
-    let cyberGlobeGroup;
-    let globeWireMesh, globePointsMesh, radarSweepMesh, hexRingMesh, outerRingMesh;
-    let serverNodes = [];
-    let packetSplines = [];
+    let cyberTerrainMesh, coreGroup, outerDiamondMesh, innerDiamondMesh, coreRingMesh;
     let matrixRainMesh, rainPositions, rainSpeeds;
-    let targetingReticle;
     let shockwaveRing;
     let lightCyan, lightGreen, lightViolet;
 
-    // Interactive Drag & Momentum Physics State
+    // Interactive Parallax & Momentum State
     let isDragging = false;
     let prevMousePos = { x: 0, y: 0 };
     let dragVelocity = { x: 0, y: 0 };
     let targetParallax = { x: 0, y: 0 };
     let currentParallax = { x: 0, y: 0 };
-    let packetSpeedMultiplier = 1.0;
-
-    // Spherical Coordinate Converter (Lat/Lon -> 3D Vector on Sphere)
-    function latLonToVector3(lat, lon, radius) {
-      const phi = (90 - lat) * (Math.PI / 180);
-      const theta = (lon + 180) * (Math.PI / 180);
-      return new THREE.Vector3(
-        -(radius * Math.sin(phi) * Math.cos(theta)),
-        radius * Math.cos(phi),
-        radius * Math.sin(phi) * Math.sin(theta)
-      );
-    }
 
     function initCyberMatrix3D() {
-      const container = document.getElementById('hero-3d-box') || document.getElementById('hero');
+      const container = document.getElementById('hero');
       const canvas = document.getElementById('threejs-canvas');
-      if (!canvas || !window.THREE) return;
+      if (!canvas || !window.THREE || !container) return;
 
       const isMobile = window.innerWidth < 1024;
       const width = container.clientWidth || window.innerWidth;
-      const height = container.clientHeight || (isMobile ? 290 : 800);
+      const height = container.clientHeight || (isMobile ? 500 : 700);
 
       scene = new THREE.Scene();
-      camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 1000);
-      if (isMobile) {
-        camera.position.set(0, 0, 21);
-      } else {
-        camera.position.set(0, 1.2, 26);
-      }
+      camera = new THREE.PerspectiveCamera(50, width / height, 0.1, 1000);
+      camera.position.set(0, 3.5, 24);
 
       renderer = new THREE.WebGLRenderer({ canvas: canvas, alpha: true, antialias: true });
       renderer.setSize(width, height);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-      // 1. Tactical Studio Lighting
-      const ambientLight = new THREE.AmbientLight(0x051525, 3.5);
+      // 1. Studio Cybersecurity Lighting
+      const ambientLight = new THREE.AmbientLight(0x060f1f, 3.5);
       scene.add(ambientLight);
 
-      lightCyan = new THREE.PointLight(0x00f2fe, 5.5, 75);
+      lightCyan = new THREE.PointLight(0x00f2fe, 5.0, 70);
+      lightCyan.position.set(-8, 6, 12);
       scene.add(lightCyan);
 
-      lightGreen = new THREE.PointLight(0x00ff66, 4.8, 65);
+      lightGreen = new THREE.PointLight(0x00ff66, 4.5, 65);
+      lightGreen.position.set(8, -4, 10);
       scene.add(lightGreen);
 
       lightViolet = new THREE.PointLight(0x9d4edd, 4.0, 60);
+      lightViolet.position.set(0, 8, 8);
       scene.add(lightViolet);
 
-      // 2. Cyber Threat Globe Group
-      cyberGlobeGroup = new THREE.Group();
-      cyberGlobeGroup.position.set(isMobile ? 0 : 5.8, isMobile ? 0 : 0.8, 0);
-      scene.add(cyberGlobeGroup);
-
-      const GLOBE_RADIUS = 5.2;
-
-      // Holographic Digital Globe Latitude / Longitude Wireframe
-      const globeGeo = new THREE.SphereGeometry(GLOBE_RADIUS, 28, 20);
-      const globeMat = new THREE.MeshBasicMaterial({
+      // 2. 3D Perspective Undulating Cyber Terrain Grid
+      const gridGeo = new THREE.PlaneGeometry(130, 130, 38, 38);
+      gridGeo.rotateX(-Math.PI / 2.3);
+      const gridMat = new THREE.MeshBasicMaterial({
         color: 0x00f2fe,
         wireframe: true,
         transparent: true,
-        opacity: 0.13
-      });
-      globeWireMesh = new THREE.Mesh(globeGeo, globeMat);
-      cyberGlobeGroup.add(globeWireMesh);
-
-      // Procedural Continental Cyber Data Mesh (Point Cloud)
-      const nodeCount = 1600;
-      const nodePos = new Float32Array(nodeCount * 3);
-      const nodeCol = new Float32Array(nodeCount * 3);
-      const cGreen = new THREE.Color(0x00ff66);
-      const cCyan = new THREE.Color(0x00f2fe);
-      const cBlue = new THREE.Color(0x38bdf8);
-
-      for (let i = 0; i < nodeCount; i++) {
-        const u = Math.random();
-        const v = Math.random();
-        const theta = u * 2.0 * Math.PI;
-        const phi = Math.acos(2.0 * v - 1.0);
-        const r = GLOBE_RADIUS + (Math.random() - 0.5) * 0.18;
-
-        const x = r * Math.sin(phi) * Math.cos(theta);
-        const y = r * Math.sin(phi) * Math.sin(theta);
-        const z = r * Math.cos(phi);
-
-        nodePos[i * 3] = x;
-        nodePos[i * 3 + 1] = y;
-        nodePos[i * 3 + 2] = z;
-
-        const rnd = Math.random();
-        const col = rnd < 0.6 ? cCyan : (rnd < 0.85 ? cGreen : cBlue);
-        nodeCol[i * 3] = col.r;
-        nodeCol[i * 3 + 1] = col.g;
-        nodeCol[i * 3 + 2] = col.b;
-      }
-
-      const pointsGeo = new THREE.BufferGeometry();
-      pointsGeo.setAttribute('position', new THREE.BufferAttribute(nodePos, 3));
-      pointsGeo.setAttribute('color', new THREE.BufferAttribute(nodeCol, 3));
-
-      const pointsMat = new THREE.PointsMaterial({
-        size: 0.14,
-        vertexColors: true,
-        transparent: true,
-        opacity: 0.88,
+        opacity: 0.18,
         blending: THREE.AdditiveBlending
       });
-      globePointsMesh = new THREE.Points(pointsGeo, pointsMat);
-      cyberGlobeGroup.add(globePointsMesh);
+      cyberTerrainMesh = new THREE.Mesh(gridGeo, gridMat);
+      cyberTerrainMesh.position.set(0, -6.5, -10);
+      scene.add(cyberTerrainMesh);
 
-      // 3. Targeted Global Server Breach Nodes
-      const serverLocations = [
-        { name: 'Mumbai [FF-IND]', lat: 19.07, lon: 72.87, color: 0x00ff66 },
-        { name: 'Singapore [GARENA-SG]', lat: 1.35, lon: 103.82, color: 0x00ff66 },
-        { name: 'Tokyo [EAST-ASIA]', lat: 35.68, lon: 139.65, color: 0x00f2fe },
-        { name: 'Frankfurt [EU-CLUSTER]', lat: 50.11, lon: 8.68, color: 0x38bdf8 },
-        { name: 'Silicon Valley [US-WEST]', lat: 37.77, lon: -122.42, color: 0x00f2fe },
-        { name: 'São Paulo [LATAM-BR]', lat: -23.55, lon: -46.63, color: 0xa855f7 }
-      ];
+      // 3. Floating 3D Cryptographic Core (Faceted Cyber Diamond)
+      coreGroup = new THREE.Group();
+      coreGroup.position.set(isMobile ? 0 : 7.2, isMobile ? 1.5 : 1.2, 0);
 
-      const hubVectors = [];
-      serverLocations.forEach(srv => {
-        const vec = latLonToVector3(srv.lat, srv.lon, GLOBE_RADIUS);
-        hubVectors.push({ vec, color: srv.color, name: srv.name });
-
-        // Glowing server node anchor
-        const beaconGeo = new THREE.SphereGeometry(0.22, 16, 16);
-        const beaconMat = new THREE.MeshBasicMaterial({
-          color: srv.color,
-          transparent: true,
-          opacity: 0.95
-        });
-        const beacon = new THREE.Mesh(beaconGeo, beaconMat);
-        beacon.position.copy(vec);
-        cyberGlobeGroup.add(beacon);
-
-        // Pulsing radar ping ring
-        const ringGeo = new THREE.RingGeometry(0.28, 0.38, 32);
-        const ringMat = new THREE.MeshBasicMaterial({
-          color: srv.color,
-          side: THREE.DoubleSide,
-          transparent: true,
-          opacity: 0.75
-        });
-        const ring = new THREE.Mesh(ringGeo, ringMat);
-        ring.position.copy(vec);
-        ring.lookAt(0, 0, 0);
-        cyberGlobeGroup.add(ring);
-
-        serverNodes.push({ mesh: beacon, ring: ring, baseScale: 1.0 });
-      });
-
-      // 4. Curved 3D Cyber Attack Vector Arcs & Streaming Exploit Packets
-      const attackConnections = [
-        [0, 1], // Mumbai <-> Singapore
-        [1, 2], // Singapore <-> Tokyo
-        [1, 3], // Singapore <-> Frankfurt
-        [0, 3], // Mumbai <-> Frankfurt
-        [3, 4], // Frankfurt <-> US-West
-        [4, 5]  // US-West <-> São Paulo
-      ];
-
-      attackConnections.forEach(conn => {
-        const vA = hubVectors[conn[0]].vec;
-        const vB = hubVectors[conn[1]].vec;
-
-        // Compute parabolic arc midpoint elevated above sphere
-        const vMid = new THREE.Vector3().addVectors(vA, vB).multiplyScalar(0.5);
-        const distance = vA.distanceTo(vB);
-        vMid.normalize().multiplyScalar(GLOBE_RADIUS + distance * 0.28);
-
-        const curve = new THREE.QuadraticBezierCurve3(vA, vMid, vB);
-        const curvePoints = curve.getPoints(45);
-        const curveGeo = new THREE.BufferGeometry().setFromPoints(curvePoints);
-        const curveMat = new THREE.LineBasicMaterial({
-          color: 0x00f2fe,
-          transparent: true,
-          opacity: 0.4
-        });
-        const curveLine = new THREE.Line(curveGeo, curveMat);
-        cyberGlobeGroup.add(curveLine);
-
-        // Streaming packet particles along this arc
-        for (let p = 0; p < 2; p++) {
-          const packetGeo = new THREE.OctahedronGeometry(0.16, 0);
-          const packetMat = new THREE.MeshBasicMaterial({
-            color: p === 0 ? 0x00ff66 : 0x00f2fe,
-            transparent: true,
-            opacity: 0.95
-          });
-          const packetMesh = new THREE.Mesh(packetGeo, packetMat);
-          cyberGlobeGroup.add(packetMesh);
-
-          packetSplines.push({
-            curve: curve,
-            mesh: packetMesh,
-            progress: Math.random(),
-            speed: 0.007 + Math.random() * 0.005
-          });
-        }
-      });
-
-      // 5. Active Military Radar Sweep Sector (360° Threat Scan)
-      const radarGeo = new THREE.RingGeometry(0.1, 8.4, 32, 1, 0, Math.PI / 3.4);
-      const radarMat = new THREE.MeshBasicMaterial({
-        color: 0x00ff66,
-        side: THREE.DoubleSide,
-        transparent: true,
-        opacity: 0.12,
-        blending: THREE.AdditiveBlending
-      });
-      radarSweepMesh = new THREE.Mesh(radarGeo, radarMat);
-      radarSweepMesh.rotation.x = Math.PI / 2.3;
-      cyberGlobeGroup.add(radarSweepMesh);
-
-      // 6. Concentric Hex Cipher & Targeting HUD Rings
-      const ring1Geo = new THREE.RingGeometry(7.4, 7.55, 64);
-      const ring1Mat = new THREE.MeshBasicMaterial({
+      // Outer Faceted Crystal Diamond
+      const outerGeo = new THREE.OctahedronGeometry(2.5, 0);
+      const outerMat = new THREE.MeshBasicMaterial({
         color: 0x00f2fe,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.7
+      });
+      outerDiamondMesh = new THREE.Mesh(outerGeo, outerMat);
+      coreGroup.add(outerDiamondMesh);
+
+      // Inner Glowing Hologram Core
+      const innerGeo = new THREE.OctahedronGeometry(1.6, 0);
+      const innerMat = new THREE.MeshBasicMaterial({
+        color: 0x9d4edd,
+        transparent: true,
+        opacity: 0.45,
+        blending: THREE.AdditiveBlending
+      });
+      innerDiamondMesh = new THREE.Mesh(innerGeo, innerMat);
+      coreGroup.add(innerDiamondMesh);
+
+      // Concentric Cyber Targeting Ring
+      const ringGeo = new THREE.RingGeometry(3.4, 3.52, 48);
+      const ringMat = new THREE.MeshBasicMaterial({
+        color: 0x00ff66,
         side: THREE.DoubleSide,
         transparent: true,
         opacity: 0.45
       });
-      hexRingMesh = new THREE.Mesh(ring1Geo, ring1Mat);
-      hexRingMesh.rotation.x = Math.PI / 2.5;
-      cyberGlobeGroup.add(hexRingMesh);
+      coreRingMesh = new THREE.Mesh(ringGeo, ringMat);
+      coreRingMesh.rotation.x = Math.PI / 3;
+      coreGroup.add(coreRingMesh);
 
-      const ring2Geo = new THREE.RingGeometry(8.8, 8.92, 48);
-      const ring2Mat = new THREE.MeshBasicMaterial({
-        color: 0x9d4edd,
-        side: THREE.DoubleSide,
-        transparent: true,
-        opacity: 0.35
-      });
-      outerRingMesh = new THREE.Mesh(ring2Geo, ring2Mat);
-      outerRingMesh.rotation.y = Math.PI / 3.2;
-      cyberGlobeGroup.add(outerRingMesh);
-
-      // 7. Shockwave Exploit Pulse Ring (Expands on Click)
-      const shockGeo = new THREE.RingGeometry(0.1, 0.45, 64);
+      // Exploit Shockwave Ring
+      const shockGeo = new THREE.RingGeometry(0.1, 0.45, 48);
       const shockMat = new THREE.MeshBasicMaterial({
         color: 0x00ff66,
         side: THREE.DoubleSide,
@@ -3270,23 +3124,24 @@
       });
       shockwaveRing = new THREE.Mesh(shockGeo, shockMat);
       shockwaveRing.rotation.x = Math.PI / 2;
-      cyberGlobeGroup.add(shockwaveRing);
+      coreGroup.add(shockwaveRing);
 
-      // 8. Volumetric 3D Matrix Data Rain
-      const rainCount = 550;
+      scene.add(coreGroup);
+
+      // 4. Volumetric 3D Matrix Data Rain
+      const rainCount = 450;
       rainPositions = new Float32Array(rainCount * 3);
       rainSpeeds = new Float32Array(rainCount);
       const rainCol = new Float32Array(rainCount * 3);
 
       for (let i = 0; i < rainCount; i++) {
-        rainPositions[i * 3] = (Math.random() - 0.5) * 60;
+        rainPositions[i * 3] = (Math.random() - 0.5) * 70;
         rainPositions[i * 3 + 1] = (Math.random() - 0.5) * 45;
         rainPositions[i * 3 + 2] = (Math.random() - 0.5) * 35;
+        rainSpeeds[i] = 0.12 + Math.random() * 0.22;
 
-        rainSpeeds[i] = 0.15 + Math.random() * 0.25;
-
-        const isGreen = Math.random() < 0.7;
-        rainCol[i * 3] = isGreen ? 0.0 : 0.0;
+        const isGreen = Math.random() < 0.65;
+        rainCol[i * 3] = 0.0;
         rainCol[i * 3 + 1] = isGreen ? 1.0 : 0.95;
         rainCol[i * 3 + 2] = isGreen ? 0.4 : 1.0;
       }
@@ -3299,35 +3154,11 @@
         size: 0.18,
         vertexColors: true,
         transparent: true,
-        opacity: 0.7,
+        opacity: 0.75,
         blending: THREE.AdditiveBlending
       });
       matrixRainMesh = new THREE.Points(rainGeo, rainMat);
       scene.add(matrixRainMesh);
-
-      // 9. Interactive 3D Targeting Bracket Reticle
-      const reticleGeo = new THREE.BufferGeometry();
-      const retLines = new Float32Array([
-        -0.8, 0.5, 0,  -0.8, 0.8, 0,
-        -0.8, 0.8, 0,  -0.5, 0.8, 0,
-         0.5, 0.8, 0,   0.8, 0.8, 0,
-         0.8, 0.8, 0,   0.8, 0.5, 0,
-         0.8, -0.5, 0,  0.8, -0.8, 0,
-         0.8, -0.8, 0,  0.5, -0.8, 0,
-        -0.5, -0.8, 0, -0.8, -0.8, 0,
-        -0.8, -0.8, 0, -0.8, -0.5, 0,
-        -0.25, 0, 0,    0.25, 0, 0,
-         0, -0.25, 0,   0, 0.25, 0
-      ]);
-      reticleGeo.setAttribute('position', new THREE.BufferAttribute(retLines, 3));
-      const reticleMat = new THREE.LineBasicMaterial({
-        color: 0x00ff66,
-        transparent: true,
-        opacity: 0.85
-      });
-      targetingReticle = new THREE.LineSegments(reticleGeo, reticleMat);
-      targetingReticle.position.set(0, 0, 12);
-      scene.add(targetingReticle);
 
       // --- MOUSE & TOUCH MOMENTUM DRAG PHYSICS ---
       canvas.addEventListener('pointerdown', (e) => {
@@ -3376,17 +3207,12 @@
       window.addEventListener('resize', () => {
         const isMob = window.innerWidth < 1024;
         const w = container.clientWidth || window.innerWidth;
-        const h = container.clientHeight || (isMob ? 290 : 800);
+        const h = container.clientHeight || (isMob ? 500 : 700);
         camera.aspect = w / h;
-        if (isMob) {
-          camera.position.set(0, 0, 21);
-        } else {
-          camera.position.set(0, 1.2, 26);
-        }
         camera.updateProjectionMatrix();
         renderer.setSize(w, h);
-        if (cyberGlobeGroup) {
-          cyberGlobeGroup.position.set(isMob ? 0 : 5.8, isMob ? 0 : 0.8, 0);
+        if (coreGroup) {
+          coreGroup.position.set(isMob ? 0 : 7.2, isMob ? 1.5 : 1.2, 0);
         }
       });
 
@@ -3395,27 +3221,22 @@
     }
 
     function triggerCyberEmpBurst() {
-      if (!cyberGlobeGroup) return;
-      dragVelocity.x += (Math.random() - 0.5) * 0.12;
-      dragVelocity.y += 0.08;
-      packetSpeedMultiplier = 4.0;
-
-      // Pulse lights
       if (lightCyan && lightGreen) {
-        lightCyan.intensity = 15;
-        lightGreen.intensity = 15;
+        lightCyan.intensity = 16;
+        lightGreen.intensity = 16;
         setTimeout(() => {
-          lightCyan.intensity = 5.5;
-          lightGreen.intensity = 4.8;
-          packetSpeedMultiplier = 1.0;
-        }, 400);
+          lightCyan.intensity = 5.0;
+          lightGreen.intensity = 4.5;
+        }, 350);
       }
 
-      // Animate shockwave ring
       if (shockwaveRing) {
         shockwaveRing.scale.set(0.1, 0.1, 0.1);
         shockwaveRing.material.opacity = 0.95;
       }
+
+      dragVelocity.x += (Math.random() - 0.5) * 0.18;
+      dragVelocity.y += 0.12;
 
       addHeroTerminalLine('[!] EXPLOIT INJECTION VECTOR DISCHARGED (SIGNAL BURST 100%)', 't-warn');
       showCyberToast('Exploit Pulse Injected', 'Garena SSO auth mesh intercepted.', 'success');
@@ -3460,54 +3281,40 @@
       currentParallax.x += (targetParallax.x - currentParallax.x) * 0.05;
       currentParallax.y += (targetParallax.y - currentParallax.y) * 0.05;
 
-      // Drag inertia decay & ambient rotation
-      if (!isDragging && cyberGlobeGroup) {
+      // 1. Undulating Cyber Terrain Grid Waves
+      if (cyberTerrainMesh) {
+        const pos = cyberTerrainMesh.geometry.attributes.position;
+        for (let i = 0; i < pos.count; i++) {
+          const u = pos.getX(i);
+          const v = pos.getY(i);
+          const z = Math.sin(u * 0.14 + time * 1.6) * Math.cos(v * 0.14 + time * 1.6) * 1.8;
+          pos.setZ(i, z);
+        }
+        pos.needsUpdate = true;
+      }
+
+      // 2. Floating 3D Cryptographic Core Rotation & Bobbing
+      if (coreGroup) {
         dragVelocity.x *= 0.94;
         dragVelocity.y *= 0.94;
-        cyberGlobeGroup.rotation.y += 0.006 + dragVelocity.x;
-        cyberGlobeGroup.rotation.x += 0.002 + dragVelocity.y;
+
+        coreGroup.rotation.y += 0.01 + dragVelocity.x;
+        coreGroup.rotation.x += 0.005 + dragVelocity.y;
+
+        const isMob = window.innerWidth < 1024;
+        coreGroup.position.y = (isMob ? 1.5 : 1.2) + Math.sin(time * 2.2) * 0.35;
+
+        if (outerDiamondMesh) outerDiamondMesh.rotation.z += 0.008;
+        if (innerDiamondMesh) innerDiamondMesh.rotation.y -= 0.015;
+        if (coreRingMesh) coreRingMesh.rotation.z -= 0.02;
+
+        if (shockwaveRing && shockwaveRing.material.opacity > 0.01) {
+          shockwaveRing.scale.addScalar(0.45);
+          shockwaveRing.material.opacity *= 0.92;
+        }
       }
 
-      // Floating bob
-      if (cyberGlobeGroup) {
-        cyberGlobeGroup.position.y = 0.8 + Math.sin(time * 1.4) * 0.35;
-      }
-
-      // Radar Sweep Rotation
-      if (radarSweepMesh) {
-        radarSweepMesh.rotation.z += 0.024;
-      }
-
-      // HUD Ring Counter Rotations
-      if (hexRingMesh && outerRingMesh) {
-        hexRingMesh.rotation.z += 0.012;
-        outerRingMesh.rotation.z -= 0.008;
-      }
-
-      // Shockwave Ring Decay
-      if (shockwaveRing && shockwaveRing.material.opacity > 0.01) {
-        shockwaveRing.scale.addScalar(0.4);
-        shockwaveRing.material.opacity *= 0.92;
-      }
-
-      // Server Node Pulse
-      serverNodes.forEach((node, idx) => {
-        const pulse = 1.0 + Math.sin(time * 3.5 + idx) * 0.25;
-        node.mesh.scale.set(pulse, pulse, pulse);
-        node.ring.scale.set(pulse * 1.2, pulse * 1.2, pulse * 1.2);
-      });
-
-      // Streaming Exploit Packets Along Arcs
-      packetSplines.forEach(pkt => {
-        pkt.progress += pkt.speed * packetSpeedMultiplier;
-        if (pkt.progress >= 1.0) pkt.progress = 0.0;
-        const pt = pkt.curve.getPoint(pkt.progress);
-        pkt.mesh.position.copy(pt);
-        pkt.mesh.rotation.x += 0.05;
-        pkt.mesh.rotation.y += 0.05;
-      });
-
-      // 3D Matrix Data Rain Falling Animation
+      // 3. 3D Matrix Data Rain Falling Animation
       if (matrixRainMesh && rainPositions) {
         const posAttr = matrixRainMesh.geometry.attributes.position;
         for (let i = 0; i < rainPositions.length / 3; i++) {
@@ -3518,32 +3325,9 @@
         posAttr.needsUpdate = true;
       }
 
-      // Targeting Crosshair Interpolation
-      if (targetingReticle) {
-        const targetX = currentParallax.x * 6;
-        const targetY = -currentParallax.y * 4;
-        targetingReticle.position.x += (targetX - targetingReticle.position.x) * 0.08;
-        targetingReticle.position.y += (targetY - targetingReticle.position.y) * 0.08;
-        targetingReticle.rotation.z += 0.01;
-      }
-
-      // Dynamic Lights
-      if (lightCyan && lightGreen && lightViolet && cyberGlobeGroup) {
-        lightCyan.position.set(
-          cyberGlobeGroup.position.x + Math.sin(time * 1.2) * 12,
-          Math.cos(time * 1.1) * 8,
-          Math.cos(time * 1.2) * 12
-        );
-        lightGreen.position.set(
-          cyberGlobeGroup.position.x + Math.cos(time * 1.4) * 10,
-          Math.sin(time * 1.3) * 8,
-          Math.sin(time * 1.4) * 10
-        );
-      }
-
-      // Camera Parallax
-      camera.position.x = currentParallax.x * 2.2;
-      camera.position.y = 1.2 - currentParallax.y * 1.4;
+      // Camera subtle parallax
+      camera.position.x = currentParallax.x * 2.5;
+      camera.position.y = 3.5 - currentParallax.y * 1.5;
       camera.lookAt(0, 0, 0);
 
       renderer.render(scene, camera);
@@ -3577,12 +3361,15 @@
     function switchMainView(view) {
       const homeView = document.getElementById('view-home');
       const toolsView = document.getElementById('view-tools');
+      const heroSection = document.getElementById('hero');
 
       if (view === 'tools') {
+        if (heroSection) heroSection.style.display = 'none';
         homeView.style.display = 'none';
         toolsView.style.display = 'block';
-        window.scrollTo({ top: toolsView.offsetTop - 80, behavior: 'smooth' });
+        window.scrollTo({ top: 0, behavior: 'instant' });
       } else {
+        if (heroSection) heroSection.style.display = 'block';
         homeView.style.display = 'block';
         toolsView.style.display = 'none';
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3605,12 +3392,8 @@
 
       if (tab === 'home') {
         switchMainView('home');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
       } else if (tab === 'modules') {
-        switchMainView('home');
-        setTimeout(() => {
-          scrollToSection('services');
-        }, 60);
+        scrollToSection('services');
       } else if (tab === 'tools') {
         switchMainView('tools');
       } else if (tab === 'orders') {
@@ -3622,10 +3405,12 @@
 
     function scrollToSection(id) {
       switchMainView('home');
-      const el = document.getElementById(id);
-      if (el) {
-        window.scrollTo({ top: el.offsetTop - 90, behavior: 'smooth' });
-      }
+      setTimeout(() => {
+        const el = document.getElementById(id);
+        if (el) {
+          window.scrollTo({ top: el.offsetTop - 75, behavior: 'smooth' });
+        }
+      }, 50);
     }
 
     // --- 6. MODAL CONTROLS ---
