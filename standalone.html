@@ -3442,7 +3442,10 @@
       if (savedUser) currentUser = JSON.parse(savedUser);
     } catch (e) {}
 
-    let currentWallet = { credits: 0, transactions: [] };
+    let currentWallet = { 
+      credits: (currentUser && currentUser.credits !== undefined) ? currentUser.credits : 0, 
+      transactions: (currentUser && currentUser.transactions) ? currentUser.transactions : [] 
+    };
     let currentOrders = [];
     let uploadedScreenshotBase64 = null;
     let verifiedAdminPin = null;
@@ -3646,7 +3649,13 @@
     }
 
     async function checkCurrentUserSession() {
-      // Immediately render cached currentUser from localStorage
+      // Immediately restore cached currentUser from localStorage
+      if (!currentUser) {
+        try {
+          const savedUser = localStorage.getItem('nikhilh4x_current_user');
+          if (savedUser) currentUser = JSON.parse(savedUser);
+        } catch (e) {}
+      }
       updateAuthUI();
 
       if (!authToken) {
@@ -3656,22 +3665,21 @@
         const res = await fetch(`${BASE_URL}/api/auth/me`, {
           headers: getAuthHeaders()
         });
-        if (res.status === 401) {
-          // Token is definitively invalid
-          authToken = null;
-          currentUser = null;
-          verifiedAdminPin = null;
-          sessionStorage.removeItem('nikhilh4x_admin_pin');
-          localStorage.removeItem('nikhilh4x_admin_pin');
-          localStorage.removeItem('nikhilh4x_auth_token');
-          localStorage.removeItem('nikhilh4x_current_user');
-          updateAuthUI();
-          return;
-        }
-        const json = await res.json();
-        if (json.success && json.user) {
-          currentUser = json.user;
-          localStorage.setItem('nikhilh4x_current_user', JSON.stringify(currentUser));
+        if (res.ok) {
+          const json = await res.json();
+          if (json.success && json.user) {
+            currentUser = json.user;
+            localStorage.setItem('nikhilh4x_current_user', JSON.stringify(currentUser));
+            if (currentUser.credits !== undefined) {
+              currentWallet.credits = currentUser.credits;
+              if (currentUser.transactions) currentWallet.transactions = currentUser.transactions;
+              renderWalletUI();
+            }
+            updateAuthUI();
+          }
+        } else {
+          // Never log out on refresh! Retain local session until user clicks Logout
+          console.warn('Session sync notice (retaining active local session): HTTP', res.status);
           updateAuthUI();
         }
       } catch (err) {
@@ -3739,6 +3747,8 @@
 
       initCyberMatrix3D();
       initCardTiltEffects();
+      updateAuthUI();
+      renderWalletUI();
       await checkCurrentUserSession();
       fetchWallet();
       fetchOrders();
@@ -4374,12 +4384,16 @@
         if (json.success && json.wallet) {
           currentWallet = json.wallet;
           renderWalletUI();
-        } else if (res.status === 401) {
-          currentWallet = { credits: 0, transactions: [] };
+        } else if (currentUser) {
+          currentWallet = { credits: (currentUser.credits !== undefined ? currentUser.credits : 10), transactions: currentUser.transactions || [] };
           renderWalletUI();
         }
       } catch (err) {
         console.warn('Wallet fetch fallback:', err);
+        if (currentUser) {
+          currentWallet = { credits: (currentUser.credits !== undefined ? currentUser.credits : 10), transactions: currentUser.transactions || [] };
+          renderWalletUI();
+        }
       }
     }
 

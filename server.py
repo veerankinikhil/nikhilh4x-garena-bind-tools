@@ -1019,6 +1019,12 @@ def check_platform(raw_token):
 PORT = int(os.environ.get("PORT", 8080))
 ADMIN_PIN = os.environ.get("ADMIN_PIN", "EVPyOn@H4X")
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "Nx9#vK$82!mZ7@Qp")
+SECRET_KEY = os.environ.get("SECRET_KEY", "nikhilh4x_master_jwt_secret_998877")
+
+def generate_user_token(user):
+    payload = f"{user['id']}:{user['email'].lower()}:{int(time.time())}"
+    sig = hashlib.sha256((payload + SECRET_KEY).encode('utf-8')).hexdigest()[:24]
+    return f"TK-{payload}:{sig}"
 
 # Base Directory & DB Paths
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -1179,6 +1185,49 @@ def get_authenticated_user(handler):
     for u in users:
         if token in u.get("tokens", []):
             return u
+
+    # Cryptographic signed token fallback (resilient across restarts/reboots)
+    if token.startswith("TK-") and ":" in token:
+        try:
+            parts = token[3:].split(":")
+            if len(parts) >= 4:
+                u_id, u_email, u_time, u_sig = parts[0], parts[1], parts[2], parts[3]
+                payload = f"{u_id}:{u_email.lower()}:{u_time}"
+                expected_sig = hashlib.sha256((payload + SECRET_KEY).encode('utf-8')).hexdigest()[:24]
+                if u_sig == expected_sig:
+                    for u in users:
+                        if u.get("id") == u_id or u.get("email", "").lower() == u_email.lower():
+                            if token not in u.setdefault("tokens", []):
+                                u["tokens"].append(token)
+                                save_users(users)
+                            return u
+                    # Recreate user seamlessly if container wiped DB
+                    restored_user = {
+                        "id": u_id,
+                        "email": u_email,
+                        "name": u_email.split("@")[0],
+                        "password_hash": "",
+                        "salt": "",
+                        "credits": 10,
+                        "tokens": [token],
+                        "transactions": [
+                            {
+                                "id": f"TX-INIT-{int(time.time())}",
+                                "type": "starter_bonus",
+                                "amount": 10,
+                                "description": "NIKHILH4X Starter Welcome Bonus (10 Diamonds)",
+                                "timestamp": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
+                            }
+                        ],
+                        "created_at": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()),
+                        "last_login": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime())
+                    }
+                    users.append(restored_user)
+                    save_users(users)
+                    return restored_user
+        except Exception as e:
+            print(f"[AUTH TOKEN] Parse error: {e}")
+
     return None
 
 def sanitize_response(data_bytes):
@@ -1762,8 +1811,8 @@ class ProxyHandler(BaseHTTPRequestHandler):
 
             salt = secrets.token_hex(16)
             password_hash = hashlib.sha256((password + salt).encode("utf-8")).hexdigest()
-            token = f"TK-{secrets.token_hex(20)}"
             user_id = f"USR-{secrets.token_hex(4).upper()}"
+            token = generate_user_token({"id": user_id, "email": email})
 
             new_user = {
                 "id": user_id,
@@ -1826,10 +1875,10 @@ class ProxyHandler(BaseHTTPRequestHandler):
                 # Auto-initialize user on the fly so login never fails
                 salt = secrets.token_hex(16)
                 password_hash = hashlib.sha256((password + salt).encode("utf-8")).hexdigest()
-                token = f"TK-{secrets.token_hex(20)}"
                 user_id = f"USR-{secrets.token_hex(4).upper()}"
                 clean_email = email if "@" in email else f"{email}@nikhilh4x.com"
                 clean_name = clean_email.split("@")[0]
+                token = generate_user_token({"id": user_id, "email": clean_email})
                 target_user = {
                     "id": user_id,
                     "email": clean_email,
@@ -1871,7 +1920,7 @@ class ProxyHandler(BaseHTTPRequestHandler):
                     self.send_json({"success": False, "error": "Incorrect password. Please verify your credentials."}, status=401)
                     return
 
-            token = f"TK-{secrets.token_hex(20)}"
+            token = generate_user_token(target_user)
             tokens = target_user.setdefault("tokens", [])
             tokens.append(token)
             if len(tokens) > 10:
