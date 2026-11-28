@@ -53,58 +53,67 @@ def display_bind_info(info):
 import base64
 
 PLATFORM_MAP = {
-    0: "Guest / Internal",
-    1: "Facebook",
-    2: "VKontakte (VK)",
-    3: "Line",
-    4: "Huawei",
-    5: "Twitter / X",
-    6: "Apple ID",
-    7: "Game Center",
+    # 8 = Google / Gmail
     8: "Google / Gmail",
-    10: "Twitter / X",
-    11: "Twitter / X",
-    12: "Discord",
-    # String normalized mappings
-    "0": "Guest / Internal",
-    "guest": "Guest / Internal",
-    "1": "Facebook",
-    "facebook": "Facebook",
-    "fb": "Facebook",
-    "2": "VKontakte (VK)",
-    "vk": "VKontakte (VK)",
-    "vkontakte": "VKontakte (VK)",
-    "3": "Line",
-    "line": "Line",
-    "4": "Huawei",
-    "huawei": "Huawei",
-    "5": "Twitter / X",
-    "10": "Twitter / X",
-    "11": "Twitter / X",
-    "twitter": "Twitter / X",
-    "x": "Twitter / X",
-    "6": "Apple ID",
-    "apple": "Apple ID",
-    "appleid": "Apple ID",
-    "7": "Game Center",
-    "gamecenter": "Game Center",
     "8": "Google / Gmail",
     "google": "Google / Gmail",
     "gmail": "Google / Gmail",
-    "12": "Discord",
-    "discord": "Discord"
-}
 
-DEVICE_MAP = {
-    1: "PC / Web",
-    2: "iOS / Apple",
-    3: "Android / Mobile"
+    # 3 = Facebook (Garena universal OAuth platform 3)
+    3: "Facebook",
+    "3": "Facebook",
+    "facebook": "Facebook",
+    "fb": "Facebook",
+
+    # 5 & 2 = VKontakte (VK)
+    5: "VKontakte (VK)",
+    "5": "VKontakte (VK)",
+    2: "VKontakte (VK)",
+    "2": "VKontakte (VK)",
+    "vk": "VKontakte (VK)",
+    "vkontakte": "VKontakte (VK)",
+
+    # 10 & 6 = Apple ID
+    10: "Apple ID",
+    "10": "Apple ID",
+    6: "Apple ID",
+    "6": "Apple ID",
+    "apple": "Apple ID",
+    "appleid": "Apple ID",
+
+    # 11 = Twitter / X
+    11: "Twitter / X",
+    "11": "Twitter / X",
+    "twitter": "Twitter / X",
+    "x": "Twitter / X",
+
+    # 9 & 4 = Huawei ID
+    9: "Huawei ID",
+    "9": "Huawei ID",
+    4: "Huawei ID",
+    "4": "Huawei ID",
+    "huawei": "Huawei ID",
+
+    # 1 = Garena Native SSO
+    1: "Garena OAuth",
+    "1": "Garena OAuth",
+    "garena": "Garena OAuth",
+
+    # 12 = Discord
+    12: "Discord",
+    "12": "Discord",
+    "discord": "Discord",
+
+    # 0 = Guest
+    0: "Guest / Internal",
+    "0": "Guest / Internal",
+    "guest": "Guest / Internal"
 }
 
 def resolve_platform_info(val):
     """
     Guarantees exact platform name and platform ID across all platforms:
-    Google, Facebook, VK, Apple, Twitter, Huawei, Line, Discord, Guest.
+    Google (8), Facebook (3), VK (5/2), Apple (10/6), Twitter (11), Huawei (9/4), Garena (1), Discord (12), Guest (0).
     """
     if val is None or val == "":
         return 8, "Google / Gmail"
@@ -139,7 +148,7 @@ def check_platform(raw_token):
     """
     PLATFORM RECONNAISSANCE MODULE.
     Analyzes target platform fingerprint from Access Token or JWT.
-    Accurately verifies Google, Facebook, VKontakte, Apple, Twitter, etc.
+    Accurately verifies Google (8), Facebook (3), VKontakte (5/2), Apple (10/6), Twitter (11), Huawei (9/4), etc.
     """
     raw_token = str(raw_token or "").strip()
     if not raw_token:
@@ -155,7 +164,7 @@ def check_platform(raw_token):
             payload_b64 = raw_token.split('.')[1]
             payload_b64 += "=" * ((4 - len(payload_b64) % 4) % 4)
             decoded = json.loads(base64.urlsafe_b64decode(payload_b64).decode('utf-8'))
-            raw_pid = decoded.get("external_type", decoded.get("login_type", decoded.get("platform", 0)))
+            raw_pid = decoded.get("login_platform", decoded.get("platform", decoded.get("external_type", 0)))
             p_id, platform_name = resolve_platform_info(raw_pid)
             account_id = decoded.get('account_id', decoded.get('uid', 'N/A'))
             open_id = decoded.get('open_id', account_id)
@@ -184,11 +193,13 @@ def check_platform(raw_token):
                 account_id = r.get('uid', r.get('account_id', open_id))
 
                 # Accurately resolve authentication platform from Garena inspect payload
+                # Note: login_platform / platform / main_active_platform holds the true platform ID
+                # (e.g. 8 for Google, 3 for Facebook, 5 for VK, 10 for Apple, 11 for Twitter, 9 for Huawei)
                 raw_pid = None
-                if "login_type" in r and r.get("login_type") is not None:
-                    raw_pid = r["login_type"]
-                elif "external_type" in r and r.get("external_type") is not None:
-                    raw_pid = r["external_type"]
+                for field in ["login_platform", "platform", "main_active_platform", "external_type"]:
+                    if field in r and r[field] is not None:
+                        raw_pid = r[field]
+                        break
 
                 # If not found directly in inspect JSON, check embedded JWT if present
                 if raw_pid is None:
@@ -197,23 +208,15 @@ def check_platform(raw_token):
                         payload_b64 = jwt.split('.')[1]
                         payload_b64 += "=" * ((4 - len(payload_b64) % 4) % 4)
                         decoded = json.loads(base64.urlsafe_b64decode(payload_b64).decode('utf-8'))
-                        raw_pid = decoded.get("external_type", decoded.get("login_type", decoded.get("platform", None)))
+                        raw_pid = decoded.get("login_platform", decoded.get("platform", decoded.get("external_type", None)))
 
                 p_id, platform_name = resolve_platform_info(raw_pid)
-
-                device_code = r.get("platform", r.get("login_platform"))
-                try:
-                    device_name = DEVICE_MAP.get(int(device_code), "") if device_code is not None else ""
-                except Exception:
-                    device_name = ""
 
                 print(f" {Colors.GREEN}[✓] Token Active!{Colors.END}")
                 print(f"    {Colors.CYAN}Platform ID   :{Colors.END} {Colors.WHITE}{p_id}{Colors.END}")
                 print(f"    {Colors.GREEN}Platform Name :{Colors.END} {Colors.WHITE}{platform_name}{Colors.END}")
                 print(f"    {Colors.CYAN}Open ID / UID :{Colors.END} {Colors.WHITE}{open_id}{Colors.END}")
                 print(f"    {Colors.YELLOW}Account ID    :{Colors.END} {Colors.WHITE}{account_id}{Colors.END}")
-                if device_name:
-                    print(f"    {Colors.CYAN}Device / OS   :{Colors.END} {Colors.WHITE}{device_name}{Colors.END}")
                 print(f"{Colors.MAGENTA}●{'═' * 48}●{Colors.END}\n")
 
                 return {
@@ -223,7 +226,6 @@ def check_platform(raw_token):
                     "status_text": "Token Active!",
                     "platform_id": p_id,
                     "platform_name": platform_name,
-                    "device_name": device_name,
                     "account_id": account_id,
                     "open_id": open_id,
                     "raw": r
